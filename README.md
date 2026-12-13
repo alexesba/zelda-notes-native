@@ -41,27 +41,23 @@ Longshot and the game at version **1.1.1 (v131072)**.
 
 ## Versions
 
-There are two versions, one for each kind of Longshot build:
-
-- **Zelda Notes Native** (`nicuvam/zelda-notes-native`, branch [stable](https://github.com/nicuvam/zelda-notes-native/tree/stable)):
-  for Longshot's **Stable** releases. It comes with the map data it needs.
-- **Zelda Notes Native Nightly** (`nicuvam/zelda-notes-native-nightly`, branch
-  [nightly](https://github.com/nicuvam/zelda-notes-native/tree/nightly)): for Longshot's **Nightly** builds
-  (choose Nightly when you add a version in the launcher). It reads the map data from your copy of the game, so it
-  brings none of its own.
-
-Get either one from the mods list in the launcher, or download its `.lsmod` file from the
-[releases page](https://github.com/nicuvam/zelda-notes-native/releases) and use **Add mods**, then **Add a file**. Only one of the two can be on at a time.
+- **1.0.0** is the current release: get it from the mods list in the launcher, or download the `.lsmod` file from the
+  [releases page](https://github.com/nicuvam/zelda-notes-native/releases) and use **Add mods**, then **Add a file**.
+  It works on Longshot's stable and nightly builds.
+- **1.1.0**, in the works on the [nightly](https://github.com/nicuvam/zelda-notes-native/tree/nightly) branch, reads
+  the map data from your copy of the game instead of bringing its own. It needs a newer Longshot, so it will come as
+  a beta first, then as a normal release once a stable Longshot has what it needs.
 
 ## First start
 
 After you turn the mod on and allow it, restart the game once. That way all its pictures load properly: until then,
 its own icons show without them.
 
-On the Nightly version, the first time, the mod reads the map data from your copy of the game: a line at the bottom left shows how far it is,
-and the icons come when it is done (a map page already open shows the mod's places once you turn to another page). It
-keeps what it read, so later starts use it at once. If another mod changes a map, the game's flags or the names of
-items and people, the mod notices at the next start, reads it again in the background and uses it from the start after.
+From 1.1.0, the first time, the mod reads the map data from your copy of the game: a line at the bottom left shows how
+far it is, and the icons come when it is done (a map page already open shows the mod's places once you turn to another
+page). It keeps what it read, so later starts use it at once. If another mod changes a map, the game's flags or the
+names of items and people, the mod notices at the next start, reads it again in the background and uses it from the
+start after.
 
 ## Permissions
 
@@ -71,7 +67,7 @@ items and people, the mod notices at the next start, reads it again in the backg
 | Controller and keyboard | Pointing, pinning, F6 and F7 |
 | Press buttons | Changing floors with the mouse wheel |
 | Content, game names | The mod's icons, the game's names and where things are on its maps |
-| Game files (Nightly only) | Reading the map data from your copy of the game |
+| Game files (from 1.1.0) | Reading the map data from your copy of the game |
 | Screen, windows, world, settings page | The panel, pins, notices, mouse pointing and its settings page |
 | Storage | Your settings, your pins and the map data read from your game |
 | Code patches, hooks, memory | The map's icons and ticks, and Navi's voice |
@@ -90,4 +86,5 @@ Still early, so expect rough edges. Found a misplaced icon, a missing tick or a 
 - **Zelda Maps** (zeldamaps.com): the map markers Zelda Notes is based on.
 - **Longshot** (GPL-3.0-or-later): the mouse prompt's look.
 
-MIT licensed (LICENSE). Third-party licences: THIRD_PARTY_NOTICES.txt in each version. AI was used heavily in making this mod.
+MIT licensed (LICENSE). Third-party licences: THIRD_PARTY_NOTICES.txt beside the mod's files. AI was used heavily in
+making this mod.
