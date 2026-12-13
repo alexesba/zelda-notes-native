@@ -1,9 +1,9 @@
 #:schema https://longshot.magicbean.dev/schemas/mod.schema.json
-id = "nicuvam/zelda-notes-native-nightly"
-name = "Zelda Notes Native Nightly"
-version = "1.0.0"
+id = "nicuvam/zelda-notes-native"
+name = "Zelda Notes Native"
+version = "1.1.0"
 license = "MIT"
-description = "Zelda Notes on the game's own map: Gold Skulltulas, hearts, chests, grottos and places by age and floor, ticked once done; a pointer that says what an icon is; pins with Navi. For Longshot's nightly builds. Code patches. Game version 1.1.1 (v131072) only."
+description = "Zelda Notes on the game's own map: Gold Skulltulas, hearts, chests, grottos and places by age and floor, ticked once done; a pointer that says what an icon is; pins with Navi. Code patches. Game version 1.1.1 (v131072) only."
 sourceCode = "https://github.com/nicuvam/zelda-notes-native/tree/nightly"
 api = "0.1"
 runtime = "js"
