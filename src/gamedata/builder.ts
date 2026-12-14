@@ -163,7 +163,7 @@ class Finisher {
   readonly #hearts = new Map<string, string>();
 
   constructor(readonly found: Named, readonly reads: Placements, readonly index: Index, readonly maker: PageMaker,
-    readonly bottled: ReadonlyMap<Made, Stock[]>, readonly opened: ReadonlySet<Made>) {
+    readonly bottled: ReadonlyMap<Made, Stock[]>) {
     for (const [m, ids] of maker.heartIds)
       if (!m.row.members)
         [...ids, m.rec.placement].forEach((id) => id && this.#hearts.set(id, m.id));
@@ -228,8 +228,6 @@ class Finisher {
       Object.assign(rec, this.pic(rec.drop));
     if (rec.instead)
       Object.assign(rec.instead, this.pic(rec.instead.item));
-    if (this.opened.has(m) && rec.placement)
-      rec.opened = openedFlag(rec.placement);
     if (kind === "grotto")
       rec.counts = countsOf(m.row, this.reads);
     if (kind === "place" && m.row.shop)
@@ -437,7 +435,7 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
     details(key, builtPages[key], pages.get(key) ?? {}, hasFlag);
   }
   const { found, labels } = await named(items, givers, progress);
-  const finisher = new Finisher(found, reads, index, maker, bottled, opened);
+  const finisher = new Finisher(found, reads, index, maker, bottled);
   kept.forEach((m) => finisher.finish(m));
   const shownNames = namedItems(kept);
   await probe(labels, [...shownNames].filter((it) => !found.names.has(it)), [], { names: found.names,

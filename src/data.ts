@@ -15,7 +15,7 @@ type Kind = { done?: 1; pic?: string; setting?: OptionId };
 export type MapPicture = { game: string } | { file: string };
 export type Look = { icon: MapPicture; done?: MapPicture; tick?: 1; scale: [pause: number, minimap: number];
   fill?: number };
-type Looks = { kinds: Partial<Record<KindName, Look>>; songs: Look[]; tick: Look; placeTick: Look };
+type Looks = { kinds: Partial<Record<KindName, Look>>; tick: Look; placeTick: Look };
 export type Cat = "fairy" | "shop" | "minigame" | "other";
 type ShopItem = { item: string; name: string; pic?: string; sold?: boolean };
 export type Version = { pages: string[]; when?: string; not?: boolean; exp?: boolean; items: ShopItem[] };
@@ -27,7 +27,6 @@ export type Rec = {
   kind: KindName;
   placement?: string;
   flag?: string;
-  opened?: string;
   cat?: Cat;
   shop?: Version[];
   drop?: string;
@@ -208,7 +207,3 @@ export function hasDone(kind: KindName): boolean {
 }
 
 export const isKind = (kind: string): kind is KindName => Object.hasOwn(KINDS, kind);
-
-export function lookOf(r: Rec): Look | undefined {
-  return r.kind === "song" ? LOOKS.songs[r.song ?? 0] : LOOKS.kinds[r.kind];
-}

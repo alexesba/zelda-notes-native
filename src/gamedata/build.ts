@@ -3,7 +3,7 @@ import { flags, state } from "longshot/game";
 import romfs from "longshot/romfs";
 import { start as startWorker } from "longshot/worker";
 import type { Data, Page, Rec } from "../data.ts";
-import { warn } from "../log.ts";
+import { warn, whenRefused } from "../log.ts";
 import { inPlay } from "../status.ts";
 import { base64Pieces } from "./base64.ts";
 import { asValue, type FromBuilder, type Stage, type ToBuilder } from "./messages.ts";
@@ -90,9 +90,21 @@ export class GameRead {
     try {
       return new Uint8Array(await romfs.load(path, zstd ? { zstd: true, dictionary: GAME.dictionary } : {}));
     } catch (e) {
-      warn(e instanceof UnknownNameError ? `${path} is not in the game: read without it` : `${path} can't be read`, e);
-      this.#complete = false;
-      return null;
+      return whenRefused((refusal): null => {
+        warn(refusal instanceof UnknownNameError ? `${path} is not in the game: read without it`
+          : `${path} can't be read`, refusal);
+        this.#complete = false;
+        return null;
+      })(e);
+    }
+  }
+
+  async #sendFile(path: string, bytes: Uint8Array) {
+    for (const [at, text] of base64Pieces(bytes)) {
+      await until(() => this.#waiting < PIECES_WAITING || this.#failed !== null);
+      await turnAlone();
+      this.#waiting++;
+      this.#post({ file: path, size: bytes.length, at, bytes: text });
     }
   }
 
@@ -100,12 +112,8 @@ export class GameRead {
     const loading = files.map((f) => this.#bytes(f));
     for (const [i, file] of files.entries()) {
       const bytes = await loading[i];
-      for (const [at, text] of bytes ? base64Pieces(bytes) : []) {
-        await until(() => this.#waiting < PIECES_WAITING || this.#failed !== null);
-        await turnAlone();
-        this.#waiting++;
-        this.#post({ file: file.path, size: bytes?.length ?? 0, at, bytes: text });
-      }
+      if (bytes)
+        await this.#sendFile(file.path, bytes);
     }
     this.#post({ filesSent: true });
   }
@@ -113,6 +121,7 @@ export class GameRead {
   async read(): Promise<Read> {
     this.#post({ build: true });
     const sending = this.#send(FILES);
+    sending.catch(() => {});
     const records: Rec[] = [], pages: [string, Page][] = [];
     for (let message = await this.#next(); ; message = await this.#next()) {
       if ("failed" in message)

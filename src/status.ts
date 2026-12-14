@@ -96,9 +96,6 @@ export function isDone(r: Rec): boolean {
     return allDone(r.members, isDone);
   if (r.flag)
     return gameFlag(r.flag);
-  const opened = r.opened ? flagSet(r.opened) : null;
-  if (opened !== null)
-    return opened;
   return r.placement ? placementDone(r.placement) : false;
 }
 
@@ -126,5 +123,5 @@ export function canBeDone(r: Rec): boolean {
     return (r.prizes ?? []).some(counted);
   if (r.members)
     return allDone(r.members, canBeDone);
-  return r.kind !== "scrub" && !!(r.flag || r.opened || r.placement);
+  return r.kind !== "scrub" && !!(r.flag || r.placement);
 }

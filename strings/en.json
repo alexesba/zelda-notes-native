@@ -1,7 +1,5 @@
 {
   "hud": {
-    "pointer": "Zelda Notes Native pointer",
-    "panel": "Zelda Notes Native panel",
     "pins": "Zelda Notes Native pins",
     "notice": "Zelda Notes Native notice",
     "reading": "Zelda Notes Native map data"
@@ -205,8 +203,7 @@
     "orFewest": "or what Link has fewest of",
     "chestFewest": "What Link has fewest of: bombs, Deku Nuts, magic, arrows or Deku Seeds",
     "instead": "If Link has the {has}: {item}",
-    "reading": "Reading your game's map data… {done}%",
-    "ready": "Map data ready. If the mod's icons show without pictures, restart the game once."
+    "reading": "Reading your game's map data… {done}%"
   },
   "notes": {
     "G1": {
@@ -2482,7 +2479,6 @@
     }
   },
   "page": {
-    "restart": "After you first allow the mod, restart the game once so its pictures load.",
     "preset": {
       "l": "Preset",
       "h": "A ready-made set of icons. Vanilla: the game's own map. Collectibles: the Skulltulas and hearts you still need. Everything: every icon. 100% helper: only what's left to do. Change anything below and it becomes Custom.",
@@ -2695,10 +2691,6 @@
       "hints": {
         "l": "Zelda Notes hints",
         "h": "A tip on how to get each thing, on the map's info panel."
-      },
-      "mouse": {
-        "l": "Mouse on the map",
-        "h": "Point at an icon on the paused map to read about it, click it to pin it."
       },
       "pins_hud": {
         "l": "Pin list",

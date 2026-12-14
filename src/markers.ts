@@ -3,7 +3,7 @@ import { mapLoaded } from "longshot/game";
 import { checked, granted } from "longshot/items";
 import { gameIcons, layer, override, type MapMarkerSpec } from "longshot/map";
 import { save } from "longshot/storage";
-import { hasData, LOOKS, lookOf, PAGES, type Look, whenData } from "./data.ts";
+import { hasData, LOOKS, PAGES, type Look, whenData } from "./data.ts";
 import { RECHECK_FRAMES, THINGS_PER_FRAME } from "./limits.ts";
 import { debug, warnOnce } from "./log.ts";
 import { onPageChange, pageOn, SCREENS } from "./map-screens.ts";
@@ -66,7 +66,7 @@ function place(on: MapKind, pass: Pass, t: Thing, n: number) {
       pass.icons.push(markerAt(t, n, pass.page, on, LOOKS.placeTick));
     return;
   }
-  const look = lookOf(t.rec);
+  const look = LOOKS.kinds[t.rec.kind];
   if (!look || !(plain || done))
     return;
   pass.icons.push({ ...markerAt(t, n, pass.page, on, look), state: done ? "done" : "todo" });
@@ -214,7 +214,10 @@ export function clearMarkers() {
     overrideCounters(false);
 }
 
-onPageChange((on) => due.add(on));
+onPageChange((on) => {
+  passes.delete(on);
+  due.add(on);
+});
 whenData(redo);
 onOpt(null, redo);
 onMaster(redo);
