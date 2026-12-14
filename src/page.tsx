@@ -3,7 +3,7 @@ import { mount, type Mounted } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { aloneInAFrame } from "./frames.ts";
 import { masterOn, onMaster } from "./master.ts";
-import { naviSay } from "./navi-voice.ts";
+import { previewNaviSay } from "./navi-voice.ts";
 import { HIDE_DONE, PRESETS, SECTIONS, THIS_AGE, type ChoiceOption, type Option,
   type ToggleOption } from "./option-list.ts";
 import { applyPreset, choiceOf, isOn, onOpt, presetNow, sectionOn, setOpts } from "./options.ts";
@@ -25,7 +25,7 @@ function ChoiceRow({ o, value, off }: { o: ChoiceOption; value: number; off: boo
   const pick = (i: number) => {
     setOpts({ [o.id]: o.values[i] });
     if (o.id === "navi_near" || o.id === "navi_arrive")
-      naviSay(o.id);
+      previewNaviSay(o.id);
   };
   return (
     <Field label={label}>
