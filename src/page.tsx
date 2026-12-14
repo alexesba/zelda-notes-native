@@ -7,11 +7,14 @@ import { naviResting, naviSay, onNaviRest } from "./navi-voice.ts";
 import { HIDE_DONE, PRESETS, SECTIONS, THIS_AGE, type ChoiceOption, type Option,
   type ToggleOption } from "./option-list.ts";
 import { applyPreset, choiceOf, isOn, onOpt, presetNow, sectionOn, setOpts } from "./options.ts";
+import { textsVersion } from "./texts.ts";
 
 const SECTIONS_A_FRAME = 2;
 const isNaviRow = (id: string): id is "navi_near" | "navi_arrive" => id === "navi_near" || id === "navi_arrive";
 
-function ToggleRow({ o, value, off }: { o: ToggleOption; value: boolean; off: boolean }) {
+type RowProps<O, V> = { o: O; value: V; off: boolean; texts: number };
+
+function ToggleRow({ o, value, off }: RowProps<ToggleOption, boolean>) {
   const label = t(`page.opt.${o.id}.l`), help = t(`page.opt.${o.id}.h`);
   return (
     <Field label={label}>
@@ -21,7 +24,7 @@ function ToggleRow({ o, value, off }: { o: ToggleOption; value: boolean; off: bo
   );
 }
 
-function ChoiceRow({ o, value, off, waiting }: { o: ChoiceOption; value: number; off: boolean; waiting: boolean }) {
+function ChoiceRow({ o, value, off, waiting }: RowProps<ChoiceOption, number> & { waiting: boolean }) {
   const label = t(`page.opt.${o.id}.l`), help = t(`page.opt.${o.id}.h`);
   const options = o.values.map((v) => t(`page.choices.${o.choices}.${v}`)), at = Math.max(0, o.values.indexOf(value));
   const pick = (i: number) => {
@@ -38,13 +41,14 @@ function ChoiceRow({ o, value, off, waiting }: { o: ChoiceOption; value: number;
   );
 }
 
-function row(o: Option, off: boolean) {
+function row(o: Option, off: boolean, texts: number) {
   return "choices" in o
-    ? <ChoiceRow key={o.id} o={o} value={choiceOf(o.id)} off={off} waiting={isNaviRow(o.id) && naviResting()} />
-    : <ToggleRow key={o.id} o={o} value={isOn(o.id)} off={off} />;
+    ? <ChoiceRow key={o.id} o={o} value={choiceOf(o.id)} off={off} texts={texts}
+      waiting={isNaviRow(o.id) && naviResting()} />
+    : <ToggleRow key={o.id} o={o} value={isOn(o.id)} off={off} texts={texts} />;
 }
 
-function OptionsPage({ sections }: { optionsVersion: number; sections: number }) {
+function OptionsPage({ sections, texts }: { optionsVersion: number; sections: number; texts: number }) {
   const preset = presetNow();
   const label = t("page.preset.l");
   const off = !masterOn();
@@ -55,14 +59,14 @@ function OptionsPage({ sections }: { optionsVersion: number; sections: number })
           options={[...PRESETS.map((p) => t(`page.preset.${p.id}`)), t("page.preset.custom")]}
           value={preset < 0 ? PRESETS.length : preset} onChange={(i) => applyPreset(i)} disabled={off} />
       </Field>
-      {row(HIDE_DONE, off)}
-      {row(THIS_AGE, off)}
+      {row(HIDE_DONE, off, texts)}
+      {row(THIS_AGE, off, texts)}
       {SECTIONS.slice(0, sections).map((s) => {
         const n = sectionOn(s.id);
         return (
           <Section key={s.id} id={`zelda-notes-${s.id}`} title={t(`page.section.${s.id}`)} shut
             value={t("page.sectionOn", { on: `${n.on}`, all: `${n.all}` })}>
-            {s.options.map((o) => row(o, off))}
+            {s.options.map((o) => row(o, off, texts))}
           </Section>
         );
       })}
@@ -70,9 +74,9 @@ function OptionsPage({ sections }: { optionsVersion: number; sections: number })
   );
 }
 
-let optionsVersion = 0, sectionsBuilt = 0;
+let optionsVersion = 0, sectionsBuilt = 0, texts = textsVersion();
 let page: Mounted | null = null;
-const pageNow = () => <OptionsPage optionsVersion={optionsVersion} sections={sectionsBuilt} />;
+const pageNow = () => <OptionsPage optionsVersion={optionsVersion} sections={sectionsBuilt} texts={texts} />;
 const redraw = () => {
   optionsVersion++;
   page?.update(pageNow());
@@ -85,6 +89,15 @@ for (let i = 0; i < SECTIONS.length; i += SECTIONS_A_FRAME)
     sectionsBuilt += SECTIONS_A_FRAME;
     page?.update(pageNow());
   });
+
+export function followPageTexts() {
+  const now = textsVersion();
+  if (now === texts)
+    return;
+  texts = now;
+  page?.update(pageNow());
+}
+
 onOpt(null, redraw);
 onMaster(redraw);
 onNaviRest(redraw);
