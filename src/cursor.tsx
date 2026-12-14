@@ -1,7 +1,7 @@
 import type { MapKind, MapTarget } from "longshot";
 import { pad } from "longshot/input";
 import { chosen, cursor, focused } from "longshot/map";
-import { Canvas, MapAnchor, mount } from "longshot/ui";
+import { Box, Canvas, MapAnchor, mount } from "longshot/ui";
 import { drawRays } from "./glow.ts";
 import { isUp, onPageChange, onUpChange, pageOn } from "./map-screens.ts";
 import { markerThing } from "./markers.ts";
@@ -33,9 +33,11 @@ function Light(props: { at: Target | null }) {
   if (!at)
     return null;
   return (
-    <MapAnchor at={{ page: at.page, xz: at.spot.xz }} {...onFloor(at.spot.floor)}>
-      <Canvas style={light} onDraw={(d) => drawRays(d, RAYS_PX / 2, RAYS_PX / 2, RAYS_PX)} />
-    </MapAnchor>
+    <Box>
+      <MapAnchor at={{ page: at.page, xz: at.spot.xz }} {...onFloor(at.spot.floor)}>
+        <Canvas style={light} onDraw={(d) => drawRays(d, RAYS_PX / 2, RAYS_PX / 2, RAYS_PX)} />
+      </MapAnchor>
+    </Box>
   );
 }
 

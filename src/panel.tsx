@@ -94,18 +94,20 @@ function Panel(props: { p: Prepared | null; face: string | null }) {
   const promptAt = { position: "absolute" as const, inset: { left: 0, top: p.pinY + (PIN_LINE_H - PROMPT_SIZE) / 2 },
     size: { width: PROMPT_SIZE, height: PROMPT_SIZE } };
   return (
-    <MapSide>
-      <Box style={{ size: { width: PANEL_W, height: p.height } }}>
-        <Canvas key="words" canvas={p.words} style={{ position: "absolute", inset: { left: 0, top: 0 },
-          size: { width: PANEL_W, height: p.pinY } }} />
-        {p.pics}
-        {props.face
-          ? <Image key="pinFace" src={`icons/prompt-${props.face}.png`} fit="contain" style={promptAt} />
-          : <ButtonPrompt key="pinCap" action="confirm" style={promptAt} />}
-        <Canvas key="pin" canvas={pinCanvas} style={{ position: "absolute", inset: { left: PROMPT_SIZE + GAP_X,
-          top: p.pinY }, size: { width: PIN_WORDS_W, height: PIN_LINE_H } }} />
-      </Box>
-    </MapSide>
+    <Box>
+      <MapSide>
+        <Box style={{ size: { width: PANEL_W, height: p.height } }}>
+          <Canvas key="words" canvas={p.words} style={{ position: "absolute", inset: { left: 0, top: 0 },
+            size: { width: PANEL_W, height: p.pinY } }} />
+          {p.pics}
+          {props.face
+            ? <Image key="pinFace" src={`icons/prompt-${props.face}.png`} fit="contain" style={promptAt} />
+            : <ButtonPrompt key="pinCap" action="confirm" style={promptAt} />}
+          <Canvas key="pin" canvas={pinCanvas} style={{ position: "absolute", inset: { left: PROMPT_SIZE + GAP_X,
+            top: p.pinY }, size: { width: PIN_WORDS_W, height: PIN_LINE_H } }} />
+        </Box>
+      </MapSide>
+    </Box>
   );
 }
 
