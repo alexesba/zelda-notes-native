@@ -1,17 +1,15 @@
-import { t } from "longshot/i18n";
+import { lang, t } from "longshot/i18n";
 import { Box, mount, styles, Text, type Mounted } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { aloneInAFrame } from "./frames.ts";
 import { masterOn, onMaster } from "./master.ts";
-import { NAVI_REST_S, naviPreview, naviPreviewed, naviResting, onNaviRest } from "./navi-voice.ts";
+import { isNaviCall, NAVI_REST_S, naviPreview, naviPreviewed, naviResting, onNaviRest } from "./navi-voice.ts";
 import { HIDE_DONE, PRESETS, SECTIONS, THIS_AGE, type ChoiceOption, type Option,
   type ToggleOption } from "./option-list.ts";
 import { applyPreset, choiceOf, isOn, onOpt, presetNow, sectionOn, setOpts } from "./options.ts";
-import { textsVersion } from "./texts.ts";
 
 const SECTIONS_A_FRAME = 2;
 const SWEEP_TALL_PX = 2000, SWEEP_OPACITY = 0.3;
-const isNaviRow = (id: string): id is "navi_near" | "navi_arrive" => id === "navi_near" || id === "navi_arrive";
 const naviRow = styles({
   field: { padding: { left: 0 }, alignItems: "stretch", overflow: "clip" },
   inside: { flexGrow: 1, flexDirection: "row", alignItems: "center", gap: "$space.4", padding: { left: "$space.3" } },
@@ -20,13 +18,13 @@ const naviRow = styles({
     margin: { left: "auto" } },
   sweep: { position: "absolute", inset: { left: 0, right: 0, top: 0, bottom: 0 }, flexDirection: "row",
     alignItems: "center", justifyContent: "end" },
-  turning: { flexDirection: "row", flexShrink: 0, size: { width: "200%", height: SWEEP_TALL_PX },
+  growing: { flexDirection: "row", flexShrink: 0, size: { width: "200%", height: SWEEP_TALL_PX },
     enter: { scale: 0, duration: NAVI_REST_S, easing: "linear" } },
   before: { flexGrow: 1 },
   swept: { flexGrow: 1, background: "$accent", opacity: SWEEP_OPACITY },
 });
 
-type RowProps<O, V> = { o: O; value: V; off: boolean; texts: number };
+type RowProps<O, V> = { o: O; value: V; off: boolean; language: string };
 
 function ToggleRow({ o, value, off }: RowProps<ToggleOption, boolean>) {
   const label = t(`page.opt.${o.id}.l`), help = t(`page.opt.${o.id}.h`);
@@ -44,12 +42,12 @@ function ChoiceRow({ o, value, off, waiting, filling }: RowProps<ChoiceOption, n
   const options = o.values.map((v) => t(`page.choices.${o.choices}.${v}`)), at = Math.max(0, o.values.indexOf(value));
   const pick = (i: number) => {
     setOpts({ [o.id]: o.values[i] });
-    if (isNaviRow(o.id))
+    if (isNaviCall(o.id))
       naviPreview(o.id);
   };
   const choice = <Choice focusKey={`opt:${o.id}`} label={label} help={help} value={at} disabled={off || waiting}
     options={options} onChange={pick} onReset={() => setOpts({ [o.id]: o.def })} />;
-  if (!isNaviRow(o.id))
+  if (!isNaviCall(o.id))
     return <Field label={label}>{choice}</Field>;
   return (
     <Field style={naviRow.field}>
@@ -65,7 +63,7 @@ function ChoiceRow({ o, value, off, waiting, filling }: RowProps<ChoiceOption, n
 function NaviRestSweep() {
   return (
     <Box style={naviRow.sweep}>
-      <Box style={naviRow.turning}>
+      <Box style={naviRow.growing}>
         <Box style={naviRow.before} />
         <Box style={naviRow.swept} />
       </Box>
@@ -73,14 +71,14 @@ function NaviRestSweep() {
   );
 }
 
-function row(o: Option, off: boolean, texts: number) {
+function row(o: Option, off: boolean, language: string) {
   return "choices" in o
-    ? <ChoiceRow key={o.id} o={o} value={choiceOf(o.id)} off={off} texts={texts}
-      waiting={isNaviRow(o.id) && naviResting()} filling={naviPreviewed() === o.id} />
-    : <ToggleRow key={o.id} o={o} value={isOn(o.id)} off={off} texts={texts} />;
+    ? <ChoiceRow key={o.id} o={o} value={choiceOf(o.id)} off={off} language={language}
+      waiting={isNaviCall(o.id) && naviResting()} filling={naviPreviewed() === o.id} />
+    : <ToggleRow key={o.id} o={o} value={isOn(o.id)} off={off} language={language} />;
 }
 
-function OptionsPage({ sections, texts }: { optionsVersion: number; sections: number; texts: number }) {
+function OptionsPage({ sections, language }: { optionsVersion: number; sections: number; language: string }) {
   const preset = presetNow();
   const label = t("page.preset.l");
   const off = !masterOn();
@@ -91,14 +89,14 @@ function OptionsPage({ sections, texts }: { optionsVersion: number; sections: nu
           options={[...PRESETS.map((p) => t(`page.preset.${p.id}`)), t("page.preset.custom")]}
           value={preset < 0 ? PRESETS.length : preset} onChange={(i) => applyPreset(i)} disabled={off} />
       </Field>
-      {row(HIDE_DONE, off, texts)}
-      {row(THIS_AGE, off, texts)}
+      {row(HIDE_DONE, off, language)}
+      {row(THIS_AGE, off, language)}
       {SECTIONS.slice(0, sections).map((s) => {
         const n = sectionOn(s.id);
         return (
           <Section key={s.id} id={`zelda-notes-${s.id}`} title={t(`page.section.${s.id}`)} shut
             value={t("page.sectionOn", { on: `${n.on}`, all: `${n.all}` })}>
-            {s.options.map((o) => row(o, off, texts))}
+            {s.options.map((o) => row(o, off, language))}
           </Section>
         );
       })}
@@ -106,9 +104,9 @@ function OptionsPage({ sections, texts }: { optionsVersion: number; sections: nu
   );
 }
 
-let optionsVersion = 0, sectionsBuilt = 0, texts = textsVersion();
+let optionsVersion = 0, sectionsBuilt = 0, language = lang();
 let page: Mounted | null = null;
-const pageNow = () => <OptionsPage optionsVersion={optionsVersion} sections={sectionsBuilt} texts={texts} />;
+const pageNow = () => <OptionsPage optionsVersion={optionsVersion} sections={sectionsBuilt} language={language} />;
 const redraw = () => {
   optionsVersion++;
   page?.update(pageNow());
@@ -122,11 +120,11 @@ for (let i = 0; i < SECTIONS.length; i += SECTIONS_A_FRAME)
     page?.update(pageNow());
   });
 
-export function followPageTexts() {
-  const now = textsVersion();
-  if (now === texts)
+export function followPageLanguage() {
+  const now = lang();
+  if (now === language)
     return;
-  texts = now;
+  language = now;
   page?.update(pageNow());
 }
 

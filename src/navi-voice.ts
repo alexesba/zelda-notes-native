@@ -9,6 +9,7 @@ import { signal } from "./signal.ts";
 type Call = "navi_near" | "navi_arrive";
 
 export const NAVI_REST_S = 2;
+export const isNaviCall = (id: string): id is Call => id === "navi_near" || id === "navi_arrive";
 const restChanged = signal();
 let lines: ReadonlySet<string> | null = null;
 let resting: Subscription | null = null;

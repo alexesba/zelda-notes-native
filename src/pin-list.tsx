@@ -5,7 +5,7 @@ import { fit, measure, write } from "./font.ts";
 import { MAX_PINS, PIN_WORDS_PER_FRAME } from "./limits.ts";
 import { pictureOf, type Picture } from "./pictures.tsx";
 import { HERE_CELL, NO_ARROW, type Guide, type Info } from "./pin-guide.ts";
-import { TINT } from "./theme.ts";
+import { HUD_CORNER_MARGIN, TINT } from "./theme.ts";
 
 type Said = { title: string; guide: Guide; warn: string };
 type HudRow = { arrow: CanvasHandle; words: CanvasHandle; cell: number; said: Said | null };
@@ -48,7 +48,7 @@ function PinList(props: { rows: Info[]; warned: boolean[]; hidden: boolean }) {
 }
 
 const hud = mount(<PinList rows={[]} warned={[]} hidden />, { surface: "hud", id: "pin-list",
-  title: t("hud.pins"), region: "bottom-left", margin: 40, hideWithGame: true });
+  title: t("hud.pins"), region: "bottom-left", margin: HUD_CORNER_MARGIN, hideWithGame: true });
 
 function drawArrow(row: HudRow, cell: number) {
   if (row.cell === cell)

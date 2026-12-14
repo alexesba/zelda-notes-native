@@ -5,3 +5,5 @@ export const TINT = {
   warning: "#ff7a6a",
   state: "#ffd84a",
 } as const;
+
+export const HUD_CORNER_MARGIN = 40;

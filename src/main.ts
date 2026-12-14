@@ -7,7 +7,7 @@ import { markersGuard, updateMarkers } from "./markers.ts";
 import { hidePins, updatePins } from "./pin-follow.tsx";
 import { startGameData } from "./gamedata/start.ts";
 import { hideReading, showReading } from "./reading.tsx";
-import { followPageTexts } from "./page.tsx";
+import { followPageLanguage } from "./page.tsx";
 
 function readStringsWhileStarting() {
   t("map.grotto");
@@ -20,5 +20,5 @@ everyFrameUntilError("the pins", updatePins, hidePins);
 everyFrameIn(markersGuard, updateMarkers);
 everyFrameUntilError("the map's cursor", updateCursor, stopCursor);
 everyFrameUntilError("Navi on the maps", updateMapNavi, hideMapNavi);
-everyFrameUntilError("the settings page's language", followPageTexts, () => {});
+everyFrameUntilError("the settings page's language", followPageLanguage, () => {});
 info("started");

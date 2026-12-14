@@ -4,9 +4,9 @@ import { measure, write } from "./font.ts";
 import { buildProgress } from "./gamedata/build.ts";
 import { readingNow } from "./gamedata/start.ts";
 import { textOrEmpty } from "./texts.ts";
-import { TINT } from "./theme.ts";
+import { HUD_CORNER_MARGIN, TINT } from "./theme.ts";
 
-const PX = 26, H = 40, PAD = 6, BASELINE = 28, MARGIN = 40, PERCENT = 100;
+const PX = 26, H = 40, PAD = 6, BASELINE = 28, PERCENT = 100;
 const canvas = createCanvas();
 let shown: number | null = null;
 let line: Mounted | null = null;
@@ -32,6 +32,6 @@ export function showReading() {
     line.update(drawn);
   else
     line = mount(drawn, { surface: "hud", id: "reading", title: t("hud.reading"), region: "bottom-left",
-      margin: MARGIN, hideWithGame: false });
+      margin: HUD_CORNER_MARGIN, hideWithGame: false });
   canvas.redraw((d) => write(d, text, PAD, BASELINE, PX, TINT.title));
 }

@@ -13,8 +13,8 @@ import { gameIconEntry, onFloor, type Spot } from "./things.ts";
 
 type Target = { entry: string; page: string; spot: Spot };
 
-const RAYS_PX = 96, RAYS_BREATH_PX = 10, RAYS_BREATHS_PER_S = 1.2;
-const HALF_BREATH_S = 1 / (2 * RAYS_BREATHS_PER_S), RAYS_GROWN = 1 + RAYS_BREATH_PX / RAYS_PX / 2;
+const RAYS_PX = 96, RAYS_BREATH_GROWS_PX = 5, RAYS_BREATHS_PER_S = 1.2;
+const HALF_BREATH_S = 1 / (2 * RAYS_BREATHS_PER_S), RAYS_GROWN = 1 + RAYS_BREATH_GROWS_PX / RAYS_PX;
 const raysAt = (scale: number) => ({ size: { width: RAYS_PX, height: RAYS_PX }, scale,
   transition: { scale: { duration: HALF_BREATH_S, easing: "linear" as const } } });
 const RAYS_RESTING = raysAt(1), RAYS_BREATHED_IN = raysAt(RAYS_GROWN);

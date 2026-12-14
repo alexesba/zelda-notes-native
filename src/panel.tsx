@@ -6,14 +6,14 @@ import { wrap, write } from "./font.ts";
 import { onOpt } from "./options.ts";
 import { pictureOf } from "./pictures.tsx";
 import { gameText, textsVersion } from "./texts.ts";
-import { TINT } from "./theme.ts";
+import { HUD_CORNER_MARGIN, TINT } from "./theme.ts";
 
 type TextStyle = { px: number; lineHeight: number; tint: `#${string}`; bold?: boolean };
 type Placed = { y: number; h: number; wordsX: number; style: TextStyle; words: string[]; pic: UiElement | null };
 type PlacedWords = { x: number; y: number; words: string; style: TextStyle };
 type Prepared = { height: number; pinY: number; pics: UiElement[]; words: CanvasHandle };
 
-const PANEL_W = 540, PANEL_MARGIN = 40, PAD_X = 4, GAP_X = 8, ROW_GAP = 2;
+const PANEL_W = 540, PAD_X = 4, GAP_X = 8, ROW_GAP = 2;
 const PIC_SIZE = 32, TITLE_PIC_SIZE = 44, PROMPT_SIZE = 28, SOLD_INDENT = 28;
 const LETTER_HEIGHT_PER_PX = 0.64;
 const TEXT_STYLES: Record<"title" | "text" | "state" | "dim" | "warn", TextStyle> = {
@@ -108,7 +108,7 @@ function Panel(props: { p: Prepared | null; face: string | null }) {
 }
 
 const panel = mount(<Panel p={null} face={null} />, { surface: "hud", id: "pointer-panel", title: t("hud.panel"),
-  region: "bottom-left", margin: PANEL_MARGIN, hideWithGame: false });
+  region: "bottom-left", margin: HUD_CORNER_MARGIN, hideWithGame: false });
 
 function updatePanel() {
   panel.update(<Panel p={shownP} face={face} />);
