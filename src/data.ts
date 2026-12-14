@@ -55,7 +55,8 @@ export type Rec = {
 type CollectSpot = [id: string, x: number, z: number, floor?: number];
 export type Page = { list: string[]; floors: string[][]; pos?: number[][]; collect?: CollectSpot[];
   rg?: number; lv?: string; ys?: number[]; low?: number; chests?: [id: string, x: number, z: number, floor?: number][];
-  boss?: string; badges?: [heart: string, slot: number, inRow: number][]; compass?: string };
+  boss?: string; badges?: [heart: string, slot: number, inRow: number][]; compass?: string;
+  dungeonMap?: string };
 export type Need = { name?: string; key?: string; in?: string[]; any?: Need[]; sum?: string[]; gte?: number };
 export type NameSection = { file: string; labels: Record<string, string> };
 export type PlaceEntry = { type: string; foundFlag: string };

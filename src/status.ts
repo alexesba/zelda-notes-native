@@ -7,6 +7,7 @@ const DONE_BY_PRIZES = new Set(["place", "gift", "grotto"]);
 const unreadable = new Set<string>();
 const placementsDone = new Map<string, boolean>();
 const resettingPlacements = new Set<string>();
+let readTogether = true;
 
 export function inPlay(mode: GameMode): boolean {
   return mode === "play" || mode === "paused";
@@ -58,11 +59,22 @@ function placementDone(id: string): boolean {
   return done;
 }
 
+export function placementsOf(r: Rec): string[] {
+  const linked = [...(r.members ?? []), ...(r.prizes ?? []).flatMap((p) => (p.rec ? [p.rec] : []))];
+  return [...(r.placement ? [r.placement] : []), ...linked.flatMap((id) => {
+    const member = record(id);
+    return member ? placementsOf(member) : [];
+  })];
+}
+
 export function readPlacements(ids: readonly string[]) {
+  if (!readTogether || !inPlay(state().mode))
+    return;
   const unread = [...new Set(ids)].filter((id) => !placementsDone.has(id) && !resettingPlacements.has(id));
-  if (!unread.length || !inPlay(state().mode))
+  if (!unread.length)
     return;
   const done = orIfRefused(() => flags.placements(unread), (e) => {
+    readTogether = false;
     warnOnce("placements", "the game's placements can't be read together, one by one instead", e);
     return [];
   });

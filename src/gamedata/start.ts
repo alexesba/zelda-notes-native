@@ -9,18 +9,13 @@ let reading = false;
 export const readingNow = () => reading;
 
 async function readGame(reads: string) {
-  const run = new GameRead();
-  try {
-    const { data, complete } = await run.read();
-    useData(data);
-    reading = false;
-    if (complete)
-      await store(data, reads);
-    else
-      debug("the map data read lacks what the game did not give (said above): used, not kept");
-  } finally {
-    run.stop();
-  }
+  const { data, complete } = await new GameRead().read();
+  useData(data);
+  reading = false;
+  if (complete)
+    await store(data, reads);
+  else
+    debug("the map data read lacks what the game did not give (said above): used, not kept");
 }
 
 export function startGameData() {

@@ -54,7 +54,7 @@ type GameNames = {
   substitute: string; roomIndex: string; shopItemIndex: string; stockItems: string[]; itemFlag: string; ware: string;
 };
 type Areas = { regions: Record<string, number>; bosses: Record<string, string>; compass: string[];
-  compassOf: Record<string, string> };
+  dungeonMap: string[]; compassOf: Record<string, string> };
 
 export const MOD_VERSION: string = reference.version;
 export const ROWS = reference.records as unknown as Row[];

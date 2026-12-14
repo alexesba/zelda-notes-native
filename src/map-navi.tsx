@@ -5,10 +5,9 @@ import { drawNavi, GLOW_SWELL, NAVI_AT, NAVI_BOB_PX, type NaviLook, stepDue } fr
 import { MAX_PINS } from "./limits.ts";
 import { isUp, pageOn, SCREENS } from "./map-screens.ts";
 import { masterOn } from "./master.ts";
-import { MARKS_MAP, MARKS_MINI, MINI_OFF } from "./option-list.ts";
+import { MARKS_MAP, MARKS_MINI } from "./option-list.ts";
 import { pinMarksOn } from "./options.ts";
 import { currentPins } from "./pins.ts";
-import { minimapMode } from "./shown.ts";
 import { onFloor, spotOf, type Spot } from "./things.ts";
 
 type Shown = { page: string; spots: Spot[] };
@@ -48,7 +47,7 @@ let clock = 0;
 
 function wanted(kind: MapKind): Shown {
   const page = pageOn(kind);
-  if (!masterOn() || !isUp(kind) || !pinMarksOn(MARKS[kind]) || (kind === "minimap" && minimapMode() === MINI_OFF))
+  if (!masterOn() || !isUp(kind) || !pinMarksOn(MARKS[kind]))
     return nothing;
   const spots = currentPins().filter((p) => p.page === page).flatMap((p) => spotOf(page, p.entry) ?? []);
   return { page, spots };

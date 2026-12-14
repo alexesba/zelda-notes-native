@@ -285,14 +285,15 @@ function nameSections(made: readonly Made[], named: ReadonlySet<string>, found: 
   };
 }
 
-function compassOf(key: string, page: Entry): string | undefined {
+function heldFlags(key: string, page: Entry): Pick<Page, "compass" | "dungeonMap"> {
   const dungeon = isDungeon(page) ? normalDungeon(key, RULES)
     : Object.entries(AREAS.compassOf).find(([part]) => key.includes(part))?.[1];
-  return dungeon === undefined ? undefined : `${AREAS.compass[0]}${dungeon}${AREAS.compass[1]}`;
+  return dungeon === undefined ? {}
+    : { compass: AREAS.compass.join(dungeon), dungeonMap: AREAS.dungeonMap.join(dungeon) };
 }
 
 function details(key: string, entry: Page, page: Entry, hasFlag: (name: string) => boolean) {
-  const area = areaOf(key), normal = normalDungeon(key, RULES), compass = compassOf(key, page);
+  const area = areaOf(key), normal = normalDungeon(key, RULES), { compass, dungeonMap } = heldFlags(key, page);
   if (area in AREAS.regions)
     entry.rg = AREAS.regions[area];
   entry.lv = pageLevel(key, RULES);
@@ -304,6 +305,8 @@ function details(key: string, entry: Page, page: Entry, hasFlag: (name: string) 
     entry.boss = AREAS.bosses[normal];
   if (compass && hasFlag(compass))
     entry.compass = compass;
+  if (dungeonMap && hasFlag(dungeonMap))
+    entry.dungeonMap = dungeonMap;
 }
 
 function chestsMaybeOpened(made: readonly Made[], pages: ReadonlyMap<string, Entry>, keys: readonly string[]): Made[] {
@@ -353,8 +356,8 @@ async function readPlacements(inputs: BuildInputs, progress: Progress) {
   wantSquares(reads);
   await reads.read((a) => {
     if (a.refusal !== undefined)
-      inputs.refused(`the placements ${a.key}`)(a.refusal);
-    inputs.placements.take(a.key, a.raws);
+      inputs.refused(`the placements of ${a.map}`)(a.refusal);
+    inputs.placements.take(a.map, a.raws);
     report(reads.progress);
   });
 }
@@ -415,8 +418,8 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
   kept.forEach((m) => itemsOf(m, reads, bottled, items));
   const givers = kept.flatMap((m) => (m.row.kind === "gift" && m.places[0] ? [m.places[0].placed.actor] : []));
   const maybeOpened = chestsMaybeOpened(kept, pages, keys);
-  const compasses = keys.flatMap((key) => compassOf(key, pages.get(key) ?? {}) ?? []);
-  const hasFlag = await reachedFlags(ask, [...new Set([...compasses,
+  const held = keys.flatMap((key) => Object.values(heldFlags(key, pages.get(key) ?? {})));
+  const hasFlag = await reachedFlags(ask, [...new Set([...held,
     ...maybeOpened.map((m) => openedFlag(m.rec.placement ?? ""))])]);
   const opened = new Set(maybeOpened.filter((m) => hasFlag(openedFlag(m.rec.placement ?? ""))));
   keys.forEach((key) => lendBossDoor(pages, key));

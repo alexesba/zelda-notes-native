@@ -1,4 +1,4 @@
-import type { MapTarget } from "longshot";
+import type { MapKind, MapTarget } from "longshot";
 import { pad } from "longshot/input";
 import { chosen, cursor, focused } from "longshot/map";
 import { Canvas, MapAnchor, mount } from "longshot/ui";
@@ -6,9 +6,9 @@ import { drawRays } from "./glow.ts";
 import { isUp, onPageChange, onUpChange, pageOn } from "./map-screens.ts";
 import { markerThing } from "./markers.ts";
 import { masterOn } from "./master.ts";
-import { followTexts, setPromptFace, showPanel } from "./panel.tsx";
+import { followTexts, forgetPanels, setPromptFace, showPanel } from "./panel.tsx";
 import { isPinned, pinnedOn, togglePin } from "./pins.ts";
-import { gameIconEntry, onFloor, spotOf, type Spot } from "./things.ts";
+import { gameIconEntry, onFloor, type Spot } from "./things.ts";
 
 type Target = { entry: string; page: string; spot: Spot };
 
@@ -41,17 +41,14 @@ function Light(props: { at: Target | null }) {
 
 const lit = mount(<Light at={null} />, { surface: "map", map: "pause" });
 
+const sameTarget = (a: Target | null, b: Target | null) => a === b || (!!a && !!b && a.entry === b.entry &&
+  a.page === b.page && a.spot.xz[0] === b.spot.xz[0] && a.spot.xz[1] === b.spot.xz[1] && a.spot.floor === b.spot.floor);
+
 function hover(next: Target | null) {
-  if (next?.entry === hovered?.entry && next?.page === hovered?.page)
+  if (sameTarget(next, hovered))
     return;
   hovered = next;
   lit.update(<Light at={hovered} />);
-}
-
-function lastPinned(page: string): Target | null {
-  const entry = pinnedOn(page).at(-1);
-  const spot = entry === undefined ? null : spotOf(page, entry);
-  return entry !== undefined && spot ? { entry, page, spot } : null;
 }
 
 export function updateCursor() {
@@ -66,8 +63,8 @@ export function updateCursor() {
     return;
   setPromptFace(pad.state().device === "keyboard" ? "mouse" : null);
   followTexts();
-  const page = pageOn("pause"), shown = hovered ?? lastPinned(page);
-  showPanel(shown?.entry ?? null, page, !!shown && isPinned(shown.entry, page));
+  const page = pageOn("pause"), entry = hovered?.entry ?? pinnedOn(page).at(-1) ?? null;
+  showPanel(entry, page, entry !== null && isPinned(entry, page));
 }
 
 export function stopCursor() {
@@ -86,11 +83,15 @@ chosen.on((t) => {
   if (target)
     togglePin(target.entry, target.page);
 });
-onPageChange((kind) => {
-  if (kind === "pause")
-    hover(null);
-});
+function leavePage(kind: MapKind) {
+  if (kind !== "pause")
+    return;
+  hover(null);
+  forgetPanels();
+}
+
+onPageChange(leavePage);
 onUpChange((kind) => {
-  if (kind === "pause" && !isUp("pause"))
-    hover(null);
+  if (!isUp(kind))
+    leavePage(kind);
 });

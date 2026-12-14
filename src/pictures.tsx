@@ -5,12 +5,15 @@ export type Picture = { pic?: string; icon?: "heart"; img?: string };
 
 const HEART_TINT = "#ff6060";
 const GAME_PICTURE_FILL = 0.85;
+const scaledUp = (fill: number) => ({ scale: Math.max(1, GAME_PICTURE_FILL / fill) });
 const ownScale = styles(Object.fromEntries(Object.values(LOOKS.kinds).flatMap((look) =>
-  ("file" in look.icon && look.fill ? [[look.icon.file, { scale: Math.max(1, GAME_PICTURE_FILL / look.fill) }]] : []))));
+  ("file" in look.icon && look.fill ? [[look.icon.file, scaledUp(look.fill)]] : []))));
 
 export function ownKindPicture(kind: string): Picture | null {
-  const k = isKind(kind) ? KINDS[kind] : undefined, icon = isKind(kind) ? LOOKS.kinds[kind]?.icon : undefined;
-  return k?.pic ? { pic: k.pic } : icon && "file" in icon ? { img: icon.file } : null;
+  if (!isKind(kind))
+    return null;
+  const pic = KINDS[kind].pic, icon = LOOKS.kinds[kind]?.icon;
+  return pic ? { pic } : icon && "file" in icon ? { img: icon.file } : null;
 }
 
 export function pictureOf(p: Picture, style: StyleRef): UiElement | null {

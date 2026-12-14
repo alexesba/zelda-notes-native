@@ -7,7 +7,7 @@ import { warn, whenRefused } from "../log.ts";
 import { inPlay } from "../status.ts";
 import { base64Pieces } from "./base64.ts";
 import { asValue, type FromBuilder, type Stage, type ToBuilder } from "./messages.ts";
-import { inStepsOf, nextFrame, turnAlone, until } from "./steps.ts";
+import { inStepsOf, turnAlone, until } from "./steps.ts";
 import { GAME } from "./table.ts";
 
 type Inbound = Exclude<FromBuilder, { took: true } | { progress: unknown }>;
@@ -15,17 +15,19 @@ type Read = { data: Data; complete: boolean };
 type GameFile = { path: string; zstd: boolean };
 
 const WORKER = "src/gamedata/build-worker.ts";
-const PIECES_WAITING = 4, FLAGS_A_STEP = 64;
+const PIECES_WAITING = 4, FLAGS_A_STEP = 64, FLAGS_MADE = "PlayerStatus.Life";
 const STAGE_FRAMES: Record<Stage, number> = { reads: 300, build: 5, layout: 17, labels: 160, delivery: 60 };
+const SENDING_FRAMES = 57;
 const STAGES = Object.keys(STAGE_FRAMES) as Stage[];
-const ALL_FRAMES = STAGES.reduce((sum, s) => sum + STAGE_FRAMES[s], 0);
+const ALL_FRAMES = STAGES.reduce((sum, s) => sum + STAGE_FRAMES[s], SENDING_FRAMES);
 const FILES: readonly GameFile[] = [{ path: GAME.mapParam, zstd: true }, { path: GAME.captures, zstd: false },
   { path: GAME.menus, zstd: false }];
-let stage: Stage = STAGES[0], stageShare = 0;
+let stage: Stage = STAGES[0], stageShare = 0, sentShare = 0;
 
 export function buildProgress(): number {
   const before = STAGES.slice(0, STAGES.indexOf(stage)).reduce((sum, s) => sum + STAGE_FRAMES[s], 0);
-  return (before + STAGE_FRAMES[stage] * Math.min(1, stageShare)) / ALL_FRAMES;
+  const sending = SENDING_FRAMES * (stage === STAGES[0] ? sentShare : 1);
+  return (before + sending + STAGE_FRAMES[stage] * Math.min(1, stageShare)) / ALL_FRAMES;
 }
 
 function reached(at: Stage, share: number) {
@@ -33,18 +35,10 @@ function reached(at: Stage, share: number) {
   stageShare = share;
 }
 
-async function existingNow(names: readonly string[]): Promise<boolean[]> {
+async function existing(names: readonly string[]): Promise<boolean[]> {
+  await until(() => flags.exists(FLAGS_MADE) || inPlay(state().mode));
   const found: boolean[] = [];
   await inStepsOf(names.length, (i) => found.push(flags.exists(names[i])), FLAGS_A_STEP);
-  return found;
-}
-
-async function existing(names: readonly string[]): Promise<boolean[]> {
-  let found = await existingNow(names);
-  while (!found.some(Boolean) && !inPlay(state().mode)) {
-    await nextFrame();
-    found = await existingNow(names);
-  }
   return found;
 }
 
@@ -99,26 +93,36 @@ export class GameRead {
     }
   }
 
-  async #sendFile(path: string, bytes: Uint8Array) {
-    for (const [at, text] of base64Pieces(bytes)) {
-      await until(() => this.#waiting < PIECES_WAITING || this.#failed !== null);
-      await turnAlone();
-      this.#waiting++;
-      this.#post({ file: path, size: bytes.length, at, bytes: text });
-    }
-  }
-
   async #send(files: readonly GameFile[]) {
-    const loading = files.map((f) => this.#bytes(f));
-    for (const [i, file] of files.entries()) {
-      const bytes = await loading[i];
-      if (bytes)
-        await this.#sendFile(file.path, bytes);
+    const loaded = await Promise.all(files.map((f) => this.#bytes(f)));
+    const all = loaded.reduce((sum, bytes) => sum + (bytes?.length ?? 0), 0);
+    const shareOf = (sent: number) => (all ? sent / all : 1);
+    let done = 0;
+    for (const [i, { path }] of files.entries()) {
+      const bytes = loaded[i] ?? new Uint8Array();
+      for (const [at, text] of base64Pieces(bytes)) {
+        await until(() => this.#waiting < PIECES_WAITING || this.#failed !== null);
+        await turnAlone();
+        this.#waiting++;
+        this.#post({ file: path, size: bytes.length, at, bytes: text });
+        sentShare = shareOf(done + at);
+      }
+      done += bytes.length;
+      sentShare = shareOf(done);
     }
     this.#post({ filesSent: true });
   }
 
   async read(): Promise<Read> {
+    try {
+      return await this.#delivered();
+    } finally {
+      this.#failed ??= new Error("the map data read has ended");
+      this.#worker.terminate();
+    }
+  }
+
+  async #delivered(): Promise<Read> {
     this.#post({ build: true });
     const sending = this.#send(FILES);
     sending.catch(() => {});
@@ -142,9 +146,5 @@ export class GameRead {
         this.#post({ go: true });
       }
     }
-  }
-
-  stop() {
-    this.#worker.terminate();
   }
 }

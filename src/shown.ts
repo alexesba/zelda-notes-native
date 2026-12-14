@@ -7,6 +7,7 @@ import { choiceOf, isOn, modeOf } from "./options.ts";
 import { canBeDone, gameFlag, isDone, prizeDone } from "./status.ts";
 
 type Icons = [plain: number, done: number];
+export type Seen = { page: string; held: boolean; hiddenHearts: ReadonlySet<string> };
 
 const bit = (on: boolean): number => (on ? 1 : 0);
 const shows = ([plain, done]: Icons) => plain === 1 || done === 1;
@@ -82,17 +83,17 @@ export function gameChests(): boolean {
   return !masterOn() || choiceOf("chests") === GAME;
 }
 
-export function gameChestIcons(rec: Rec, compass: boolean): Icons {
-  if (!compass)
+export function gameChestIcons(rec: Rec, held: boolean): Icons {
+  if (!held)
     return [0, 0];
   return isDone(rec) ? [0, 1] : [1, 0];
 }
 
 export const badgeOn = (page: string, id: string) => !!PAGES[page]?.badges?.some(([heart]) => heart === id);
 
-export function compassHeld(page: string): boolean {
-  const flag = PAGES[page]?.compass;
-  return !!flag && gameFlag(flag);
+export function mapAndCompassHeld(page: string): boolean {
+  const pg = PAGES[page];
+  return !!pg?.compass && !!pg.dungeonMap && gameFlag(pg.compass) && gameFlag(pg.dungeonMap);
 }
 
 export function gameDrawsChests(): boolean {
@@ -100,31 +101,31 @@ export function gameDrawsChests(): boolean {
   return gameChests() && (m === MINI_SAME || m === MINI_GAME);
 }
 
-function chestShown(on: MapKind, r: Rec, page: string, pinned: boolean): Icons {
+function chestShown(on: MapKind, r: Rec, seen: Seen, pinned: boolean): Icons {
   if (gameDrawsChests())
     return [0, 0];
-  const asGame = (): Icons => (r.tb ? gameChestIcons(r, compassHeld(page)) : [0, 0]);
+  const asGame = (): Icons => (r.tb ? gameChestIcons(r, seen.held) : [0, 0]);
   const map = gameChests() ? asGame() : iconValues(r);
   if (on === "pause")
     return map;
   return minimapMode() === MINI_GAME ? asGame() : onMinimap(r, map, pinned);
 }
 
-function collectibleShown(on: MapKind, r: Rec & { kind: Collectible }, page: string, pinned: boolean): Icons {
+function collectibleShown(on: MapKind, r: Rec & { kind: Collectible }, seen: Seen, pinned: boolean): Icons {
   const map = iconValues(r);
   if (on === "pause")
     return [map[0], 0];
   const m = minimapMode();
   const ticked = (m === MINI_SAME || (m === MINI_PINNED && pinned)) && gameTicksShown(r.kind) &&
-    !badgeOn(page, r.id) && isDone(r);
+    !badgeOn(seen.page, r.id) && !seen.hiddenHearts.has(r.id) && isDone(r);
   return [onMinimap(r, map, pinned)[0], bit(ticked)];
 }
 
-export function shownOn(on: MapKind, r: Rec, page: string, pinned: boolean): Icons {
+export function shownOn(on: MapKind, r: Rec, seen: Seen, pinned: boolean): Icons {
   if (r.kind === "chest")
-    return chestShown(on, r, page, pinned);
+    return chestShown(on, r, seen, pinned);
   if (isCollectible(r.kind))
-    return collectibleShown(on, r as Rec & { kind: Collectible }, page, pinned);
+    return collectibleShown(on, r as Rec & { kind: Collectible }, seen, pinned);
   const map = iconValues(r);
   const shown = on === "pause" ? map : onMinimap(r, map, pinned);
   return r.kind === "place" ? [0, bit(!!shown[1] && shownByGame(r))] : shown;
@@ -140,6 +141,6 @@ export function onMap(rec: Rec | undefined, page: string): boolean {
   if (badgeOn(page, rec.id) && isDone(rec))
     return true;
   if (rec.kind === "chest" && rec.tb && gameChests())
-    return shows(gameChestIcons(rec, compassHeld(page)));
+    return shows(gameChestIcons(rec, mapAndCompassHeld(page)));
   return shows(iconsAtAnyAge(rec));
 }

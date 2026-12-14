@@ -14,8 +14,8 @@ export function naviSay(call: "navi_near" | "navi_arrive"): boolean {
   const key = naviKey(choiceOf(call));
   if (!key || !hasLine(key))
     return false;
-  orIfRefused(() => {
-    navi.say(key);
-  }, (e) => warnOnce("navi", `Navi can't be asked for ${key}`, e));
-  return true;
+  return orIfRefused(() => navi.say(key), (e) => {
+    warnOnce("navi", `Navi can't be asked for ${key}`, e);
+    return false;
+  });
 }
