@@ -17,7 +17,7 @@ function take(kind: MapKind, s: MapScreen | null) {
   if (up && !was.up)
     cameUpLast = kind;
   else if (!up && cameUpLast === kind)
-    cameUpLast = SCREENS.find((s) => shown[s].up) ?? kind;
+    cameUpLast = SCREENS.find(isUp) ?? kind;
   if (page !== was.page)
     pageChanged.emit(kind);
   if (up !== was.up)

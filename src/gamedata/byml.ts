@@ -27,7 +27,7 @@ function ascii(bytes: Uint8Array, start: number, end: number): string | null {
   return charText(bytes.subarray(start, end));
 }
 
-export function utf8(bytes: Uint8Array, start: number, end: number): string {
+function utf8(bytes: Uint8Array, start: number, end: number): string {
   const plain = ascii(bytes, start, end);
   if (plain !== null)
     return plain;

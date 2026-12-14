@@ -23,7 +23,6 @@ export type Row = {
   once?: string;
   sells?: Sold[];
   bottle?: { flags: string[]; ref: string };
-  ix?: number;
   members?: string[];
   cat?: Cat;
   song?: number;

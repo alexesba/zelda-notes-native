@@ -9,7 +9,7 @@ export type Wanting = { wantActor(map: string, actor: string): void; wantLinks(m
 export type Stock = { item: string; flag?: string; fewest?: 1; or?: { item: string; flags: string[]; all?: 1 } };
 export type Ware = { item: string; sold: boolean };
 
-const OWN = ["ix", "members", "cat", "song", "where", "grave", "flag", "talk", "usable", "age", "needs", "night",
+const OWN = ["members", "cat", "song", "where", "grave", "flag", "talk", "usable", "age", "needs", "night",
   "scrubs"] as const;
 const OPENED = "IsTreasureBoxOpen.";
 const idsOf = new WeakMap<readonly Placed[], string[]>();

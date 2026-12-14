@@ -51,13 +51,15 @@ export function orWarn<T>(what: string, run: () => T): T | undefined {
   });
 }
 
-export function untilError<T>(what: string, run: (value: T) => void, stop: () => void): (value: T) => void {
+export type Guard = (work: () => void) => void;
+
+export function guard(what: string, stop: () => void): Guard {
   let on = true;
-  return (value) => {
+  return (work) => {
     if (!on)
       return;
     try {
-      run(value);
+      work();
     } catch (e) {
       on = false;
       warn(`${what} switched off after an error`, e);

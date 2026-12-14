@@ -1,12 +1,16 @@
 import type { Frame } from "longshot";
 import { frame } from "longshot/game";
-import { untilError } from "./log.ts";
+import { guard, type Guard } from "./log.ts";
 
 type OnFrame = (f: Frame) => void;
 const users: OnFrame[] = [];
 
+export function everyFrameIn(guarded: Guard, onFrame: OnFrame) {
+  users.push((f) => guarded(() => onFrame(f)));
+}
+
 export function everyFrameUntilError(what: string, onFrame: OnFrame, stop: () => void = () => {}) {
-  users.push(untilError(what, onFrame, stop));
+  everyFrameIn(guard(what, stop), onFrame);
 }
 
 frame.on((f) => {

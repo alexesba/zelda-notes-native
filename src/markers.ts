@@ -5,7 +5,7 @@ import { gameIcons, layer, override, type MapMarkerSpec } from "longshot/map";
 import { save } from "longshot/storage";
 import { hasData, LOOKS, PAGES, type Look, whenData } from "./data.ts";
 import { RECHECK_FRAMES, THINGS_PER_FRAME } from "./limits.ts";
-import { debug, orIfRefused, warnOnce } from "./log.ts";
+import { debug, guard, orIfRefused, warnOnce } from "./log.ts";
 import { isUp, onPageChange, onUpChange, pageOn, SCREENS, shownScreen } from "./map-screens.ts";
 import { masterOn, onMaster } from "./master.ts";
 import { ALL, GAME, LEFT, MINI_GAME, MINI_LEFT, MINI_SAME, NONE } from "./option-list.ts";
@@ -27,6 +27,7 @@ const ICON_KINDS: readonly IconKind[] = ["chest", "skull", "heart", "boss", "tab
 const ROW_SHOWS: Record<number, MapShow> = { [ALL]: "always", [NONE]: "never", [LEFT]: "never", [GAME]: "game" };
 const LEFT_BOSSES: UntilBeaten = { alive: "always", unflagged: "never" };
 const NO_ENTRIES: ReadonlySet<string> = new Set();
+const MINIMAP_FIRST: readonly MapKind[] = ["minimap", "pause"];
 
 const layers = Object.fromEntries(SCREENS.map((on) => [on, {
   icons: layer(on, { order: ICONS_ORDER }), ticks: layer(TICK_LAYERS[on], { order: TICKS_ORDER }),
@@ -173,6 +174,7 @@ function overrideAs(key: string, show: MapShow): boolean {
 }
 
 function syncOverrides() {
+  overridesDue = false;
   if (!overriding)
     return;
   const wanted = wantedShows();
@@ -211,12 +213,10 @@ export function updateMarkers() {
     sinceCheck = 0;
     markDue(SCREENS.filter(isUp));
   }
-  if (overridesDue) {
-    overridesDue = false;
+  if (overridesDue)
     syncOverrides();
-  }
   let budget = THINGS_PER_FRAME;
-  for (const on of [...SCREENS].sort((a, b) => Number(isUp(b)) - Number(isUp(a)))) {
+  for (const on of isUp("minimap") && !isUp("pause") ? MINIMAP_FIRST : SCREENS) {
     if (!passes.has(on) && due.has(on))
       begin(on);
     const pass = passes.get(on);
@@ -232,7 +232,9 @@ export function updateMarkers() {
   }
 }
 
-export function clearMarkers() {
+export const markersGuard = guard("the map's markers", clearMarkers);
+
+function clearMarkers() {
   passes.clear();
   due.clear();
   for (const on of SCREENS) {
@@ -254,8 +256,8 @@ function screenChanged(screens: readonly MapKind[]) {
     syncOverrides();
 }
 
-onPageChange((on) => screenChanged(on === "minimap" && !isUp("pause") ? SCREENS : [on]));
-onUpChange((on) => screenChanged([on]));
+onPageChange((on) => markersGuard(() => screenChanged(on === "minimap" && !isUp("pause") ? SCREENS : [on])));
+onUpChange((on) => markersGuard(() => screenChanged(isUp(on) || on === "pause" ? [on] : [])));
 whenData(redo);
 onOpt(null, redo);
 onMaster(redo);

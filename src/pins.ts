@@ -14,14 +14,10 @@ let pins: Pin[] = [];
 const pinOf = (page: string, entry: string): Pin => ({ entry, page, key: `${page}|${entry}` });
 const pinLimit = () => (isOn("pins_many") ? MAX_PINS : 1);
 
-function changed() {
-  pinsChanged.emit();
-}
-
 function persist() {
   const kept = pins.map((p) => [p.page, p.entry]);
   orWarn("the pins can't be kept with the save", () => save.set(SAVE_KEY, kept));
-  changed();
+  pinsChanged.emit();
 }
 
 function savedPins(): unknown[] {
@@ -51,7 +47,7 @@ function load() {
     else
       debug(`the pin ${x} is no longer on its page: dropped`);
   keepLatest(pinLimit());
-  changed();
+  pinsChanged.emit();
 }
 
 export function togglePin(entry: string, page: string) {

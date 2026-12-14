@@ -44,7 +44,6 @@ export type Rec = {
   usable?: string;
   who?: 1;
   age?: number;
-  ix?: number;
   members?: string[];
   w?: number[];
   lv?: string;
