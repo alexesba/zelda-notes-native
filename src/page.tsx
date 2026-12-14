@@ -1,5 +1,5 @@
 import { t } from "longshot/i18n";
-import { Box, mount, styles, type Mounted } from "longshot/ui";
+import { Box, mount, styles, Text, type Mounted } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { aloneInAFrame } from "./frames.ts";
 import { masterOn, onMaster } from "./master.ts";
@@ -10,13 +10,20 @@ import { applyPreset, choiceOf, isOn, onOpt, presetNow, sectionOn, setOpts } fro
 import { textsVersion } from "./texts.ts";
 
 const SECTIONS_A_FRAME = 2;
-const REST_BAR = { width: 240, height: 4 };
+const SWEEP_TALL_PX = 2000, SWEEP_OPACITY = 0.3;
 const isNaviRow = (id: string): id is "navi_near" | "navi_arrive" => id === "navi_near" || id === "navi_arrive";
-const rest = styles({
-  inRow: { position: "absolute", inset: { left: 0, right: 0, bottom: "$space.1" }, alignItems: "center" },
-  track: { size: REST_BAR, background: "$surfaceSunken", borderRadius: "$radius.pill", overflow: "clip" },
-  filling: { size: REST_BAR, background: "$accent", borderRadius: "$radius.pill",
-    enter: { translate: { x: -REST_BAR.width }, duration: NAVI_REST_S, easing: "linear" } },
+const naviRow = styles({
+  field: { padding: { left: 0 }, alignItems: "stretch", overflow: "clip" },
+  inside: { flexGrow: 1, flexDirection: "row", alignItems: "center", gap: "$space.4", padding: { left: "$space.3" } },
+  label: { flexShrink: 1, flexGrow: 1, minSize: { width: 0 }, color: "$ink" },
+  control: { flexDirection: "column", flexShrink: 0, size: { width: "55%" }, minSize: { width: 280 },
+    margin: { left: "auto" } },
+  sweep: { position: "absolute", inset: { left: 0, right: 0, top: 0, bottom: 0 }, flexDirection: "row",
+    alignItems: "center", justifyContent: "end" },
+  turning: { flexDirection: "row", flexShrink: 0, size: { width: "200%", height: SWEEP_TALL_PX },
+    enter: { scale: 0, duration: NAVI_REST_S, easing: "linear" } },
+  before: { flexGrow: 1 },
+  swept: { flexGrow: 1, background: "$accent", opacity: SWEEP_OPACITY },
 });
 
 type RowProps<O, V> = { o: O; value: V; off: boolean; texts: number };
@@ -40,20 +47,27 @@ function ChoiceRow({ o, value, off, waiting, filling }: RowProps<ChoiceOption, n
     if (isNaviRow(o.id))
       naviPreview(o.id);
   };
+  const choice = <Choice focusKey={`opt:${o.id}`} label={label} help={help} value={at} disabled={off || waiting}
+    options={options} onChange={pick} onReset={() => setOpts({ [o.id]: o.def })} />;
+  if (!isNaviRow(o.id))
+    return <Field label={label}>{choice}</Field>;
   return (
-    <Field label={label}>
-      <Choice focusKey={`opt:${o.id}`} label={label} help={help} value={at} disabled={off || waiting}
-        options={options} onChange={pick} onReset={() => setOpts({ [o.id]: o.def })} />
-      {filling ? <NaviRestBar /> : null}
+    <Field style={naviRow.field}>
+      {filling ? <NaviRestSweep /> : null}
+      <Box style={naviRow.inside}>
+        <Text style={naviRow.label} maxLines={1}>{label}</Text>
+        <Box style={naviRow.control}>{choice}</Box>
+      </Box>
     </Field>
   );
 }
 
-function NaviRestBar() {
+function NaviRestSweep() {
   return (
-    <Box style={rest.inRow}>
-      <Box style={rest.track}>
-        <Box style={rest.filling} />
+    <Box style={naviRow.sweep}>
+      <Box style={naviRow.turning}>
+        <Box style={naviRow.before} />
+        <Box style={naviRow.swept} />
       </Box>
     </Box>
   );
