@@ -1,5 +1,5 @@
 import { lang, t } from "longshot/i18n";
-import { Box, mount, styles, Text, type Mounted } from "longshot/ui";
+import { Box, mount, styles, Text, useSyncExternalStore, type Mounted } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { aloneInAFrame } from "./frames.ts";
 import { masterOn, onMaster } from "./master.ts";
@@ -36,25 +36,32 @@ function ToggleRow({ o, value, off }: RowProps<ToggleOption, boolean>) {
   );
 }
 
-function ChoiceRow({ o, value, off, waiting, filling }: RowProps<ChoiceOption, number> &
-  { waiting: boolean; filling: boolean }) {
-  const label = t(`page.opt.${o.id}.l`), help = t(`page.opt.${o.id}.h`);
+function choiceControl(o: ChoiceOption, value: number, label: string, disabled: boolean) {
   const options = o.values.map((v) => t(`page.choices.${o.choices}.${v}`)), at = Math.max(0, o.values.indexOf(value));
   const pick = (i: number) => {
     setOpts({ [o.id]: o.values[i] });
     if (isNaviCall(o.id))
       naviPreview(o.id);
   };
-  const choice = <Choice focusKey={`opt:${o.id}`} label={label} help={help} value={at} disabled={off || waiting}
+  return <Choice focusKey={`opt:${o.id}`} label={label} help={t(`page.opt.${o.id}.h`)} value={at} disabled={disabled}
     options={options} onChange={pick} onReset={() => setOpts({ [o.id]: o.def })} />;
-  if (!isNaviCall(o.id))
-    return <Field label={label}>{choice}</Field>;
+}
+
+function ChoiceRow({ o, value, off }: RowProps<ChoiceOption, number>) {
+  const label = t(`page.opt.${o.id}.l`);
+  return <Field label={label}>{choiceControl(o, value, label, off)}</Field>;
+}
+
+function NaviChoiceRow({ o, value, off }: RowProps<ChoiceOption, number>) {
+  const waiting = useSyncExternalStore(onNaviRest, naviResting);
+  const filling = useSyncExternalStore(onNaviRest, naviPreviewed) === o.id;
+  const label = t(`page.opt.${o.id}.l`);
   return (
     <Field style={naviRow.field}>
       {filling ? <NaviRestSweep /> : null}
       <Box style={naviRow.inside}>
         <Text style={naviRow.label} maxLines={1}>{label}</Text>
-        <Box style={naviRow.control}>{choice}</Box>
+        <Box style={naviRow.control}>{choiceControl(o, value, label, off || waiting)}</Box>
       </Box>
     </Field>
   );
@@ -72,10 +79,10 @@ function NaviRestSweep() {
 }
 
 function row(o: Option, off: boolean, language: string) {
-  return "choices" in o
-    ? <ChoiceRow key={o.id} o={o} value={choiceOf(o.id)} off={off} language={language}
-      waiting={isNaviCall(o.id) && naviResting()} filling={naviPreviewed() === o.id} />
-    : <ToggleRow key={o.id} o={o} value={isOn(o.id)} off={off} language={language} />;
+  if (!("choices" in o))
+    return <ToggleRow key={o.id} o={o} value={isOn(o.id)} off={off} language={language} />;
+  const Row = isNaviCall(o.id) ? NaviChoiceRow : ChoiceRow;
+  return <Row key={o.id} o={o} value={choiceOf(o.id)} off={off} language={language} />;
 }
 
 function OptionsPage({ sections, language }: { optionsVersion: number; sections: number; language: string }) {
@@ -107,9 +114,10 @@ function OptionsPage({ sections, language }: { optionsVersion: number; sections:
 let optionsVersion = 0, sectionsBuilt = 0, language = lang();
 let page: Mounted | null = null;
 const pageNow = () => <OptionsPage optionsVersion={optionsVersion} sections={sectionsBuilt} language={language} />;
+const showPage = () => page?.update(pageNow());
 const redraw = () => {
   optionsVersion++;
-  page?.update(pageNow());
+  showPage();
 };
 aloneInAFrame(() => {
   page = mount(pageNow(), { surface: "settings" });
@@ -117,7 +125,7 @@ aloneInAFrame(() => {
 for (let i = 0; i < SECTIONS.length; i += SECTIONS_A_FRAME)
   aloneInAFrame(() => {
     sectionsBuilt += SECTIONS_A_FRAME;
-    page?.update(pageNow());
+    showPage();
   });
 
 export function followPageLanguage() {
@@ -125,9 +133,8 @@ export function followPageLanguage() {
   if (now === language)
     return;
   language = now;
-  page?.update(pageNow());
+  showPage();
 }
 
 onOpt(null, redraw);
 onMaster(redraw);
-onNaviRest(redraw);
