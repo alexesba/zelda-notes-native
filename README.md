@@ -8,8 +8,8 @@ grottos, shops and secrets on the pause map and the minimap, in the game's style
 
 **No game files are included. The map, icons, item pictures, names, font and Navi's voice all come from your own copy
 of the game.** The mod only adds its own drawings: icons for things the game has none for (grottos, scrubs, cows,
-gossip stones, Big Poes, warp pads, silver rupees, gift givers), Navi by your pins, the info panel pictures, the pin
-arrows and the mouse prompt.
+gossip stones, Big Poes, warp pads, silver rupees, gift givers), the done badges, Navi by your pins, the info panel
+pictures, the pin arrows and the mouse prompt.
 
 ## Features
 
@@ -32,48 +32,51 @@ arrows and the mouse prompt.
 - Paused map: point with the right stick or the mouse, pin with A (E on the keyboard) or a click, change floors with
   the wheel.
 - Settings: Longshot's Mods tab, Zelda Notes Native.
-- Turning the mod off in the Mods tab takes effect at the next start, as its code patches are built into the game. To
-  hide its icons right away, press F7.
+- Turning the mod off in the Mods tab takes effect at once.
 
 ## Requirements
 
-Longshot and the game at version **1.1.1 (v131072)**.
+Longshot **nightly-1537** or newer (the Nightly channel). The mod changes none of the game's code, so it isn't tied
+to one game version; it is tested with the game at version 1.1.1 (v131072).
 
 ## Versions
 
-- **1.1.0** is the current release: get it from the mods list in the launcher, or download the `.lsmod` file from the
-  [releases page](https://github.com/nicuvam/zelda-notes-native/releases) and use **Add mods**, then **Add a file**.
-  It reads the map data from your copy of the game, and needs Longshot's **Nightly** builds for now (or the coming
-  4.2).
+- **1.2.0** is the current release, for Longshot nightly-1537 or newer: get it from the mods list in the launcher, or
+  download the `.lsmod` file from the [releases page](https://github.com/nicuvam/zelda-notes-native/releases) and use
+  **Add mods**, then **Add a file**. It uses Longshot's map tools, with no code patches.
+- **1.1.0** is for Longshot nightly-1520 to nightly-1527: download its `.lsmod` file from the
+  [1.1.0 release](https://github.com/nicuvam/zelda-notes-native/releases/tag/v1.1.0). It doesn't load on newer
+  nightlies.
 - **1.0.0** is for Longshot's stable 4.1.0: download its `.lsmod` file from the
   [1.0.0 release](https://github.com/nicuvam/zelda-notes-native/releases/tag/stable-v1.0.0). It comes with the map
   data it needs.
 
 ## First start
 
-After you turn the mod on and allow it, restart the game once. That way all its pictures load properly: until then,
-its own icons show without them.
-
-The first time, the mod reads the map data from your copy of the game: a line at the bottom left shows how
-far it is, and the icons come when it is done (a map page already open shows the mod's places once you turn to another
-page). It keeps what it read, so later starts use it at once. If another mod changes a map, the game's flags or the
-names of items and people, the mod notices at the next start, reads it again in the background and uses it from the
-start after.
+The first time, the mod reads the map data from your copy of the game: a line at the bottom left shows how far it is,
+and the icons come when it is done. It keeps what it read, so later starts use it at once. If another mod changes a
+map, the game's flags or the names of items and people, or a new version of this mod reads the map data differently,
+it reads it again at the next start in the same way.
 
 ## Permissions
 
-| Permission | Used for |
-|---|---|
-| Game state, items | Ticks, ages and pin guidance |
-| Controller and keyboard | Pointing, pinning, F6 and F7 |
-| Press buttons | Changing floors with the mouse wheel |
-| Content, game names | The mod's icons, the game's names and where things are on its maps |
-| Game files | Reading the map data from your copy of the game |
-| Screen, windows, world, settings page | The panel, pins, notices, mouse pointing and its settings page |
-| Storage | Your settings, your pins and the map data read from your game |
-| Code patches, hooks, memory | The map's icons and ticks, and Navi's voice |
+Eleven, one of them high risk:
 
-No internet access.
+| Permission | Risk | Used for |
+|---|---|---|
+| Game files (`romfs.read`) | **high** | Reading three of the game's map files with the map data: the Master Quest maps, each map page's scale and the list of pages, which Longshot can't give yet |
+| Game content (`content.read`) | low | The game's names, items and where things are on its maps |
+| Game state (`state.read`) | low | Ticks, ages, floors and where you are for the pin guide |
+| Items (`items.read`) | low | Ticking an icon the moment you take what it holds |
+| Controller and keyboard (`input.read`) | low | F6 and F7, and the mouse's or the controller's button in the panel |
+| Map (`map.draw`) | low | The icons on the pause map and the minimap, which of the game's own icons show, and the map's cursor |
+| Navi (`navi`) | low | Navi's call as you near a pin and reach it |
+| Screen (`ui.hud`) | low | The info panel, the pin list, notices, the reading line, and Navi and the cursor's light on the maps |
+| Settings page (`ui.settings`) | low | The mod's page in the Mods tab |
+| Storage (`storage`) | low | Your settings, your pins and the map data read from your game |
+| World (`gfx.world`) | low | The marker over a pinned thing in the world |
+
+No internet access, no code patches, no hooks, no memory access.
 
 ## Feedback
 
