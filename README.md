@@ -37,7 +37,7 @@ pictures, the pin arrows and the mouse prompt.
 ## Requirements
 
 Longshot **nightly-1537** or newer (the Nightly channel). The mod changes none of the game's code, so it isn't tied
-to one game version; it is tested with the game at version 1.1.1 (v131072).
+to one game version.
 
 ## Versions
 
