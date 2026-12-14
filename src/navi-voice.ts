@@ -6,12 +6,16 @@ import { naviKey } from "./option-list.ts";
 import { choiceOf } from "./options.ts";
 import { signal } from "./signal.ts";
 
+type Call = "navi_near" | "navi_arrive";
+
 export const NAVI_REST_S = 2;
 const restChanged = signal();
 let lines: ReadonlySet<string> | null = null;
 let resting: Subscription | null = null;
+let previewed: Call | null = null;
 
 export const naviResting = () => resting !== null;
+export const naviPreviewed = () => previewed;
 export const onNaviRest = (listener: () => void) => restChanged.on(listener);
 
 function hasLine(key: string): boolean {
@@ -19,16 +23,18 @@ function hasLine(key: string): boolean {
   return lines.has(key);
 }
 
-function rest() {
+function rest(row: Call | null) {
   resting?.off();
+  previewed = row;
   resting = after(NAVI_REST_S, () => {
     resting = null;
+    previewed = null;
     restChanged.emit();
   });
   restChanged.emit();
 }
 
-export function naviSay(call: "navi_near" | "navi_arrive"): boolean {
+function sayFrom(call: Call, row: Call | null): boolean {
   const key = naviKey(choiceOf(call));
   if (!key || !hasLine(key))
     return false;
@@ -37,6 +43,9 @@ export function naviSay(call: "navi_near" | "navi_arrive"): boolean {
     return false;
   });
   if (said)
-    rest();
+    rest(row);
   return said;
 }
+
+export const naviSay = (call: Call) => sayFrom(call, null);
+export const naviPreview = (call: Call) => sayFrom(call, call);

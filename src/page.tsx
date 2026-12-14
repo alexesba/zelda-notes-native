@@ -3,18 +3,17 @@ import { Box, mount, styles, type Mounted } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { aloneInAFrame } from "./frames.ts";
 import { masterOn, onMaster } from "./master.ts";
-import { NAVI_REST_S, naviResting, naviSay, onNaviRest } from "./navi-voice.ts";
+import { NAVI_REST_S, naviPreview, naviPreviewed, naviResting, onNaviRest } from "./navi-voice.ts";
 import { HIDE_DONE, PRESETS, SECTIONS, THIS_AGE, type ChoiceOption, type Option,
   type ToggleOption } from "./option-list.ts";
 import { applyPreset, choiceOf, isOn, onOpt, presetNow, sectionOn, setOpts } from "./options.ts";
 import { textsVersion } from "./texts.ts";
 
-const SECTIONS_A_FRAME = 2, LAST_NAVI_ROW = "navi_arrive";
+const SECTIONS_A_FRAME = 2;
 const REST_BAR = { width: 240, height: 4 };
 const isNaviRow = (id: string): id is "navi_near" | "navi_arrive" => id === "navi_near" || id === "navi_arrive";
 const rest = styles({
-  under: { padding: { top: "$space.1", bottom: "$space.1" } },
-  free: { opacity: 0 },
+  inRow: { position: "absolute", inset: { left: 0, right: 0, bottom: "$space.1" }, alignItems: "center" },
   track: { size: REST_BAR, background: "$surfaceSunken", borderRadius: "$radius.pill", overflow: "clip" },
   filling: { size: REST_BAR, background: "$accent", borderRadius: "$radius.pill",
     enter: { translate: { x: -REST_BAR.width }, duration: NAVI_REST_S, easing: "linear" } },
@@ -32,27 +31,29 @@ function ToggleRow({ o, value, off }: RowProps<ToggleOption, boolean>) {
   );
 }
 
-function ChoiceRow({ o, value, off, waiting }: RowProps<ChoiceOption, number> & { waiting: boolean }) {
+function ChoiceRow({ o, value, off, waiting, filling }: RowProps<ChoiceOption, number> &
+  { waiting: boolean; filling: boolean }) {
   const label = t(`page.opt.${o.id}.l`), help = t(`page.opt.${o.id}.h`);
   const options = o.values.map((v) => t(`page.choices.${o.choices}.${v}`)), at = Math.max(0, o.values.indexOf(value));
   const pick = (i: number) => {
     setOpts({ [o.id]: o.values[i] });
     if (isNaviRow(o.id))
-      naviSay(o.id);
+      naviPreview(o.id);
   };
   return (
     <Field label={label}>
       <Choice focusKey={`opt:${o.id}`} label={label} help={help} value={at} disabled={off || waiting}
         options={options} onChange={pick} onReset={() => setOpts({ [o.id]: o.def })} />
+      {filling ? <NaviRestBar /> : null}
     </Field>
   );
 }
 
-function NaviRestBar({ resting }: { resting: boolean }) {
+function NaviRestBar() {
   return (
-    <Box style={resting ? rest.under : [rest.under, rest.free]}>
+    <Box style={rest.inRow}>
       <Box style={rest.track}>
-        {resting ? <Box style={rest.filling} /> : null}
+        <Box style={rest.filling} />
       </Box>
     </Box>
   );
@@ -61,7 +62,7 @@ function NaviRestBar({ resting }: { resting: boolean }) {
 function row(o: Option, off: boolean, texts: number) {
   return "choices" in o
     ? <ChoiceRow key={o.id} o={o} value={choiceOf(o.id)} off={off} texts={texts}
-      waiting={isNaviRow(o.id) && naviResting()} />
+      waiting={isNaviRow(o.id) && naviResting()} filling={naviPreviewed() === o.id} />
     : <ToggleRow key={o.id} o={o} value={isOn(o.id)} off={off} texts={texts} />;
 }
 
@@ -83,8 +84,7 @@ function OptionsPage({ sections, texts }: { optionsVersion: number; sections: nu
         return (
           <Section key={s.id} id={`zelda-notes-${s.id}`} title={t(`page.section.${s.id}`)} shut
             value={t("page.sectionOn", { on: `${n.on}`, all: `${n.all}` })}>
-            {s.options.flatMap((o) => (o.id === LAST_NAVI_ROW
-              ? [row(o, off, texts), <NaviRestBar key="navi-rest" resting={naviResting()} />] : [row(o, off, texts)]))}
+            {s.options.map((o) => row(o, off, texts))}
           </Section>
         );
       })}
