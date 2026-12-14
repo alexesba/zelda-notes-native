@@ -9,7 +9,7 @@ export function everyFrameIn(guarded: Guard, onFrame: OnFrame) {
   users.push((f) => guarded(() => onFrame(f)));
 }
 
-export function everyFrameUntilError(what: string, onFrame: OnFrame, stop: () => void = () => {}) {
+export function everyFrameUntilError(what: string, onFrame: OnFrame, stop: () => void) {
   everyFrameIn(guard(what, stop), onFrame);
 }
 
