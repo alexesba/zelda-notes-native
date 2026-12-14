@@ -1,14 +1,14 @@
-import { frame } from "longshot/game";
 import { t } from "longshot/i18n";
 import { mount, type Mounted } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
+import { aloneInAFrame } from "./frames.ts";
 import { masterOn, onMaster } from "./master.ts";
 import { naviSay } from "./navi-voice.ts";
 import { HIDE_DONE, PRESETS, SECTIONS, THIS_AGE, type ChoiceOption, type Option,
   type ToggleOption } from "./option-list.ts";
 import { applyPreset, choiceOf, isOn, onOpt, presetNow, sectionOn, setOpts } from "./options.ts";
 
-const PAGE_FRAME = 1;
+const SECTIONS_A_FRAME = 2;
 
 function ToggleRow({ o, value, off }: { o: ToggleOption; value: boolean; off: boolean }) {
   const label = t(`page.opt.${o.id}.l`), help = t(`page.opt.${o.id}.h`);
@@ -41,7 +41,7 @@ function row(o: Option, off: boolean) {
     : <ToggleRow key={o.id} o={o} value={isOn(o.id)} off={off} />;
 }
 
-function OptionsPage(_redrawn: { optionsVersion: number }) {
+function OptionsPage({ sections }: { optionsVersion: number; sections: number }) {
   const preset = presetNow();
   const label = t("page.preset.l");
   const off = !masterOn();
@@ -54,7 +54,7 @@ function OptionsPage(_redrawn: { optionsVersion: number }) {
       </Field>
       {row(HIDE_DONE, off)}
       {row(THIS_AGE, off)}
-      {SECTIONS.map((s) => {
+      {SECTIONS.slice(0, sections).map((s) => {
         const n = sectionOn(s.id);
         return (
           <Section key={s.id} id={`zelda-notes-${s.id}`} title={t(`page.section.${s.id}`)} shut
@@ -67,14 +67,20 @@ function OptionsPage(_redrawn: { optionsVersion: number }) {
   );
 }
 
-let optionsVersion = 0, framesBefore = 0;
+let optionsVersion = 0, sectionsBuilt = 0;
 let page: Mounted | null = null;
-const mountLater = frame.on(() => {
-  if (framesBefore++ < PAGE_FRAME)
-    return;
-  mountLater.off();
-  page = mount(<OptionsPage optionsVersion={optionsVersion} />, { surface: "settings" });
+const pageNow = () => <OptionsPage optionsVersion={optionsVersion} sections={sectionsBuilt} />;
+const redraw = () => {
+  optionsVersion++;
+  page?.update(pageNow());
+};
+aloneInAFrame(() => {
+  page = mount(pageNow(), { surface: "settings" });
 });
-const redraw = () => page?.update(<OptionsPage optionsVersion={++optionsVersion} />);
+for (let i = 0; i < SECTIONS.length; i += SECTIONS_A_FRAME)
+  aloneInAFrame(() => {
+    sectionsBuilt += SECTIONS_A_FRAME;
+    page?.update(pageNow());
+  });
 onOpt(null, redraw);
 onMaster(redraw);

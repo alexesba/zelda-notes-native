@@ -4,6 +4,8 @@ import { guard, type Guard } from "./log.ts";
 
 type OnFrame = (f: Frame) => void;
 const users: OnFrame[] = [];
+const oneAFrame: (() => void)[] = [];
+let startingFrame = true;
 
 export function everyFrameIn(guarded: Guard, onFrame: OnFrame) {
   users.push((f) => guarded(() => onFrame(f)));
@@ -13,7 +15,17 @@ export function everyFrameUntilError(what: string, onFrame: OnFrame, stop: () =>
   everyFrameIn(guard(what, stop), onFrame);
 }
 
+export function aloneInAFrame(work: () => void) {
+  oneAFrame.push(work);
+}
+
 frame.on((f) => {
-  for (const user of users)
-    user(f);
+  try {
+    if (!startingFrame)
+      oneAFrame.shift()?.();
+  } finally {
+    startingFrame = false;
+    for (const user of users)
+      user(f);
+  }
 });
