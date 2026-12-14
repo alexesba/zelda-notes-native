@@ -9,6 +9,9 @@ export type Probes = { names: Map<string, string | undefined>; persons: Map<stri
 
 const TEXTS_AT_ONCE = 4, ITEMS_AT_ONCE = 4;
 const ADULT = /adult/gi, CHILD = /child/gi;
+const ACTOR_FILE = /^\??Work\/Actor\/(\w+)\.engine__actor__ActorParam\.gyml$/;
+
+const actorOf = (reference: string) => ACTOR_FILE.exec(reference)?.[1] ?? reference;
 
 async function inTurn<T>(queue: Queue, run: () => Promise<T>): Promise<T> {
   if (queue.running >= queue.most)
@@ -43,6 +46,7 @@ export class Labels {
 
   #item(actor: string): Promise<Item> {
     return cached(this.#items, actor, () => inTurn(this.#itemReads, () => read.item(actor))
+      .then((it) => it && { ...it, bundle: it.bundle.map(actorOf) })
       .catch(this.#refusedOnce(`the item ${actor}`, null)));
   }
 

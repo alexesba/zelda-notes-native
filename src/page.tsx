@@ -1,11 +1,14 @@
+import { frame } from "longshot/game";
 import { t } from "longshot/i18n";
-import { mount } from "longshot/ui";
+import { mount, type Mounted } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { masterOn, onMaster } from "./master.ts";
 import { naviSay } from "./navi-voice.ts";
 import { HIDE_DONE, PRESETS, SECTIONS, THIS_AGE, type ChoiceOption, type Option,
   type ToggleOption } from "./option-list.ts";
 import { applyPreset, choiceOf, isOn, onOpt, presetNow, sectionOn, setOpts } from "./options.ts";
+
+const PAGE_FRAME = 1;
 
 function ToggleRow({ o, value, off }: { o: ToggleOption; value: boolean; off: boolean }) {
   const label = t(`page.opt.${o.id}.l`), help = t(`page.opt.${o.id}.h`);
@@ -64,8 +67,14 @@ function OptionsPage(_redrawn: { optionsVersion: number }) {
   );
 }
 
-let optionsVersion = 0;
-const page = mount(<OptionsPage optionsVersion={optionsVersion} />, { surface: "settings" });
-const redraw = () => page.update(<OptionsPage optionsVersion={++optionsVersion} />);
+let optionsVersion = 0, framesBefore = 0;
+let page: Mounted | null = null;
+const mountLater = frame.on(() => {
+  if (framesBefore++ < PAGE_FRAME)
+    return;
+  mountLater.off();
+  page = mount(<OptionsPage optionsVersion={optionsVersion} />, { surface: "settings" });
+});
+const redraw = () => page?.update(<OptionsPage optionsVersion={++optionsVersion} />);
 onOpt(null, redraw);
 onMaster(redraw);
