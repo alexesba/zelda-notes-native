@@ -10,13 +10,11 @@ export type Pin = { entry: string; page: string; key: string };
 const SAVE_KEY = "pins";
 const pinsChanged = signal();
 let pins: Pin[] = [];
-let version = 0;
 
 const pinOf = (page: string, entry: string): Pin => ({ entry, page, key: `${page}|${entry}` });
 const pinLimit = () => (isOn("pins_many") ? MAX_PINS : 1);
 
 function changed() {
-  version++;
   pinsChanged.emit();
 }
 
@@ -88,10 +86,6 @@ export function pinnedOn(page: string): string[] {
 
 export function anyPins(): boolean {
   return pins.length > 0;
-}
-
-export function pinsVersion(): number {
-  return version;
 }
 
 export function onPins(listener: () => void) {

@@ -1,13 +1,13 @@
 import { cached } from "../cached.ts";
-import type { Data, NameSection, Page, Prize, Version } from "../data.ts";
+import type { NameSection, Page, Prize, Version } from "../data.ts";
 import { debug, warn, whenRefused } from "../log.ts";
 import { fromBase64 } from "./base64.ts";
 import { Byml } from "./byml.ts";
 import { Labels, noProbes, picturesOf, probe, type Probes } from "./labels.ts";
 import { groupKey, layOut } from "./layout.ts";
 import { actorIdOf, collectHearts, entries, type Entry, floorHeights, holders, instanceIdOf, isDungeon, listOf,
-  mapParamPages, minFloor, survey, type Survey } from "./mapparam.ts";
-import type { FromBuilder, Stage, ToBuilder } from "./messages.ts";
+  mapParamPages, minFloor, survey } from "./mapparam.ts";
+import type { Built, FromBuilder, Stage, ToBuilder } from "./messages.ts";
 import { fileFloat, pyRound } from "./numbers.ts";
 import { areaOf, normalDungeon, PageAreas, pageLevel } from "./page-areas.ts";
 import { type Index, isChestHeart, Landings, lendBossDoor, PageMaker } from "./pages.ts";
@@ -22,7 +22,6 @@ import { AREAS, GAME, ROWS, RULES, type RowPrize, type Spot } from "./table.ts";
 type Named = { pictures: Map<string, string | undefined>; names: Map<string, string | undefined>;
   persons: Map<string, string | undefined> };
 type Answers = { flags: boolean[]; go: true };
-type Built = { data: Data; complete: boolean };
 type Ask = (question: FromBuilder) => Promise<ToBuilder>;
 type Progress = (stage: Stage, share: number) => void;
 
@@ -75,7 +74,6 @@ async function answer<K extends keyof Answers>(ask: Ask, question: FromBuilder, 
   return (reply as Answers)[key];
 }
 
-
 class Resolver {
   readonly #listed = new Map<string, string[]>();
 
@@ -101,11 +99,11 @@ class Resolver {
   }
 }
 
-function pageScales(scales: Scales, pages: ReadonlyMap<string, Entry>, surveys: ReadonlyMap<string, Survey>):
+function pageScales(scales: Scales, pages: ReadonlyMap<string, Entry>, surveys: ReadonlyMap<string, Float64Array>):
   Map<string, number> {
   const scaleOf = new Map<string, number>(), left: string[] = [];
   for (const key of [...pages.keys()].sort()) {
-    const scale = scales.of(key, pages.get(key) ?? {}, surveys.get(key)?.points ?? new Float64Array());
+    const scale = scales.of(key, pages.get(key) ?? {}, surveys.get(key) ?? new Float64Array());
     if (scale === null)
       left.push(key);
     else
@@ -394,7 +392,7 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
   await readPlacements(inputs, progress);
   await inputs.filesIn;
   progress("build", 0);
-  const reads = inputs.placements, pages = mapParamPages([inputs.file(GAME.mapParam, fileFloat)]);
+  const reads = inputs.placements, pages = mapParamPages(inputs.file(GAME.mapParam, fileFloat));
   if (!pages.size)
     throw new Error("the game's MapParam can't be read: no map data");
   const made = ROWS.map((row, i) => new Made(row, i));

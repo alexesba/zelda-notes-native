@@ -1,4 +1,4 @@
-import { ClaimError, LongshotError, type MapKind, type MapLayer } from "longshot";
+import { ClaimError, type GameIconKind, type MapKind, type MapLayer, type MapShow } from "longshot";
 import { mapLoaded } from "longshot/game";
 import { checked, granted } from "longshot/items";
 import { gameIcons, layer, override, type MapMarkerSpec } from "longshot/map";
@@ -6,7 +6,7 @@ import { save } from "longshot/storage";
 import { hasData, LOOKS, PAGES, type Look, whenData } from "./data.ts";
 import { RECHECK_FRAMES, THINGS_PER_FRAME } from "./limits.ts";
 import { debug, orIfRefused, warnOnce } from "./log.ts";
-import { isUp, onPageChange, onUpChange, pageOn, SCREENS } from "./map-screens.ts";
+import { isUp, onPageChange, onUpChange, pageOn, SCREENS, shownScreen } from "./map-screens.ts";
 import { masterOn, onMaster } from "./master.ts";
 import { ALL, GAME, LEFT, MINI_GAME, MINI_LEFT, MINI_SAME, NONE } from "./option-list.ts";
 import { isOn, modeOf, onOpt } from "./options.ts";
@@ -15,28 +15,26 @@ import { gameDrawsChests, gameTicksShown, mapAndCompassHeld, minimapMode, type S
 import { forgetPlacements, gameRule, placementChecked, placementsOf, readPlacements } from "./status.ts";
 import { gameIconEntry, onFloor, thingsOn, type Thing } from "./things.ts";
 
-type Show = "game" | "always" | "never";
-type UntilBeaten = { alive: Show; unflagged: Show };
-type Kind = "chest" | "skull" | "heart" | "boss" | "tablet";
+type UntilBeaten = { alive: MapShow; unflagged: MapShow };
+type IconKind = Extract<GameIconKind, "chest" | "skull" | "heart" | "boss" | "tablet">;
 type Pass = { seen: Seen; things: readonly Thing[]; at: number; icons: MapMarkerSpec[]; ticks: MapMarkerSpec[] };
 type Sent = { icons: string; ticks: string };
 
 const SCREEN_INDEX: Record<MapKind, 0 | 1> = { pause: 0, minimap: 1 };
 const ICONS_ORDER = 1, TICKS_ORDER = 2;
-const ICON_LAYERS: Record<MapKind, string> = { pause: "pause", minimap: "minimap" };
 const TICK_LAYERS: Record<MapKind, string> = { pause: "pause-ticks", minimap: "minimap-ticks" };
-const KINDS: readonly Kind[] = ["chest", "skull", "heart", "boss", "tablet"];
-const ROW_SHOWS: Record<number, Show> = { [ALL]: "always", [NONE]: "never", [LEFT]: "never", [GAME]: "game" };
+const ICON_KINDS: readonly IconKind[] = ["chest", "skull", "heart", "boss", "tablet"];
+const ROW_SHOWS: Record<number, MapShow> = { [ALL]: "always", [NONE]: "never", [LEFT]: "never", [GAME]: "game" };
 const LEFT_BOSSES: UntilBeaten = { alive: "always", unflagged: "never" };
 const NO_ENTRIES: ReadonlySet<string> = new Set();
 
 const layers = Object.fromEntries(SCREENS.map((on) => [on, {
-  icons: layer(ICON_LAYERS[on], { order: ICONS_ORDER }), ticks: layer(TICK_LAYERS[on], { order: TICKS_ORDER }),
+  icons: layer(on, { order: ICONS_ORDER }), ticks: layer(TICK_LAYERS[on], { order: TICKS_ORDER }),
 }])) as Record<MapKind, { icons: MapLayer; ticks: MapLayer }>;
 const sent: Record<MapKind, Sent> = { pause: { icons: "[]", ticks: "[]" }, minimap: { icons: "[]", ticks: "[]" } };
 const passes = new Map<MapKind, Pass>();
 const due = new Set<MapKind>();
-const overridden = new Map<string, Show>();
+const overridden = new Map<string, MapShow>();
 let totalsSent: boolean | null = null;
 let overriding = true;
 let overridesDue = true;
@@ -46,17 +44,20 @@ let sinceCheck = 0;
 const MARKER_ID = /^(\w+)\/(\d+)$/;
 
 export function markerThing(layerName: string, id: string): { page: string; thing: Thing } | null {
-  const mine = SCREENS.some((on) => layerName === ICON_LAYERS[on] || layerName === TICK_LAYERS[on]);
+  const mine = SCREENS.some((on) => layerName === on || layerName === TICK_LAYERS[on]);
   const found = mine ? MARKER_ID.exec(id) : null;
   const thing = found ? thingsOn(found[1])[Number(found[2])] : undefined;
   return found && thing ? { page: found[1], thing } : null;
 }
 
-function redo() {
-  for (const on of SCREENS)
+function markDue(screens: readonly MapKind[]) {
+  for (const on of screens)
     due.add(on);
   overridesDue = true;
 }
+
+const redo = () => markDue(SCREENS);
+const drawnPage = (on: MapKind) => (on === "pause" && !isUp(on) ? pageOn("minimap") || pageOn(on) : pageOn(on));
 
 function markerAt(t: Thing, n: number, page: string, on: MapKind, look: Look): MapMarkerSpec {
   return { id: `${page}/${n}`, at: { page, xz: t.xz }, ...onFloor(t.floor), icon: look.icon,
@@ -85,7 +86,7 @@ function heartsHiddenByGame(page: string): ReadonlySet<string> {
 
 function begin(on: MapKind) {
   due.delete(on);
-  const page = pageOn(on), things = page ? thingsOn(page) : [];
+  const page = drawnPage(on), things = page ? thingsOn(page) : [];
   readPlacements(things.flatMap((t) => placementsOf(t.rec)));
   const hiddenHearts = page && on === "minimap" && gameTicksShown("heart") ? heartsHiddenByGame(page) : NO_ENTRIES;
   passes.set(on, { seen: { page, held: mapAndCompassHeld(page), hiddenHearts }, things, at: 0, icons: [], ticks: [] });
@@ -106,14 +107,13 @@ function setIfChanged(target: MapLayer, name: string, markers: MapMarkerSpec[], 
 
 function send(on: MapKind, pass: Pass) {
   const was = sent[on];
-  sent[on] = { icons: setIfChanged(layers[on].icons, ICON_LAYERS[on], pass.icons, was.icons),
+  sent[on] = { icons: setIfChanged(layers[on].icons, on, pass.icons, was.icons),
     ticks: setIfChanged(layers[on].ticks, TICK_LAYERS[on], pass.ticks, was.ticks) };
 }
 
-const shownNow = (): MapKind => (isUp("pause") ? "pause" : "minimap");
 const minimapRow = (on: MapKind) => (on === "pause" ? MINI_SAME : minimapMode());
 
-function bossRule(on: MapKind): Show | UntilBeaten {
+function bossRule(on: MapKind): MapShow | UntilBeaten {
   const row = modeOf("bosses"), m = minimapRow(on);
   if (m === MINI_GAME)
     return "game";
@@ -124,12 +124,12 @@ function bossRule(on: MapKind): Show | UntilBeaten {
   return row === LEFT ? LEFT_BOSSES : { alive: ROW_SHOWS[row], unflagged: ROW_SHOWS[row] };
 }
 
-function tabletRule(on: MapKind): Show {
+function tabletRule(on: MapKind): MapShow {
   const m = minimapRow(on);
   return m === MINI_GAME ? "game" : m === MINI_SAME || m === MINI_LEFT ? ROW_SHOWS[modeOf("tablets")] : "never";
 }
 
-function bossShows(page: string, rule: UntilBeaten, out: Map<string, Show>) {
+function bossShows(page: string, rule: UntilBeaten, out: Map<string, MapShow>) {
   for (const g of page ? gameIcons(page) : [])
     if (g.kind === "boss" && g.placement) {
       const flag = PAGES[page]?.boss, show = !flag ? rule.unflagged : gameRule(flag) ? "never" : rule.alive;
@@ -138,19 +138,19 @@ function bossShows(page: string, rule: UntilBeaten, out: Map<string, Show>) {
     }
 }
 
-function wantedShows(): Map<string, Show> {
-  const out = new Map<string, Show>();
+function wantedShows(): Map<string, MapShow> {
+  const out = new Map<string, MapShow>();
   if (!masterOn())
     return out;
-  const on = shownNow(), boss = bossRule(on);
-  const rows: Record<Kind, Show> = {
+  const on = shownScreen(), boss = bossRule(on);
+  const rows: Record<IconKind, MapShow> = {
     chest: gameDrawsChests() ? "game" : "never",
     skull: gameTicksShown("skull") ? "game" : "never",
     heart: gameTicksShown("heart") ? "game" : "never",
     boss: typeof boss === "string" ? boss : boss.unflagged,
     tablet: tabletRule(on),
   };
-  for (const kind of KINDS)
+  for (const kind of ICON_KINDS)
     if (rows[kind] !== "game")
       out.set(kind, rows[kind]);
   if (typeof boss !== "string")
@@ -158,20 +158,18 @@ function wantedShows(): Map<string, Show> {
   return out;
 }
 
-const isKind = (key: string): key is Kind => (KINDS as readonly string[]).includes(key);
+const isIconKind = (key: string): key is IconKind => (ICON_KINDS as readonly string[]).includes(key);
 
-function overrideAs(key: string, show: Show): boolean {
-  try {
-    override(isKind(key) ? key : { placement: key }, { show });
+function overrideAs(key: string, show: MapShow): boolean {
+  return orIfRefused(() => {
+    override(isIconKind(key) ? key : { placement: key }, { show });
     return true;
-  } catch (e) {
-    if (!(e instanceof LongshotError))
-      throw e;
+  }, (e) => {
     if (e instanceof ClaimError)
       overriding = false;
     warnOnce(`override:${e.name}`, `the game's own map icons can't be switched (${key})`, e);
     return false;
-  }
+  });
 }
 
 function syncOverrides() {
@@ -190,16 +188,14 @@ function syncOverrides() {
 }
 
 function overrideCounters(totals: boolean): boolean {
-  try {
+  return orIfRefused(() => {
     override("counters", { totals });
     debug(`the counters' totals ${totals ? "shown" : "as the game's"}`);
     return true;
-  } catch (e) {
-    if (!(e instanceof LongshotError))
-      throw e;
+  }, (e) => {
     warnOnce("counters", "the counters' totals can't be switched", e);
     return false;
-  }
+  });
 }
 
 function step(on: MapKind, pass: Pass, most: number) {
@@ -213,15 +209,15 @@ export function updateMarkers() {
     return;
   if (++sinceCheck >= RECHECK_FRAMES) {
     sinceCheck = 0;
-    redo();
+    markDue(SCREENS.filter(isUp));
   }
   if (overridesDue) {
     overridesDue = false;
     syncOverrides();
   }
   let budget = THINGS_PER_FRAME;
-  for (const on of SCREENS) {
-    if (!passes.has(on) && due.has(on) && isUp(on))
+  for (const on of [...SCREENS].sort((a, b) => Number(isUp(b)) - Number(isUp(a)))) {
+    if (!passes.has(on) && due.has(on))
       begin(on);
     const pass = passes.get(on);
     if (!pass || budget <= 0)
@@ -250,16 +246,16 @@ export function clearMarkers() {
     overrideCounters(false);
 }
 
-onPageChange((on) => {
-  passes.delete(on);
-  due.add(on);
-  overridesDue = true;
-});
-onUpChange((on) => {
-  if (isUp(on))
-    due.add(on);
-  overridesDue = true;
-});
+function screenChanged(screens: readonly MapKind[]) {
+  for (const on of screens)
+    passes.delete(on);
+  markDue(screens);
+  if (hasData())
+    syncOverrides();
+}
+
+onPageChange((on) => screenChanged(on === "minimap" && !isUp("pause") ? SCREENS : [on]));
+onUpChange((on) => screenChanged([on]));
 whenData(redo);
 onOpt(null, redo);
 onMaster(redo);

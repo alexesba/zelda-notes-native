@@ -18,7 +18,7 @@ function hiddenAsOtherAge(r: Rec): boolean {
   return onlyOtherAge(r, state().age);
 }
 
-export function shownByGame(place: Rec): boolean {
+function shownByGame(place: Rec): boolean {
   return !place.flag || gameFlag(place.flag);
 }
 
@@ -35,7 +35,7 @@ function scrubIcons(r: Rec, m: number): Icons {
   return m === LEFT ? [bit(unsold), 0] : [bit(unsold || !sellsOnce), bit(sellsOnce && !unsold)];
 }
 
-export function iconValues(r: Rec): Icons {
+function iconValues(r: Rec): Icons {
   return hiddenAsOtherAge(r) ? [0, 0] : iconsAtAnyAge(r);
 }
 
@@ -58,7 +58,7 @@ export function minimapMode(): number {
   return masterOn() ? choiceOf("minimap") : MINI_GAME;
 }
 
-export function onMinimap(r: Rec, [plain, done]: Icons, pinned: boolean): Icons {
+function onMinimap(r: Rec, [plain, done]: Icons, pinned: boolean): Icons {
   switch (minimapMode()) {
     case MINI_SAME:
       return [plain, done];
@@ -79,17 +79,17 @@ export function gameTicksShown(kind: Collectible): boolean {
   return !masterOn() || m === ALL || m === GAME;
 }
 
-export function gameChests(): boolean {
+function gameChests(): boolean {
   return !masterOn() || choiceOf("chests") === GAME;
 }
 
-export function gameChestIcons(rec: Rec, held: boolean): Icons {
+function gameChestIcons(rec: Rec, held: boolean): Icons {
   if (!held)
     return [0, 0];
   return isDone(rec) ? [0, 1] : [1, 0];
 }
 
-export const badgeOn = (page: string, id: string) => !!PAGES[page]?.badges?.some(([heart]) => heart === id);
+const badgeOn = (page: string, id: string) => !!PAGES[page]?.badges?.some(([heart]) => heart === id);
 
 export function mapAndCompassHeld(page: string): boolean {
   const pg = PAGES[page];

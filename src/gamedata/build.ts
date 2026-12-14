@@ -2,16 +2,15 @@ import { UnknownNameError } from "longshot";
 import { flags, state } from "longshot/game";
 import romfs from "longshot/romfs";
 import { start as startWorker } from "longshot/worker";
-import type { Data, Page, Rec } from "../data.ts";
+import type { Page, Rec } from "../data.ts";
 import { warn, whenRefused } from "../log.ts";
 import { inPlay } from "../status.ts";
 import { base64Pieces } from "./base64.ts";
-import { asValue, type FromBuilder, type Stage, type ToBuilder } from "./messages.ts";
+import { asValue, type Built, type FromBuilder, type Stage, type ToBuilder } from "./messages.ts";
 import { inStepsOf, turnAlone, until } from "./steps.ts";
 import { GAME } from "./table.ts";
 
 type Inbound = Exclude<FromBuilder, { took: true } | { progress: unknown }>;
-type Read = { data: Data; complete: boolean };
 type GameFile = { path: string; zstd: boolean };
 
 const WORKER = "src/gamedata/build-worker.ts";
@@ -113,7 +112,7 @@ export class GameRead {
     this.#post({ filesSent: true });
   }
 
-  async read(): Promise<Read> {
+  async read(): Promise<Built> {
     try {
       return await this.#delivered();
     } finally {
@@ -122,7 +121,7 @@ export class GameRead {
     }
   }
 
-  async #delivered(): Promise<Read> {
+  async #delivered(): Promise<Built> {
     this.#post({ build: true });
     const sending = this.#send(FILES);
     sending.catch(() => {});

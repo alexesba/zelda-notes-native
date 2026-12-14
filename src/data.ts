@@ -12,7 +12,7 @@ export type KindName = "skull" | "heart" | "chest" | "grotto" | "scrub" | "cow" 
   "warp" | "container" | "thought" | "silver" | "gift" | "place";
 export type Collectible = "skull" | "heart";
 type Kind = { done?: 1; pic?: string; setting?: OptionId };
-export type MapPicture = { game: string } | { file: string };
+type MapPicture = { game: string } | { file: string };
 export type Look = { icon: MapPicture; done?: MapPicture; tick?: 1; scale: [pause: number, minimap: number];
   fill?: number };
 type Looks = { kinds: Partial<Record<KindName, Look>>; tick: Look; placeTick: Look };

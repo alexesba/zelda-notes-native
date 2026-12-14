@@ -1,5 +1,5 @@
 import { distXz } from "./layout.ts";
-import type { Entry, Survey } from "./mapparam.ts";
+import type { Entry } from "./mapparam.ts";
 import type { LayoutRules, Spot } from "./table.ts";
 
 type Area = [x0: number, x1: number, z0: number, z1: number];
@@ -23,13 +23,13 @@ export const normalDungeon = (page: string, rules: LayoutRules) =>
 export class PageAreas {
   readonly #areas = new Map<string, Area>();
 
-  constructor(readonly pages: ReadonlyMap<string, Entry>, readonly surveys: ReadonlyMap<string, Survey>,
+  constructor(readonly pages: ReadonlyMap<string, Entry>, readonly surveys: ReadonlyMap<string, Float64Array>,
     readonly rules: LayoutRules) {}
 
   area(page: string): Area {
     let a = this.#areas.get(page);
     if (!a) {
-      const xz = this.surveys.get(page)?.points;
+      const xz = this.surveys.get(page);
       if (!xz)
         throw new Error(`no MapParam page ${page} to bound`);
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;

@@ -6,6 +6,7 @@ type Shown = { page: string; up: boolean };
 
 export const SCREENS: readonly MapKind[] = ["pause", "minimap"];
 const shown: Record<MapKind, Shown> = { pause: { page: "", up: false }, minimap: { page: "", up: false } };
+let cameUpLast: MapKind = "minimap";
 const pageChanged = signal<MapKind>();
 const upChanged = signal<MapKind>();
 
@@ -13,6 +14,10 @@ function take(kind: MapKind, s: MapScreen | null) {
   const page = s?.page ?? "", up = !!s?.open && s.view === "area";
   const was = shown[kind];
   shown[kind] = { page, up };
+  if (up && !was.up)
+    cameUpLast = kind;
+  else if (!up && cameUpLast === kind)
+    cameUpLast = SCREENS.find((s) => shown[s].up) ?? kind;
   if (page !== was.page)
     pageChanged.emit(kind);
   if (up !== was.up)
@@ -21,6 +26,7 @@ function take(kind: MapKind, s: MapScreen | null) {
 
 export const pageOn = (kind: MapKind) => shown[kind].page;
 export const isUp = (kind: MapKind) => shown[kind].up;
+export const shownScreen = () => cameUpLast;
 
 export function onPageChange(listener: (kind: MapKind) => void) {
   pageChanged.on(listener);

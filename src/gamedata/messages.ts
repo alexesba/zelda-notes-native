@@ -1,6 +1,7 @@
 import type { Value } from "longshot";
-import type { NameSection, Page, Rec } from "../data.ts";
+import type { Data, NameSection, Page, Rec } from "../data.ts";
 
+export type Built = { data: Data; complete: boolean };
 export type Stage = "reads" | "build" | "layout" | "labels" | "delivery";
 
 export type ToBuilder =

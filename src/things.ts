@@ -1,5 +1,5 @@
-import { cached } from "./cached.ts";
 import type { GameIcon } from "longshot";
+import { cached } from "./cached.ts";
 import { drawnRecord, entryPlace, PAGES, pageSlots, parsePlaceEntry, plainEntry, record, type Page, type Rec,
   whenData } from "./data.ts";
 

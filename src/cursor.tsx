@@ -87,6 +87,7 @@ function leavePage(kind: MapKind) {
   if (kind !== "pause")
     return;
   hover(null);
+  showPanel(null, "", false);
   forgetPanels();
 }
 

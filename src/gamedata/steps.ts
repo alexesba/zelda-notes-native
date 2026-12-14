@@ -4,7 +4,7 @@ const SLICE_MS = 0.8, UNITS_A_FRAME = 2;
 let sliceStart = now(), units = 0;
 let frameComing: Promise<void> | null = null;
 
-export function nextFrame(): Promise<void> {
+function nextFrame(): Promise<void> {
   if (!frameComing) {
     frameComing = new Promise<void>((go) => after(0, () => {
       frameComing = null;

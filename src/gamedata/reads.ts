@@ -4,8 +4,6 @@ import type { Raw } from "./placements.ts";
 
 type Answer = { map: string; raws: readonly Raw[]; refusal?: unknown };
 
-const READS_AT_ONCE = 2;
-
 const noActors = () => new Set<string>();
 
 function placementsOf(map: string): Promise<Answer> {
@@ -44,14 +42,10 @@ export class PlacementReads {
   }
 
   async read(take: (answer: Answer) => void) {
-    const queue = [...this.#actors.keys()], running = new Map<string, Promise<Answer>>();
-    while (queue.length || running.size) {
-      for (const map of queue.splice(0, READS_AT_ONCE - running.size))
-        running.set(map, placementsOf(map));
-      const answer = await Promise.race(running.values());
-      running.delete(answer.map);
+    for (const map of this.#actors.keys()) {
+      const answer = await placementsOf(map);
       this.#done++;
-      take({ ...answer, raws: this.#narrowed(answer.map, answer.raws) });
+      take({ ...answer, raws: this.#narrowed(map, answer.raws) });
     }
   }
 }
