@@ -3,9 +3,9 @@ import { global } from "longshot/storage";
 import type { Data, NameSection, Page, Rec } from "../data.ts";
 import { orIfRefused, warn, whenRefused } from "../log.ts";
 import { turn, turnAlone } from "./steps.ts";
-import { MOD_VERSION } from "./table.ts";
+import { BUILD } from "./table.ts";
 
-export type Key = { reads: string; modVersion: string; recordParts: number; pageParts: number };
+export type Key = { reads: string; build: string; recordParts: number; pageParts: number };
 
 const STORED = "gamedata/", KEY = `${STORED}key`, NAMES = `${STORED}names`;
 const PARTS = { records: `${STORED}records/`, pages: `${STORED}pages/` };
@@ -45,12 +45,12 @@ const isNameSection = (s: unknown) => isObject(s) && isText(s.file) && isObject(
   Object.values(s.labels).every(isText);
 const areNameSections = (n: unknown): n is Record<string, NameSection> => isObject(n) &&
   Object.values(n).every(isNameSection);
-const isKey = (k: unknown): k is Key => isObject(k) && [k.reads, k.modVersion].every(isText) &&
+const isKey = (k: unknown): k is Key => isObject(k) && [k.reads, k.build].every(isText) &&
   isCount(k.recordParts) && isCount(k.pageParts);
 
 export function storedCopy(get: (name: string) => Value | null, reads: string): Data | null {
   const key = get(KEY);
-  if (!isKey(key) || key.reads !== reads || key.modVersion !== MOD_VERSION)
+  if (!isKey(key) || key.reads !== reads || key.build !== BUILD)
     return null;
   const records = parts(get, PARTS.records, key.recordParts, isRecord);
   const pages = parts(get, PARTS.pages, key.pageParts, isPage);
@@ -69,7 +69,7 @@ type Stored = [name: string, value: Value];
 
 export function storedValues(data: Data, reads: string): { parts: Stored[]; key: Stored } {
   const records = chunks(data.records, RECORDS_A_VALUE), pages = chunks(Object.entries(data.pages), PAGES_A_VALUE);
-  const key: Key = { reads, modVersion: MOD_VERSION, recordParts: records.length, pageParts: pages.length };
+  const key: Key = { reads, build: BUILD, recordParts: records.length, pageParts: pages.length };
   const parts = [...records.map((r, i) => [`${PARTS.records}${i}`, r] as const),
     ...pages.map((p, i) => [`${PARTS.pages}${i}`, p] as const), [NAMES, data.names] as const];
   return { parts: parts.map(([name, value]): Stored => [name, value as unknown as Value]),

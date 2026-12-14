@@ -1,16 +1,24 @@
 import { t } from "longshot/i18n";
-import { mount, type Mounted } from "longshot/ui";
+import { Box, mount, styles, type Mounted } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { aloneInAFrame } from "./frames.ts";
 import { masterOn, onMaster } from "./master.ts";
-import { naviResting, naviSay, onNaviRest } from "./navi-voice.ts";
+import { NAVI_REST_S, naviResting, naviSay, onNaviRest } from "./navi-voice.ts";
 import { HIDE_DONE, PRESETS, SECTIONS, THIS_AGE, type ChoiceOption, type Option,
   type ToggleOption } from "./option-list.ts";
 import { applyPreset, choiceOf, isOn, onOpt, presetNow, sectionOn, setOpts } from "./options.ts";
 import { textsVersion } from "./texts.ts";
 
-const SECTIONS_A_FRAME = 2;
+const SECTIONS_A_FRAME = 2, LAST_NAVI_ROW = "navi_arrive";
+const REST_BAR = { width: 240, height: 4 };
 const isNaviRow = (id: string): id is "navi_near" | "navi_arrive" => id === "navi_near" || id === "navi_arrive";
+const rest = styles({
+  under: { padding: { top: "$space.1", bottom: "$space.1" } },
+  free: { opacity: 0 },
+  track: { size: REST_BAR, background: "$surfaceSunken", borderRadius: "$radius.pill", overflow: "clip" },
+  filling: { size: REST_BAR, background: "$accent", borderRadius: "$radius.pill",
+    enter: { translate: { x: -REST_BAR.width }, duration: NAVI_REST_S, easing: "linear" } },
+});
 
 type RowProps<O, V> = { o: O; value: V; off: boolean; texts: number };
 
@@ -35,9 +43,18 @@ function ChoiceRow({ o, value, off, waiting }: RowProps<ChoiceOption, number> & 
   return (
     <Field label={label}>
       <Choice focusKey={`opt:${o.id}`} label={label} help={help} value={at} disabled={off || waiting}
-        options={options} valueText={waiting ? t("page.naviWait", { line: options[at] }) : undefined} onChange={pick}
-        onReset={() => setOpts({ [o.id]: o.def })} />
+        options={options} onChange={pick} onReset={() => setOpts({ [o.id]: o.def })} />
     </Field>
+  );
+}
+
+function NaviRestBar({ resting }: { resting: boolean }) {
+  return (
+    <Box style={resting ? rest.under : [rest.under, rest.free]}>
+      <Box style={rest.track}>
+        {resting ? <Box style={rest.filling} /> : null}
+      </Box>
+    </Box>
   );
 }
 
@@ -66,7 +83,8 @@ function OptionsPage({ sections, texts }: { optionsVersion: number; sections: nu
         return (
           <Section key={s.id} id={`zelda-notes-${s.id}`} title={t(`page.section.${s.id}`)} shut
             value={t("page.sectionOn", { on: `${n.on}`, all: `${n.all}` })}>
-            {s.options.map((o) => row(o, off, texts))}
+            {s.options.flatMap((o) => (o.id === LAST_NAVI_ROW
+              ? [row(o, off, texts), <NaviRestBar key="navi-rest" resting={naviResting()} />] : [row(o, off, texts)]))}
           </Section>
         );
       })}

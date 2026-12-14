@@ -6,7 +6,7 @@ import { naviKey } from "./option-list.ts";
 import { choiceOf } from "./options.ts";
 import { signal } from "./signal.ts";
 
-const SAY_GAP_S = 2;
+export const NAVI_REST_S = 2;
 const restChanged = signal();
 let lines: ReadonlySet<string> | null = null;
 let resting: Subscription | null = null;
@@ -21,7 +21,7 @@ function hasLine(key: string): boolean {
 
 function rest() {
   resting?.off();
-  resting = after(SAY_GAP_S, () => {
+  resting = after(NAVI_REST_S, () => {
     resting = null;
     restChanged.emit();
   });

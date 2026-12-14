@@ -2497,7 +2497,6 @@
       "map": "Карта",
       "pins": "Метки"
     },
-    "naviWait": "{line} (подождите…)",
     "sectionOn": "включено {on} из {all}",
     "choices": {
       "read": {

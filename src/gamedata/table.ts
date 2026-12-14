@@ -55,7 +55,7 @@ type GameNames = {
 type Areas = { regions: Record<string, number>; bosses: Record<string, string>; compass: string[];
   dungeonMap: string[]; compassOf: Record<string, string> };
 
-export const MOD_VERSION: string = reference.version;
+export const BUILD: string = reference.build;
 export const ROWS = reference.records as unknown as Row[];
 export const RULES = reference.layout as unknown as LayoutRules;
 export const GAME = reference.game as GameNames;

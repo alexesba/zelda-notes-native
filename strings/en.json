@@ -2497,7 +2497,6 @@
       "map": "Map",
       "pins": "Pins"
     },
-    "naviWait": "{line} (wait…)",
     "sectionOn": "{on} of {all} on",
     "choices": {
       "read": {
