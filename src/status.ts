@@ -1,13 +1,12 @@
 import { LongshotError, type GameMode } from "longshot";
 import { flags, state } from "longshot/game";
 import { record, type Prize, type Rec } from "./data.ts";
-import { warnOnce } from "./log.ts";
+import { orIfRefused, warnOnce } from "./log.ts";
 
 const DONE_BY_PRIZES = new Set(["place", "gift", "grotto"]);
 const unreadable = new Set<string>();
 const placementsDone = new Map<string, boolean>();
 const resettingPlacements = new Set<string>();
-let placementsRead = 0;
 
 export function inPlay(mode: GameMode): boolean {
   return mode === "play" || mode === "paused";
@@ -52,12 +51,22 @@ export function gameRule(name: string): boolean {
 function placementDone(id: string): boolean {
   let done = placementsDone.get(id);
   if (done === undefined) {
-    placementsRead++;
     done = readFlag(flags.placement, id) === true;
     if (inPlay(state().mode) && !resettingPlacements.has(id))
       placementsDone.set(id, done);
   }
   return done;
+}
+
+export function readPlacements(ids: readonly string[]) {
+  const unread = [...new Set(ids)].filter((id) => !placementsDone.has(id) && !resettingPlacements.has(id));
+  if (!unread.length || !inPlay(state().mode))
+    return;
+  const done = orIfRefused(() => flags.placements(unread), (e) => {
+    warnOnce("placements", "the game's placements can't be read together, one by one instead", e);
+    return [];
+  });
+  done.forEach((d, i) => placementsDone.set(unread[i], d === true));
 }
 
 export function placementChecked(id: string, resets: boolean) {
@@ -71,10 +80,6 @@ export function placementChecked(id: string, resets: boolean) {
 
 export function forgetPlacements() {
   placementsDone.clear();
-}
-
-export function placementReads(): number {
-  return placementsRead;
 }
 
 function allDone(ids: string[], done: (r: Rec) => boolean): boolean {

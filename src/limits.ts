@@ -1,9 +1,5 @@
-export const ICON_READS_PER_FRAME = 12;
-export const INDEXED_PER_FRAME = 120;
-export const PLACEMENT_READS_PER_FRAME = 3;
-export const TRICKLE_PER_FRAME = 4;
-export const LAYER_WRITES_PER_FRAME = 48;
+export const THINGS_PER_FRAME = 24;
+export const RECHECK_FRAMES = 15;
 export const MAX_PINS = 5;
 export const PIN_WORDS_PER_FRAME = 2;
 export const PIN_RECHECK_FRAMES = 30;
-export const SLOTS_REREAD_FRAMES = 15;

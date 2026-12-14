@@ -3,8 +3,9 @@ import { described } from "../log.ts";
 import { BuildInputs, built, delivered } from "./builder.ts";
 import { asValue, type FromBuilder, type Stage, type ToBuilder } from "./messages.ts";
 
-let inputs: BuildInputs | null = new BuildInputs();
+const inputs = new BuildInputs();
 let answered: ((reply: ToBuilder) => void) | null = null;
+let building = false;
 
 const post = (message: FromBuilder) => parent.post(asValue(message));
 
@@ -15,22 +16,10 @@ function ask(question: FromBuilder): Promise<ToBuilder> {
   });
 }
 
-function unbuilt(): BuildInputs {
-  if (!inputs)
-    throw new Error("the map data builder has built already");
-  return inputs;
-}
-
-function takenOnce(): BuildInputs {
-  const all = unbuilt();
-  inputs = null;
-  return all;
-}
-
-async function building(): Promise<FromBuilder> {
+async function build(): Promise<FromBuilder> {
   try {
     const progress = (stage: Stage, share: number) => post({ progress: [stage, share] });
-    return await delivered(await built(takenOnce(), ask, progress), ask, progress);
+    return await delivered(await built(inputs, ask, progress), ask, progress);
   } catch (e) {
     return { failed: described(e) };
   }
@@ -38,13 +27,16 @@ async function building(): Promise<FromBuilder> {
 
 parent.message.on((m) => {
   const message = m as ToBuilder;
-  if ("hash" in message) {
-    post({ hashed: unbuilt().hash });
-  } else if ("build" in message) {
-    building().then(post).catch((e) => post({ failed: described(e) }));
-  } else if ("read" in message || "file" in message) {
-    unbuilt().take(message);
+  if ("build" in message) {
+    if (building)
+      throw new Error("the map data builder was asked to build twice");
+    building = true;
+    build().then(post).catch((e) => post({ failed: described(e) }));
+  } else if ("file" in message) {
+    inputs.take(message);
     post({ took: true });
+  } else if ("filesSent" in message) {
+    inputs.filesSent();
   } else {
     const reply = answered;
     answered = null;

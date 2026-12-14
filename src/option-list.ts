@@ -1,4 +1,4 @@
-import { NAVI_VOICE } from "./data.ts";
+import { NAVI } from "./data.ts";
 
 export const ALL = 0, LEFT = 1, NONE = 2, GAME = 3;
 const HINTS_OFF = 0;
@@ -7,8 +7,8 @@ export const MINI_SAME = 0, MINI_LEFT = 1, MINI_PINNED = 2, MINI_OFF = 3, MINI_G
 export const MARKS_BOTH = 0, MARKS_MAP = 1, MARKS_MINI = 2;
 const MARKS_OFF = 3;
 
-export type ToggleId = "warps" | "cows" | "gossips" | "totals" | "hints" | "mouse" | "pins_hud" | "pins_marker" |
-  "pins_auto" | "pins_many" | "hide_done" | "this_age";
+export type ToggleId = "warps" | "cows" | "gossips" | "totals" | "hints" | "pins_hud" | "pins_marker" | "pins_auto" |
+  "pins_many" | "hide_done" | "this_age";
 export type ChoiceId = "skulls" | "hearts" | "containers" | "poes" | "beans" | "thoughts" | "silvers" | "chests" |
   "grottos" | "bosses" | "tablets" | "songs" | "fairies" | "shops" | "minigames" | "others" | "gifts" | "scrubs" |
   "minimap" | "navi_near" | "navi_arrive" | "pin_hints" | "pin_marks";
@@ -25,8 +25,8 @@ const choice = (id: ChoiceId, choices: string, values = PLAIN_VALUES, def = ALL,
   ({ id, choices, values, def, off });
 const NAVI_SILENT = 0;
 const naviValue = (keyIndex: number) => keyIndex + 1;
-const NAVI_VALUES = [NAVI_SILENT, ...NAVI_VOICE.keys.map((_, i) => naviValue(i))];
-export const naviKey = (value: number): string | undefined => NAVI_VOICE.keys[value - 1];
+const NAVI_VALUES = [NAVI_SILENT, ...NAVI.lines.map((_, i) => naviValue(i))];
+export const naviKey = (value: number): string | undefined => NAVI.lines[value - 1];
 
 export const SECTIONS: { id: string; options: Option[] }[] = [
   { id: "collectibles", options: [
@@ -42,10 +42,10 @@ export const SECTIONS: { id: string; options: Option[] }[] = [
   { id: "people", options: [choice("gifts", "get"), choice("scrubs", "buy"), toggle("cows"), toggle("gossips")] },
   { id: "map", options: [
     choice("minimap", "minimap", [MINI_SAME, MINI_GAME, MINI_LEFT, MINI_PINNED, MINI_OFF], MINI_SAME, MINI_OFF),
-    toggle("totals"), toggle("hints"), toggle("mouse")] },
+    toggle("totals"), toggle("hints")] },
   { id: "pins", options: [
     choice("navi_near", "navi", NAVI_VALUES, naviValue(0), NAVI_SILENT),
-    choice("navi_arrive", "navi", NAVI_VALUES, naviValue(NAVI_VOICE.keys.indexOf("Happy_00")), NAVI_SILENT),
+    choice("navi_arrive", "navi", NAVI_VALUES, naviValue(NAVI.lines.indexOf("Happy_00")), NAVI_SILENT),
     choice("pin_hints", "pinhints", [HINTS_OFF, HINTS_NEAR, HINTS_ARRIVE, HINTS_BOTH], HINTS_OFF, HINTS_OFF),
     choice("pin_marks", "marks", [MARKS_BOTH, MARKS_MAP, MARKS_MINI, MARKS_OFF], MARKS_BOTH, MARKS_OFF),
     toggle("pins_hud"), toggle("pins_marker"), toggle("pins_auto"), toggle("pins_many")] },

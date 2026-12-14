@@ -1,6 +1,6 @@
 import type { Age } from "longshot";
 import arrow from "../data/arrow.json" with { type: "json" };
-import codePatches from "../data/code-patches.json" with { type: "json" };
+import looks from "../data/looks.json" with { type: "json" };
 import navi from "../data/navi.json" with { type: "json" };
 import own from "../data/records.json" with { type: "json" };
 import rules from "../data/rules.json" with { type: "json" };
@@ -11,15 +11,11 @@ import { signal } from "./signal.ts";
 export type KindName = "skull" | "heart" | "chest" | "grotto" | "scrub" | "cow" | "gossip" | "bean" | "poe" | "song" |
   "warp" | "container" | "thought" | "silver" | "gift" | "place";
 export type Collectible = "skull" | "heart";
-type ItemPicture = [id: string, file: string];
-type Kind = {
-  done?: 1;
-  item?: ItemPicture;
-  doneItem?: ItemPicture;
-  pic?: string;
-  setting?: OptionId;
-  fill?: number;
-};
+type Kind = { done?: 1; pic?: string; setting?: OptionId };
+export type MapPicture = { game: string } | { file: string };
+export type Look = { icon: MapPicture; done?: MapPicture; tick?: 1; scale: [pause: number, minimap: number];
+  fill?: number };
+type Looks = { kinds: Partial<Record<KindName, Look>>; songs: Look[]; tick: Look; placeTick: Look };
 export type Cat = "fairy" | "shop" | "minigame" | "other";
 type ShopItem = { item: string; name: string; pic?: string; sold?: boolean };
 export type Version = { pages: string[]; when?: string; not?: boolean; exp?: boolean; items: ShopItem[] };
@@ -59,27 +55,19 @@ export type Rec = {
 };
 type CollectSpot = [id: string, x: number, z: number, floor?: number];
 export type Page = { list: string[]; floors: string[][]; pos?: number[][]; collect?: CollectSpot[];
-  rg?: number; lv?: string; ys?: number[]; chests?: [id: string, x: number, z: number, floor?: number][]; boss?: string;
-  ticks?: number[]; badges?: [heart: string, slot: number, inRow: number][]; compass?: string };
+  rg?: number; lv?: string; ys?: number[]; low?: number; chests?: [id: string, x: number, z: number, floor?: number][];
+  boss?: string; badges?: [heart: string, slot: number, inRow: number][]; compass?: string };
 export type Need = { name?: string; key?: string; in?: string[]; any?: Need[]; sum?: string[]; gte?: number };
 export type NameSection = { file: string; labels: Record<string, string> };
 export type PlaceEntry = { type: string; foundFlag: string };
 type PageSlot = [entry: string, floor: number | null, j: number];
 
-export type Data = { records: Rec[]; pages: Record<string, Page>; names: Record<string, NameSection>;
-  table: Uint8Array };
+export type Data = { records: Rec[]; pages: Record<string, Page>; names: Record<string, NameSection> };
 
 export const NOTE_KEYS = new Set<string>(own.noteKeys);
-export const WORD: string = own.word;
-export const ICON_TABLE = codePatches.table;
-export const PLACE_FILL = codePatches.placeTable;
-export const TOTALS_SWITCH: number = codePatches.totalsSwitch;
-export const MAP_OBJECT = codePatches.map;
-export const SWITCH_BITS = codePatches.switchBits;
-export const NAVI_VOICE = codePatches.navi;
 export const ARROW_SHEET = arrow;
 export const NAVI = navi;
-export const POINTER = own.pointer;
+export const LOOKS = looks as Looks;
 export const AGES = own.ages;
 export const KINDS = own.kinds as unknown as Record<KindName, Kind>;
 export const CATEGORIES = own.categories as Record<Cat, OptionId>;
@@ -89,7 +77,6 @@ export const NEED_MACROS: Record<string, string> = rules.macros;
 export let RECORDS: readonly Rec[] = [];
 export let PAGES: Readonly<Record<string, Page>> = {};
 export let NAME_SECTIONS: Readonly<Record<string, NameSection>> = {};
-export let PLACE_TABLE = new Uint8Array();
 
 const DONE_ICON_SUFFIX = "d";
 const dataThere = signal();
@@ -102,7 +89,6 @@ export function useData(data: Data) {
   RECORDS = data.records;
   PAGES = data.pages;
   NAME_SECTIONS = data.names;
-  PLACE_TABLE = new Uint8Array(data.table);
   byId = new Map();
   placeByFoundFlag = new Map();
   for (const r of RECORDS) {
@@ -149,8 +135,11 @@ export function entryRecord(entry: string): Rec | undefined {
   return place ? placeByFoundFlag.get(place.foundFlag) : record(entry);
 }
 
-export function isTickSlot(page: string, slot: number): boolean {
-  return !!PAGES[page]?.ticks?.includes(slot);
+export function drawnRecord(entry: string): Rec | undefined {
+  if (isGamePlace(entry))
+    return undefined;
+  const r = record(entry);
+  return !entry.endsWith(DONE_ICON_SUFFIX) || r?.kind === "place" ? r : undefined;
 }
 
 export function pageSlots(pg: Page): PageSlot[] {
@@ -218,14 +207,8 @@ export function hasDone(kind: KindName): boolean {
   return KINDS[kind].done !== undefined;
 }
 
-const GAME_PICTURE_FILL = 0.85;
-const itemPictureName = (item: ItemPicture) => `Item_${WORD}_${item[0]}`;
-export const OWN_SCALE = new Map(Object.values(KINDS).flatMap((k) => (k.item && k.fill
-  ? [[itemPictureName(k.item), Math.max(1, GAME_PICTURE_FILL / k.fill)] as const] : [])));
+export const isKind = (kind: string): kind is KindName => Object.hasOwn(KINDS, kind);
 
-const isKind = (kind: string): kind is KindName => Object.hasOwn(KINDS, kind);
-
-export function picture(kind: string): string | undefined {
-  const k = isKind(kind) ? KINDS[kind] : undefined;
-  return k?.pic ?? (k?.item ? itemPictureName(k.item) : undefined);
+export function lookOf(r: Rec): Look | undefined {
+  return r.kind === "song" ? LOOKS.songs[r.song ?? 0] : LOOKS.kinds[r.kind];
 }

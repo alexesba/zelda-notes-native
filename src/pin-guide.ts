@@ -6,8 +6,8 @@ import { ARROW_SHEET, entryPlace, entryRecord, floorAt, levelKey, levelName, PAG
 import { describe } from "./describe.ts";
 import { hudSize } from "./hud.ts";
 import type { Picture } from "./pictures.tsx";
+import { pageOn } from "./map-screens.ts";
 import { onPins, type Pin } from "./pins.ts";
-import { minimapNow } from "./screens.ts";
 import { textOrEmpty } from "./texts.ts";
 
 type Position = { x: number; y: number; z: number };
@@ -114,7 +114,7 @@ export function guide(i: Info, st: GameState, me: Position | undefined): Guide {
 function pageNow(n: number): string {
   if (n - linkPageAt >= PAGE_CHECK_FRAMES) {
     linkPageAt = n;
-    linkPage = minimapNow()?.page ?? "";
+    linkPage = pageOn("minimap");
   }
   return linkPage;
 }

@@ -39,6 +39,3 @@ export async function inStepsOf(length: number, work: (i: number) => void, perSt
       work(k);
   }
 }
-
-export const inSteps = <T>(items: readonly T[], work: (item: T) => void, perStep = 1) =>
-  inStepsOf(items.length, (i) => work(items[i]), perStep);

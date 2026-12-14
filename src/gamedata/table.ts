@@ -49,11 +49,9 @@ export type LayoutRules = {
   prizeStock: string; entries: Record<KindName, Entries>; songTypes: number[]; tickType: number;
 };
 type GameNames = {
-  mapParams: string[]; mapParamDictionary: string; captures: string; menus: string; itemIcon: string[];
-  actorPack: string[]; packDictionary: string; actorParam: string[]; bundles: string[]; pouch: string; npc: string;
+  mapParam: string; dictionary: string; captures: string; menus: string; pouch: string; npc: string;
   nameSuffix: string; ageSuffixes: string[]; ownNames: string[]; rupee: string; drop: string; checkActor: string;
   substitute: string; roomIndex: string; shopItemIndex: string; stockItems: string[]; itemFlag: string; ware: string;
-  flagList: string; flagListDictionary: string;
 };
 type Areas = { regions: Record<string, number>; bosses: Record<string, string>; compass: string[];
   compassOf: Record<string, string> };

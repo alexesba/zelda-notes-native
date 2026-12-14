@@ -1,44 +1,57 @@
 import { cached } from "../cached.ts";
 import type { Data, NameSection, Page, Prize, Version } from "../data.ts";
-import { debug, warn } from "../log.ts";
-import { base64Pieces, fromBase64, piecesOf } from "./base64.ts";
+import { debug, warn, whenRefused } from "../log.ts";
+import { fromBase64 } from "./base64.ts";
 import { Byml } from "./byml.ts";
-import { ChangeHash, hashOf } from "./hash.ts";
+import { Labels, noProbes, picturesOf, probe, type Probes } from "./labels.ts";
 import { groupKey, layOut } from "./layout.ts";
 import { actorIdOf, collectHearts, entries, type Entry, floorHeights, holders, instanceIdOf, isDungeon, listOf,
-  mapParamPages, survey, type Survey } from "./mapparam.ts";
-import { FLAG_HASHES, type FromBuilder, type Labelled, type Stage, type ToBuilder } from "./messages.ts";
+  mapParamPages, minFloor, survey, type Survey } from "./mapparam.ts";
+import type { FromBuilder, Stage, ToBuilder } from "./messages.ts";
 import { fileFloat, pyRound } from "./numbers.ts";
 import { areaOf, normalDungeon, PageAreas, pageLevel } from "./page-areas.ts";
-import { type Door, type Index, isChestHeart, Landings, lendBossDoor, PageMaker } from "./pages.ts";
-import { type Block, placeTable, tableBlock } from "./place-table.ts";
+import { type Index, isChestHeart, Landings, lendBossDoor, PageMaker } from "./pages.ts";
 import { Placements } from "./placements.ts";
-import { chestFacts, countsOf, levelsOf, Made, openedFlag, placesOf, refsOf, type Stock, stockOf, waresOf }
-  from "./records.ts";
+import { PlacementReads } from "./reads.ts";
+import { chestFacts, countsOf, levelsOf, Made, openedFlag, placesOf, refsOf, type Stock, stockOf, wantReads,
+  wantSquares, waresOf } from "./records.ts";
 import { entryRef, ranked, sortedIds } from "./references.ts";
 import { CAPTURES, MENUS, Scales } from "./scales.ts";
 import { AREAS, GAME, ROWS, RULES, type RowPrize, type Spot } from "./table.ts";
 
 type Named = { pictures: Map<string, string | undefined>; names: Map<string, string | undefined>;
   persons: Map<string, string | undefined> };
-type Answers = { labels: Labelled; go: true };
+type Answers = { flags: boolean[]; go: true };
+type Built = { data: Data; complete: boolean };
 type Ask = (question: FromBuilder) => Promise<ToBuilder>;
 type Progress = (stage: Stage, share: number) => void;
 
 const PLACED_KINDS = ["skull", "heart", "chest", "silver", "container"];
 const REWARD = new RegExp(RULES.reward), PRIZE_STOCK = new RegExp(RULES.prizeStock);
-const PAGES_A_TURN = 8, RECORDS_A_MESSAGE = 40, PAGES_A_MESSAGE = 4;
+const PAGES_A_TURN = 8, RECORDS_A_MESSAGE = 40, PAGES_A_MESSAGE = 4, PROGRESS_STEPS = 50;
 
 export class BuildInputs {
   readonly placements = new Placements();
   readonly #files = new Map<string, Uint8Array<ArrayBuffer>>();
-  readonly #reads = new Map<string, ChangeHash>();
+  readonly filesIn: Promise<void>;
+  #allIn = () => {};
+  #complete = true;
 
-  get hash(): string {
-    const all = new ChangeHash();
-    for (const key of [...this.#reads.keys()].sort())
-      all.text(`${key}|${this.#reads.get(key)?.value}`);
-    return all.value;
+  constructor() {
+    this.filesIn = new Promise((go) => {
+      this.#allIn = go;
+    });
+  }
+
+  get complete(): boolean {
+    return this.#complete;
+  }
+
+  refused(what: string): (e: unknown) => void {
+    return whenRefused((e) => {
+      warn(`${what} can't be read`, e);
+      this.#complete = false;
+    });
   }
 
   file(path: string, float?: (x: number) => number): Byml | null {
@@ -46,23 +59,12 @@ export class BuildInputs {
     return bytes ? new Byml(bytes.buffer, float) : null;
   }
 
-  flagCheck(): (name: string) => boolean {
-    const bytes = this.#files.get(FLAG_HASHES);
-    const known = new Set(bytes ? new Uint32Array(bytes.buffer, 0, bytes.length / Uint32Array.BYTES_PER_ELEMENT) : []);
-    return (name) => known.has(hashOf(name));
+  take(m: Extract<ToBuilder, { file: string }>) {
+    fromBase64(m.bytes, cached(this.#files, m.file, () => new Uint8Array(m.size)), m.at);
   }
 
-  take(m: ToBuilder) {
-    if ("read" in m) {
-      const hash = cached(this.#reads, m.read, () => new ChangeHash());
-      for (const p of m.raws)
-        hash.text(`${p.id} ${p.actor} ${p.position.join(",")} ${(p.links ?? []).join(",")} ${
-          JSON.stringify(p.params)}`);
-      hash.text(`|${m.raws.length}`);
-      this.placements.take(m.read, m.raws);
-    } else if ("file" in m) {
-      fromBase64(m.bytes, cached(this.#files, m.file, () => new Uint8Array(m.size)), m.at);
-    }
+  filesSent() {
+    this.#allIn();
   }
 }
 
@@ -73,7 +75,6 @@ async function answer<K extends keyof Answers>(ask: Ask, question: FromBuilder, 
   return (reply as Answers)[key];
 }
 
-const found = (entries: Labelled["names"]) => new Map(entries.map(([k, v]) => [k, v ?? undefined]));
 
 class Resolver {
   readonly #listed = new Map<string, string[]>();
@@ -297,8 +298,10 @@ function details(key: string, entry: Page, page: Entry, hasFlag: (name: string) 
   if (area in AREAS.regions)
     entry.rg = AREAS.regions[area];
   entry.lv = pageLevel(key, RULES);
-  if (isDungeon(page))
+  if (isDungeon(page)) {
     entry.ys = floorHeights(page).map((y) => pyRound(y, 1));
+    entry.low = minFloor(page);
+  }
   if (normal in AREAS.bosses)
     entry.boss = AREAS.bosses[normal];
   if (compass && hasFlag(compass))
@@ -328,25 +331,49 @@ async function laidOut(maker: PageMaker, keys: readonly string[], ask: Ask, prog
   }
 }
 
-function mapTable(maker: PageMaker, keys: readonly string[], surveys: ReadonlyMap<string, Survey>): Uint8Array {
-  const blocks: Block[] = [], warnings: string[] = [];
-  for (const key of keys) {
-    const made = tableBlock(maker.table(key, surveys.get(key)?.smallestId ?? ""));
-    warnings.push(...made.warnings);
-    if (made.block)
-      blocks.push(made.block);
-  }
-  const table = placeTable(blocks, [...surveys.keys()]);
-  for (const w of [...warnings, ...table.warnings])
-    warn(w);
-  return table.bytes;
+async function reachedFlags(ask: Ask, names: readonly string[]): Promise<(name: string) => boolean> {
+  const exist = await answer(ask, { askFlags: [...names] }, "flags");
+  const known = new Set(names.filter((_, i) => exist[i]));
+  return (name) => known.has(name);
 }
 
-export async function delivered({ records, pages, table, names }: Data, ask: Ask, progress: Progress):
-  Promise<FromBuilder> {
-  const keys = Object.keys(pages);
-  const parts = Math.ceil(records.length / RECORDS_A_MESSAGE) + Math.ceil(keys.length / PAGES_A_MESSAGE) +
-    piecesOf(table.length);
+function reporter(stage: Stage, progress: Progress): (share: number) => void {
+  let shown = -1;
+  return (share) => {
+    const step = Math.floor(share * PROGRESS_STEPS);
+    if (step !== shown) {
+      shown = step;
+      progress(stage, share);
+    }
+  };
+}
+
+async function readPlacements(inputs: BuildInputs, progress: Progress) {
+  const reads = new PlacementReads(), report = reporter("reads", progress);
+  for (const row of ROWS)
+    wantReads(row, reads);
+  wantSquares(reads);
+  await reads.read((a) => {
+    if (a.refusal !== undefined)
+      inputs.refused(`the placements ${a.key}`)(a.refusal);
+    inputs.placements.take(a.key, a.raws);
+    report(reads.progress);
+  });
+}
+
+async function named(items: ReadonlySet<string>, people: readonly string[], progress: Progress):
+  Promise<{ found: Named; labels: Labels }> {
+  const labels = new Labels(), probes: Probes = noProbes(), pictures = new Map<string, string | undefined>();
+  const all = 2 * items.size + new Set(people).size, report = reporter("labels", progress);
+  let done = 0;
+  const settled = () => report(all ? ++done / all : 1);
+  await Promise.all([probe(labels, items, people, probes, settled), picturesOf(labels, items, pictures, settled)]);
+  return { found: { pictures, names: probes.names, persons: probes.persons }, labels };
+}
+
+export async function delivered({ data, complete }: Built, ask: Ask, progress: Progress): Promise<FromBuilder> {
+  const { records, pages, names } = data, keys = Object.keys(pages);
+  const parts = Math.ceil(records.length / RECORDS_A_MESSAGE) + Math.ceil(keys.length / PAGES_A_MESSAGE);
   let part = 0;
   const deliver = (message: FromBuilder) => {
     progress("delivery", part++ / parts);
@@ -359,16 +386,16 @@ export async function delivered({ records, pages, table, names }: Data, ask: Ask
     await deliver({ pages: sent.map((key) => [key, pages[key]]) });
     sent.forEach((key) => delete pages[key]);
   }
-  for (const [at, text] of base64Pieces(table))
-    await deliver({ table: text, size: table.length, at });
-  return { done: names };
+  return { done: names, complete };
 }
 
-export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): Promise<Data> {
-  const reads = inputs.placements, pages = mapParamPages(GAME.mapParams.map((p) => inputs.file(p, fileFloat)));
+export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): Promise<Built> {
+  await readPlacements(inputs, progress);
+  await inputs.filesIn;
+  progress("build", 0);
+  const reads = inputs.placements, pages = mapParamPages([inputs.file(GAME.mapParam, fileFloat)]);
   if (!pages.size)
     throw new Error("the game's MapParam can't be read: no map data");
-  const hasFlag = inputs.flagCheck();
   const made = ROWS.map((row, i) => new Made(row, i));
   const surveys = new Map([...pages].map(([key, page]) => [key, survey(page)] as const));
   const captures = listOf(inputs.file(GAME.captures), CAPTURES), menus = listOf(inputs.file(GAME.menus), MENUS);
@@ -389,12 +416,12 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
   }
   kept.forEach((m) => itemsOf(m, reads, bottled, items));
   const givers = kept.flatMap((m) => (m.row.kind === "gift" && m.places[0] ? [m.places[0].placed.actor] : []));
-  const opened = new Set(chestsMaybeOpened(kept, pages, keys)
-    .filter((m) => hasFlag(openedFlag(m.rec.placement ?? ""))));
-  const doors = new Map(keys.flatMap((key) => {
-    const door = lendBossDoor(pages, key);
-    return door ? [[key, door] as [string, Door]] : [];
-  }));
+  const maybeOpened = chestsMaybeOpened(kept, pages, keys);
+  const compasses = keys.flatMap((key) => compassOf(key, pages.get(key) ?? {}) ?? []);
+  const hasFlag = await reachedFlags(ask, [...new Set([...compasses,
+    ...maybeOpened.map((m) => openedFlag(m.rec.placement ?? ""))])]);
+  const opened = new Set(maybeOpened.filter((m) => hasFlag(openedFlag(m.rec.placement ?? ""))));
+  keys.forEach((key) => lendBossDoor(pages, key));
   const areas = new PageAreas(new Map([...pages].filter(([key]) => !key.endsWith(RULES.masterQuest))), surveys,
     RULES);
   const anchors = (level: string) => reads.ofActor(level, RULES.warpAnchor).map((p): Spot => p.at);
@@ -402,25 +429,21 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
     && index.byId.get(p.rec)?.row.kind === "chest" ? [p.rec] : [])), ...(m.row.scrubs ?? []).map((s) => s.rec)]));
   const landings = new Landings(areas, reads, anchors, inGrottos);
   kept.forEach((m) => landings.add(m));
-  const maker = new PageMaker(pages, scaleOf, landings, index, reads, (m) => opened.has(m), doors);
+  const maker = new PageMaker(pages, scaleOf, landings, index, reads, (m) => opened.has(m));
   await laidOut(maker, keys, ask, progress);
   const builtPages: Record<string, Page> = {};
   for (const key of keys) {
     builtPages[key] = maker.page(key);
     details(key, builtPages[key], pages.get(key) ?? {}, hasFlag);
   }
-  const table = mapTable(maker, keys, surveys);
-  const labelled = await answer(ask, { askLabels: { items: [...items], people: givers, pictures: true } }, "labels");
-  const foundNow: Named = { pictures: found(labelled.pictures), names: found(labelled.names),
-    persons: found(labelled.persons) };
-  const finisher = new Finisher(foundNow, reads, index, maker, bottled, opened);
+  const { found, labels } = await named(items, givers, progress);
+  const finisher = new Finisher(found, reads, index, maker, bottled, opened);
   kept.forEach((m) => finisher.finish(m));
-  const named = namedItems(kept), more = [...named].filter((it) => !foundNow.names.has(it));
-  if (more.length)
-    for (const [item, name] of (await answer(ask, { askLabels: { items: more, people: [], pictures: false } },
-      "labels")).names)
-      foundNow.names.set(item, name ?? undefined);
-  const names = nameSections(kept, named, foundNow);
+  const shownNames = namedItems(kept);
+  await probe(labels, [...shownNames].filter((it) => !found.names.has(it)), [], { names: found.names,
+    persons: new Map() }, () => {});
+  const names = nameSections(kept, shownNames, found);
   debug(`the game's map data read: ${kept.length} records, ${keys.length} pages`);
-  return { records: kept.map((m) => m.rec), pages: builtPages, names, table };
+  return { data: { records: kept.map((m) => m.rec), pages: builtPages, names },
+    complete: inputs.complete && !labels.refused };
 }

@@ -1,8 +1,8 @@
 import { areaLine } from "./areas.ts";
-import { entryRecord, hasDone, isCollectible, parsePlaceEntry, picture, record, type PlaceEntry, type Rec,
+import { entryRecord, hasDone, isCollectible, parsePlaceEntry, record, type PlaceEntry, type Rec,
   type Version } from "./data.ts";
 import { isOn } from "./options.ts";
-import type { Picture } from "./pictures.tsx";
+import { ownKindPicture, type Picture } from "./pictures.tsx";
 import { blocked, type Block } from "./rules.ts";
 import { counted, flagSet, gameFlag, isDone, prizeDone, ruleValue } from "./status.ts";
 import { gameText, needsLine, note, textOrEmpty } from "./texts.ts";
@@ -85,8 +85,7 @@ function noteLines(r: Rec, hint = true, holder?: Rec): Line[] {
 }
 
 function kindPicture(kind: string): Picture {
-  const pic = picture(kind);
-  return pic ? { pic } : KIND_PICTURES[kind] ?? {};
+  return ownKindPicture(kind) ?? KIND_PICTURES[kind] ?? {};
 }
 
 function itemPicture(item: string, pic?: string): Picture {

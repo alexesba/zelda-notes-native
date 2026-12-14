@@ -1,0 +1,35 @@
+import type { MapKind, MapScreen } from "longshot";
+import { changed, screen } from "longshot/map";
+import { signal } from "./signal.ts";
+
+type Shown = { page: string; up: boolean };
+
+export const SCREENS: readonly MapKind[] = ["pause", "minimap"];
+const shown: Record<MapKind, Shown> = { pause: { page: "", up: false }, minimap: { page: "", up: false } };
+const pageChanged = signal<MapKind>();
+const upChanged = signal<MapKind>();
+
+function take(kind: MapKind, s: MapScreen | null) {
+  const page = s?.page ?? "", up = !!s?.open && s.view === "area";
+  const was = shown[kind];
+  shown[kind] = { page, up };
+  if (page !== was.page)
+    pageChanged.emit(kind);
+  if (up !== was.up)
+    upChanged.emit(kind);
+}
+
+export const pageOn = (kind: MapKind) => shown[kind].page;
+export const isUp = (kind: MapKind) => shown[kind].up;
+
+export function onPageChange(listener: (kind: MapKind) => void) {
+  pageChanged.on(listener);
+}
+
+export function onUpChange(listener: (kind: MapKind) => void) {
+  upChanged.on(listener);
+}
+
+for (const kind of SCREENS)
+  take(kind, screen({ kind }));
+changed.on((c) => take(c.kind, c));

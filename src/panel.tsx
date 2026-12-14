@@ -1,5 +1,5 @@
-import { t } from "longshot/i18n";
-import { Box, ButtonPrompt, Canvas, createCanvas, Image, mount, type CanvasHandle, type UiElement } from "longshot/ui";
+import { Box, ButtonPrompt, Canvas, createCanvas, Image, MapSide, mount, type CanvasHandle, type UiElement }
+  from "longshot/ui";
 import { cached } from "./cached.ts";
 import { describe, type Line } from "./describe.ts";
 import { wrap, write } from "./font.ts";
@@ -87,27 +87,29 @@ function prepare(ls: Line[]): Prepared {
   return { height: pinY + PIN_LINE_H, pinY, pics: rows.flatMap((r) => (r.pic ? [r.pic] : [])), words };
 }
 
-function Panel(props: { p: Prepared | null; face?: string | null }) {
+function Panel(props: { p: Prepared | null; face: string | null }) {
   const p = props.p;
-  const promptTop = p ? p.pinY + (PIN_LINE_H - PROMPT_SIZE) / 2 : 0;
-  const promptAt = p ? { position: "absolute" as const, inset: { left: 0, top: promptTop },
-    size: { width: PROMPT_SIZE, height: PROMPT_SIZE } } : null;
+  if (!p)
+    return null;
+  const promptAt = { position: "absolute" as const, inset: { left: 0, top: p.pinY + (PIN_LINE_H - PROMPT_SIZE) / 2 },
+    size: { width: PROMPT_SIZE, height: PROMPT_SIZE } };
   return (
-    <Box style={{ size: { width: PANEL_W, height: p?.height ?? 0 } }}>
-      {p ? <Canvas key="words" canvas={p.words} style={{ position: "absolute", inset: { left: 0, top: 0 },
-        size: { width: PANEL_W, height: p.pinY } }} /> : null}
-      {p?.pics}
-      {promptAt ? (props.face
-        ? <Image key="pinFace" src={`icons/prompt-${props.face}.png`} fit="contain" style={promptAt} />
-        : <ButtonPrompt key="pinCap" action="confirm" style={promptAt} />) : null}
-      {p ? <Canvas key="pin" canvas={pinCanvas} style={{ position: "absolute", inset: { left: PROMPT_SIZE + GAP_X,
-        top: p.pinY }, size: { width: PIN_WORDS_W, height: PIN_LINE_H } }} /> : null}
-    </Box>
+    <MapSide>
+      <Box style={{ size: { width: PANEL_W, height: p.height } }}>
+        <Canvas key="words" canvas={p.words} style={{ position: "absolute", inset: { left: 0, top: 0 },
+          size: { width: PANEL_W, height: p.pinY } }} />
+        {p.pics}
+        {props.face
+          ? <Image key="pinFace" src={`icons/prompt-${props.face}.png`} fit="contain" style={promptAt} />
+          : <ButtonPrompt key="pinCap" action="confirm" style={promptAt} />}
+        <Canvas key="pin" canvas={pinCanvas} style={{ position: "absolute", inset: { left: PROMPT_SIZE + GAP_X,
+          top: p.pinY }, size: { width: PIN_WORDS_W, height: PIN_LINE_H } }} />
+      </Box>
+    </MapSide>
   );
 }
 
-const panel = mount(<Panel p={null} />, { surface: "hud", id: "pointer-panel", title: t("hud.panel"),
-  region: "bottom-left", margin: 40, hideWithGame: false });
+const panel = mount(<Panel p={null} face={null} />, { surface: "map", map: "pause" });
 
 function updatePanel() {
   panel.update(<Panel p={shownP} face={face} />);
@@ -133,26 +135,17 @@ export function followTexts() {
     forgetPanels();
 }
 
-export function showPanel(key: string, entry: string | null, page: string, pinned: boolean, mayDraw: boolean): boolean {
+export function showPanel(entry: string | null, page: string, pinned: boolean) {
   if (entry !== null && pinned !== pinLine) {
     pinLine = pinned;
     drawPin(pinned);
   }
-  const k = entry === null ? "" : key;
-  if (k === shownKey)
-    return false;
-  let p = entry === null ? null : described.get(k) ?? null;
-  const fresh = entry !== null && !p;
-  if (fresh) {
-    if (!mayDraw)
-      return false;
-    p = prepare(describe(entry, page));
-    described.set(k, p);
-  }
-  shownKey = k;
-  shownP = p;
+  const key = entry === null ? "" : `${page}|${entry}`;
+  if (key === shownKey)
+    return;
+  shownKey = key;
+  shownP = entry === null ? null : cached(described, key, () => prepare(describe(entry, page)));
   updatePanel();
-  return fresh;
 }
 
 onOpt(["hints", "totals"], forgetPanels);

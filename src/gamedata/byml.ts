@@ -2,14 +2,12 @@ import { cached } from "../cached.ts";
 import { charText } from "./base64.ts";
 
 export type BymlValue = null | boolean | number | bigint | string | BymlValue[] | { [key: string]: BymlValue };
-type Column = { length: number; uint(i: number): number | undefined };
 
 const LITTLE_ENDIAN: Readonly<Record<string, boolean>> = { YB: true, BY: false };
 const KEYS_AT = 4, STRINGS_AT = 8, ROOT_AT = 12;
 const HEAD = 4, SLOT = 4, WIDE = 8, DICT_ENTRY = 8, COUNT_AT = 1, TYPE_AT = 3, TYPE_BYTES = 1;
 const STRING = 0xa0, ARRAY = 0xc0, DICT = 0xc1, BOOL = 0xd0, INT = 0xd1, FLOAT = 0xd2, UINT = 0xd3, INT64 = 0xd4,
   UINT64 = 0xd5, DOUBLE = 0xd6, NULL = 0xff;
-const CONTAINERS = [ARRAY, DICT], WHOLE = [INT, UINT];
 const PROTOTYPE_KEY = "__proto__";
 const ASCII_END = 0x80, REPLACEMENT = 0xfffd, CONTINUATION_LOW = 0x80, CONTINUATION_HIGH = 0xbf;
 const hex = (n: number) => `0x${n.toString(16)}`;
@@ -91,39 +89,6 @@ export class Byml {
 
   value(): BymlValue {
     return this.#rootAt ? this.#node(this.#rootAt) : null;
-  }
-
-  get(key: string): BymlValue | undefined {
-    const root = this.#rootDict(), entry = root === null ? null : this.#entry(root, key);
-    return entry === null ? undefined : this.#slot(this.#bytes[entry + TYPE_AT], entry + SLOT);
-  }
-
-  column(path: readonly string[], key: string): Column | null {
-    let node = this.#rootDict();
-    for (const step of path) {
-      const entry = node !== null && this.#type(node) === DICT ? this.#entry(node, step) : null;
-      node = entry !== null && CONTAINERS.includes(this.#bytes[entry + TYPE_AT]) ? this.#u32(entry + SLOT) : null;
-    }
-    if (node === null || this.#type(node) !== ARRAY)
-      return null;
-    const list = node, length = this.#items(list), slots = this.#slotsOf(list, length);
-    return { length, uint: (i) => {
-      const entry = this.#bytes[list + HEAD + i] === DICT ? this.#entry(this.#word(slots + SLOT * i), key) : null;
-      return entry !== null && WHOLE.includes(this.#bytes[entry + TYPE_AT]) ? this.#word(entry + SLOT) : undefined;
-    } };
-  }
-
-  #rootDict(): number | null {
-    return this.#rootAt && this.#type(this.#rootAt) === DICT ? this.#rootAt : null;
-  }
-
-  #entry(dict: number, key: string): number | null {
-    for (let i = 0, n = this.#entries(dict); i < n; i++) {
-      const entry = dict + HEAD + DICT_ENTRY * i;
-      if (this.#key(this.#u24(entry)) === key)
-        return entry;
-    }
-    return null;
   }
 
   #inFile(at: number, size: number): number {

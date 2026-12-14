@@ -14,8 +14,6 @@ const PAIRS = Array.from({ length: LOW_TWELVE + 1 },
 
 const BASE64_PIECE = 3072;
 
-export const piecesOf = (bytes: number) => Math.ceil(bytes / BASE64_PIECE);
-
 export function* base64Pieces(bytes: Uint8Array): Generator<[at: number, text: string]> {
   for (let at = 0; at < bytes.length; at += BASE64_PIECE)
     yield [at, toBase64(bytes.subarray(at, at + BASE64_PIECE))];
@@ -41,14 +39,8 @@ export function toBase64(bytes: Uint8Array): string {
   return text + PAIRS[n >> (2 * SIX)] + (two ? String.fromCharCode(CODES[(n >> SIX) & LOW_SIX]) : PAD) + PAD;
 }
 
-export const base64Length = (text: string) =>
+const base64Length = (text: string) =>
   text.length / GROUP_LETTERS * GROUP_BYTES - (text.endsWith(PAD + PAD) ? 2 : text.endsWith(PAD) ? 1 : 0);
-
-export function intoPiece(into: Uint8Array, size: number, at: number, text: string): Uint8Array {
-  const all = into.length === size ? into : new Uint8Array(size);
-  fromBase64(text, all, at);
-  return all;
-}
 
 export function fromBase64(text: string, into: Uint8Array, at = 0) {
   const end = at + base64Length(text);

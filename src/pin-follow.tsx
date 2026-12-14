@@ -21,7 +21,7 @@ import { forgetTexts, guide, hasHeight, hasInfo, infoOf, inZone, NO_GUIDE, type 
 import { hidePinList, pinListHidden, showPinList } from "./pin-list.tsx";
 import { anyPins, currentPins, unpin, type Pin } from "./pins.ts";
 import { blocked } from "./rules.ts";
-import { gamePaused } from "./screens.ts";
+import { gamePaused } from "./paused.ts";
 import { onMap } from "./shown.ts";
 import { canBeDone, inPlay, isDone } from "./status.ts";
 import { needsLine, note, textOrEmpty, textsVersion } from "./texts.ts";

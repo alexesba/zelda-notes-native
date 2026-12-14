@@ -2,19 +2,16 @@ import { cached } from "../cached.ts";
 import { gamePlaceEntry, type Page, pageSlots, type Rec } from "../data.ts";
 import { type HolderJob, type HolderLayout, type Icon, type Px } from "./layout.ts";
 import { actorIdOf, collectHearts, collectSigns, dungeonFloor, entries, type Entry, floorsOf, type Holder, holders,
-  idOf, instanceIdOf, isDungeon, minFloor, nameOf, numberOf, spotOf, typeOf } from "./mapparam.ts";
+  idOf, instanceIdOf, isDungeon, nameOf, numberOf, spotOf, typeOf } from "./mapparam.ts";
 import { pyRound } from "./numbers.ts";
 import { areaOf, normalDungeon, type PageAreas, pageLevel } from "./page-areas.ts";
-import type { TablePage, TablePlace, TableSpot } from "./place-table.ts";
 import { type Made, placesOf, type Resolved } from "./records.ts";
 import type { Placements } from "./placements.ts";
 import { GAME, RULES, type Spot } from "./table.ts";
 
 type Landing = { made: Made; at: Spot; map: string };
 type Native = { made: Made; at: Spot; original: Spot; listed: boolean };
-type LaidOut = { spots: number[][]; ticks: Set<number>; badges: [heart: string, j: number, inRow: number][];
-  places: TablePlace[]; renames: [name: string, number: number][]; chests: TableSpot[] };
-export type Door = { floor: number; entry: Entry };
+type LaidOut = { spots: number[][]; badges: [heart: string, j: number, inRow: number][] };
 type Prepared = {
   key: string; page: Entry; holder: Holder; facs: Entry[]; ticks: Icon[]; native: Native[]; job: HolderJob;
   firsts: [record: Rec, at: Spot][];
@@ -25,7 +22,7 @@ export type Index = {
   byId: Map<string, Made>;
 };
 
-const BOSS_ROOM = 0, HAND_DIGITS = 2, SPOT_DIGITS = 1, ROOT_FLOOR = 0;
+const BOSS_ROOM = 0, HAND_DIGITS = 2, SPOT_DIGITS = 1;
 const HEART_HASHES = ["HeartPieceHash0", "HeartPieceHash1"], CHEST_HEART = 1, FLAG_HEART = 2;
 const FACILITY = "Facility", TBOX = "TBox", ICON_TYPE = "IconType";
 const ON_THE_MAPS_LISTS = new Set(["skull", "heart", "place", "container"]);
@@ -37,8 +34,6 @@ const placeEntry = (f: Entry) => gamePlaceEntry(numberOf(f, ICON_TYPE), nameOf(f
 const prizeHearts = (f: Entry) => HEART_HASHES.map((k) => idOf(f[k])).filter(Boolean);
 const byRow = (a: { made: Made }, b: { made: Made }) => a.made.index - b.made.index;
 const isBossRoom = (f: Entry) => numberOf(f, ICON_TYPE) === BOSS_ROOM;
-const holderFloor = (page: Entry, floor: number | null) => (floor === null ? ROOT_FLOOR
-  : minFloor(page) + floor);
 
 function iconsOf(rec: Rec, at: Spot): Icon[] {
   const k = RULES.entries[rec.kind];
@@ -56,20 +51,15 @@ function withGuide(rec: Rec, at: Spot, page: string) {
 
 export const isChestHeart = (c: Entry) => typeOf(c) === CHEST_HEART;
 
-export function lendBossDoor(pages: Map<string, Entry>, key: string): Door | null {
+export function lendBossDoor(pages: Map<string, Entry>, key: string) {
   const base = normalDungeon(key, RULES), page = pages.get(key), normal = pages.get(base);
   if (base === key || !page || !normal || holders(page).some((h) => entries(h.at, FACILITY).some(isBossRoom)))
-    return null;
+    return;
   const [found] = holders(normal).flatMap((h) => entries(h.at, FACILITY).filter(isBossRoom)
     .map((f) => [h.floor, f] as const));
-  if (!found || found[0] === null)
-    return null;
-  const floor = floorsOf(page)[found[0]];
-  if (!floor)
-    return null;
-  const entry = { ...found[1] };
-  floor.Facility = [...entries(floor, FACILITY), entry];
-  return { floor: found[0], entry };
+  const floor = found && found[0] !== null ? floorsOf(page)[found[0]] : undefined;
+  if (found && floor)
+    floor.Facility = [...entries(floor, FACILITY), { ...found[1] }];
 }
 
 const landingsKey = (page: string, floor: number | null) => `${page}|${floor}`;
@@ -139,7 +129,7 @@ export class PageMaker {
 
   constructor(readonly pages: ReadonlyMap<string, Entry>, readonly scales: ReadonlyMap<string, number>,
     readonly landings: Landings, readonly index: Index, readonly reads: Placements,
-    readonly opened: (m: Made) => boolean, readonly doors: ReadonlyMap<string, Door>) {}
+    readonly opened: (m: Made) => boolean) {}
 
   #note<K, V>(map: Map<K, V[]>, key: K, value: V) {
     const list = map.get(key) ?? [];
@@ -285,14 +275,6 @@ export class PageMaker {
     return tallied;
   }
 
-  #number(entry: string): number | undefined {
-    const m = this.index.byId.get(entry);
-    if (m)
-      return m.rec.ix;
-    const ix = entry.endsWith(D) ? this.index.byId.get(entry.slice(0, -D.length))?.rec.ix : undefined;
-    return ix === undefined ? undefined : ix + 1;
-  }
-
   #begun(key: string): Page {
     const entry = this.#built.get(key);
     if (!entry)
@@ -301,15 +283,12 @@ export class PageMaker {
   }
 
   finish(p: Prepared, layout: HolderLayout) {
-    const entry = this.#begun(p.key), floor = p.holder.floor, floorValue = holderFloor(p.page, floor);
-    const chests: TableSpot[] = [];
+    const entry = this.#begun(p.key), floor = p.holder.floor;
     p.native.forEach((n, i) => {
       n.made.rec.tb = 1;
       withGuide(n.made.rec, n.original, p.key);
       (entry.chests ??= []).push([n.made.id, ...spot(layout.native[i]), ...(floor === null ? [] : [floor])] as
         [string, number, number]);
-      if (!n.listed && n.made.rec.placement)
-        chests.push({ id: n.made.rec.placement, at: layout.native[i], floor: floorValue });
     });
     for (const [rec, spotAt] of p.firsts)
       withGuide(rec, spotAt, p.key);
@@ -319,22 +298,15 @@ export class PageMaker {
         throw new Error(`the layout made ${group}, a group the table does not have`);
       withGuide(g.rec, middle, p.key);
     }
-    const icons = [...layout.icons, ...p.ticks], tickTypes = [RULES.entries.place.done, RULES.tickType];
+    const icons = [...layout.icons, ...p.ticks];
     const listed = [...p.facs.map(placeEntry), ...icons.map(([id]) => id)];
     if (floor === null)
       entry.list = listed;
     else
       entry.floors[floor] = listed;
-    const renames = p.facs.flatMap((f): [string, number][] => {
-      const ix = this.index.places.get(nameOf(f))?.rec.ix;
-      return ix === undefined || isBossRoom(f) ? [] : [[nameOf(f), ix]];
-    });
     this.#done.get(p.key)?.set(floor, {
       spots: [...p.facs.map((f) => spot(spotOf(f))), ...icons.map(([, , iconAt]) => spot(iconAt))],
-      ticks: new Set(icons.flatMap(([, type], j) => (tickTypes.includes(type) ? [p.facs.length + j] : []))),
-      badges: this.#badges(p), renames, chests,
-      places: icons.map(([id, type, iconAt]) => ({ number: this.#number(id), type, floor: floorValue, x: iconAt[0],
-        z: iconAt[2] })),
+      badges: this.#badges(p),
     });
     this.#collected(p, entry);
   }
@@ -375,31 +347,11 @@ export class PageMaker {
   page(key: string): Page {
     const entry = this.#begun(key), slots = pageSlots(entry);
     entry.pos = slots.map(([, floor, j]) => this.#laidOut(key, floor).spots[j]);
-    const ticks = slots.flatMap(([, floor, j], i) => (this.#laidOut(key, floor).ticks.has(j) ? [i] : []));
-    if (ticks.length)
-      entry.ticks = ticks;
     const slotOf = (j: number) => slots.findIndex(([, floor, k]) => floor === null && k === j);
     const badges = entry.floors.length ? [] : this.#laidOut(key, null).badges
       .map(([heart, j, inRow]): [string, number, number] => [heart, slotOf(j), inRow]);
     if (badges.length)
       entry.badges = badges;
     return entry;
-  }
-
-  table(key: string, smallestId: string): TablePage {
-    const page = this.pages.get(key) ?? {};
-    const [root, ...floors] = holders(page), order = [...floors, root], loaded = order.map((h) => h.at);
-    const door = this.doors.get(key);
-    return {
-      key,
-      gamePlaces: loaded.flatMap((h) => entries(h, FACILITY).filter((f) => !isBossRoom(f)).map(nameOf)),
-      gameChests: loaded.reduce((n, h) => n + entries(h, TBOX).length, 0),
-      smallestId,
-      renames: [...new Map(order.flatMap((h) => this.#laidOut(key, h.floor).renames))],
-      boss: door ? { id: instanceIdOf(door.entry), at: spotOf(door.entry), floor: holderFloor(page, door.floor) }
-        : null,
-      chests: order.flatMap((h) => this.#laidOut(key, h.floor).chests),
-      places: order.flatMap((h) => this.#laidOut(key, h.floor).places),
-    };
   }
 }

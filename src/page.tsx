@@ -1,6 +1,6 @@
 import { t } from "longshot/i18n";
 import { mount } from "longshot/ui";
-import { Checkbox, Choice, Column, Field, Note, Section } from "longshot/ui/kit";
+import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { masterOn, onMaster } from "./master.ts";
 import { naviSay } from "./navi-voice.ts";
 import { HIDE_DONE, PRESETS, SECTIONS, THIS_AGE, type ChoiceOption, type Option,
@@ -44,7 +44,6 @@ function OptionsPage(_redrawn: { optionsVersion: number }) {
   const off = !masterOn();
   return (
     <Column>
-      <Note>{t("page.restart")}</Note>
       <Field label={label}>
         <Choice focusKey="opt:preset" label={label} help={t("page.preset.h")}
           options={[...PRESETS.map((p) => t(`page.preset.${p.id}`)), t("page.preset.custom")]}
