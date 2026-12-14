@@ -1,51 +1,42 @@
 import type { Subscription } from "longshot";
 import navi from "longshot/navi";
-import { after, now } from "longshot/time";
+import { after } from "longshot/time";
 import { orIfRefused, warnOnce } from "./log.ts";
 import { naviKey } from "./option-list.ts";
 import { choiceOf } from "./options.ts";
+import { signal } from "./signal.ts";
 
-type Call = "navi_near" | "navi_arrive";
-
-const SAY_GAP_MS = 2000, LATE_MOST_MS = 500, MS_A_SECOND = 1000;
+const SAY_GAP_S = 2;
+const restChanged = signal();
 let lines: ReadonlySet<string> | null = null;
-let lastSaid = -Infinity;
-let waiting: Subscription | null = null;
+let resting: Subscription | null = null;
+
+export const naviResting = () => resting !== null;
+export const onNaviRest = (listener: () => void) => restChanged.on(listener);
 
 function hasLine(key: string): boolean {
   lines ??= new Set(navi.lines());
   return lines.has(key);
 }
 
-function lineOf(call: Call): string | null {
-  const key = naviKey(choiceOf(call));
-  return key && hasLine(key) ? key : null;
+function rest() {
+  resting?.off();
+  resting = after(SAY_GAP_S, () => {
+    resting = null;
+    restChanged.emit();
+  });
+  restChanged.emit();
 }
 
-function sayLine(key: string): boolean {
+export function naviSay(call: "navi_near" | "navi_arrive"): boolean {
+  const key = naviKey(choiceOf(call));
+  if (!key || !hasLine(key))
+    return false;
   const said = orIfRefused(() => navi.say(key), (e) => {
     warnOnce("navi", `Navi can't be asked for ${key}`, e);
     return false;
   });
   if (said)
-    lastSaid = now();
+    rest();
   return said;
-}
-
-export function naviSay(call: Call): boolean {
-  const key = lineOf(call);
-  return key !== null && sayLine(key);
-}
-
-export function previewNaviSay(call: Call) {
-  waiting?.off();
-  waiting = null;
-  const key = lineOf(call);
-  if (key === null || sayLine(key))
-    return;
-  const free = lastSaid + SAY_GAP_MS, giveUp = free + LATE_MOST_MS;
-  const sayWhenFree = () => {
-    waiting = sayLine(key) || now() >= giveUp ? null : after(0, sayWhenFree);
-  };
-  waiting = after(Math.max(0, free - now()) / MS_A_SECOND, sayWhenFree);
 }
