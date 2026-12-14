@@ -1,5 +1,6 @@
 {
   "hud": {
+    "panel": "Zelda Notes Native panel",
     "pins": "Zelda Notes Native pins",
     "notice": "Zelda Notes Native notice",
     "reading": "Zelda Notes Native map data"

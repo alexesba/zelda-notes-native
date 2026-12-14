@@ -13,8 +13,8 @@ import { areaOf, normalDungeon, PageAreas, pageLevel } from "./page-areas.ts";
 import { type Index, isChestHeart, Landings, lendBossDoor, PageMaker } from "./pages.ts";
 import { Placements } from "./placements.ts";
 import { PlacementReads } from "./reads.ts";
-import { chestFacts, countsOf, levelsOf, Made, openedFlag, placesOf, refsOf, type Stock, stockOf, wantReads,
-  wantSquares, waresOf } from "./records.ts";
+import { chestFacts, countsOf, levelsOf, Made, openedFlag, placesOf, plantedFlag, refsOf, type Stock, stockOf,
+  wantReads, wantSquares, waresOf } from "./records.ts";
 import { entryRef, ranked, sortedIds } from "./references.ts";
 import { CAPTURES, MENUS, Scales } from "./scales.ts";
 import { AREAS, GAME, ROWS, RULES, type RowPrize, type Spot } from "./table.ts";
@@ -95,6 +95,8 @@ class Resolver {
       m.rec.placement = placement;
     if (m.row.kind === "chest" && !m.row.members)
       chestFacts(m);
+    if (m.row.kind === "bean" && placement)
+      m.rec.flag = plantedFlag(placement);
     return !refs.length || !!placement;
   }
 }

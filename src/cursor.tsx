@@ -1,7 +1,8 @@
-import type { MapKind, MapTarget } from "longshot";
+import type { MapKind, MapTarget, Subscription } from "longshot";
 import { pad } from "longshot/input";
 import { chosen, cursor, focused } from "longshot/map";
-import { Box, Canvas, MapAnchor, mount } from "longshot/ui";
+import { every } from "longshot/time";
+import { Box, Canvas, MapAnchor, mount, type Draw } from "longshot/ui";
 import { drawRays } from "./glow.ts";
 import { isUp, onPageChange, onUpChange, pageOn } from "./map-screens.ts";
 import { markerThing } from "./markers.ts";
@@ -12,10 +13,16 @@ import { gameIconEntry, onFloor, type Spot } from "./things.ts";
 
 type Target = { entry: string; page: string; spot: Spot };
 
-const RAYS_PX = 96;
-const light = { size: { width: RAYS_PX, height: RAYS_PX } };
+const RAYS_PX = 96, RAYS_BREATH_PX = 10, RAYS_BREATHS_PER_S = 1.2;
+const HALF_BREATH_S = 1 / (2 * RAYS_BREATHS_PER_S), RAYS_GROWN = 1 + RAYS_BREATH_PX / RAYS_PX / 2;
+const raysAt = (scale: number) => ({ size: { width: RAYS_PX, height: RAYS_PX }, scale,
+  transition: { scale: { duration: HALF_BREATH_S, easing: "linear" as const } } });
+const RAYS_RESTING = raysAt(1), RAYS_BREATHED_IN = raysAt(RAYS_GROWN);
+const drawLight = (d: Draw) => drawRays(d, RAYS_PX / 2, RAYS_PX / 2, RAYS_PX);
 let on = false;
 let hovered: Target | null = null;
+let breathedIn = false;
+let breathing: Subscription | null = null;
 
 function targetOf(t: MapTarget): Target | null {
   if (t.target === "marker" && t.layer !== null && t.id !== null) {
@@ -28,20 +35,32 @@ function targetOf(t: MapTarget): Target | null {
     : null;
 }
 
-function Light(props: { at: Target | null }) {
+function Light(props: { at: Target | null; breathedIn: boolean }) {
   const at = props.at;
   if (!at)
     return null;
   return (
     <Box>
       <MapAnchor at={{ page: at.page, xz: at.spot.xz }} {...onFloor(at.spot.floor)}>
-        <Canvas style={light} onDraw={(d) => drawRays(d, RAYS_PX / 2, RAYS_PX / 2, RAYS_PX)} />
+        <Canvas style={props.breathedIn ? RAYS_BREATHED_IN : RAYS_RESTING} onDraw={drawLight} />
       </MapAnchor>
     </Box>
   );
 }
 
-const lit = mount(<Light at={null} />, { surface: "map", map: "pause" });
+const lit = mount(<Light at={null} breathedIn={false} />, { surface: "map", map: "pause" });
+const showLight = () => lit.update(<Light at={hovered} breathedIn={breathedIn} />);
+
+function breathe(shown: boolean) {
+  if (shown === (breathing !== null))
+    return;
+  breathing?.off();
+  breathedIn = false;
+  breathing = shown ? every(HALF_BREATH_S, () => {
+    breathedIn = !breathedIn;
+    showLight();
+  }) : null;
+}
 
 const sameTarget = (a: Target | null, b: Target | null) => a === b || (!!a && !!b && a.entry === b.entry &&
   a.page === b.page && a.spot.xz[0] === b.spot.xz[0] && a.spot.xz[1] === b.spot.xz[1] && a.spot.floor === b.spot.floor);
@@ -50,7 +69,8 @@ function hover(next: Target | null) {
   if (sameTarget(next, hovered))
     return;
   hovered = next;
-  lit.update(<Light at={hovered} />);
+  breathe(hovered !== null);
+  showLight();
 }
 
 export function updateCursor() {

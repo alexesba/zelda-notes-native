@@ -1,5 +1,6 @@
 {
   "hud": {
+    "panel": "Zelda Notes Native: панель",
     "pins": "Zelda Notes Native: метки",
     "notice": "Zelda Notes Native: уведомление",
     "reading": "Zelda Notes Native: данные карты"

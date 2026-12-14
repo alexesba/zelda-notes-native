@@ -11,7 +11,7 @@ export type Ware = { item: string; sold: boolean };
 
 const OWN = ["members", "cat", "song", "where", "grave", "flag", "talk", "usable", "age", "needs", "night",
   "scrubs"] as const;
-const OPENED = "IsTreasureBoxOpen.";
+const OPENED = "IsTreasureBoxOpen.", PLANTED = "IsPlantedMagicBean_SmallFarm.";
 const idsOf = new WeakMap<readonly Placed[], string[]>();
 const sortedOf = (placed: readonly Placed[]) => sortedIds(placed.map((p) => p.id));
 const WARE = new RegExp(GAME.ware);
@@ -32,7 +32,8 @@ export class Made {
   }
 }
 
-export const openedFlag = (id: string) => `${OPENED}${BigInt(`0x${id}`)}`;
+const memberOf = (group: string) => (id: string) => `${group}${BigInt(`0x${id}`)}`;
+export const openedFlag = memberOf(OPENED), plantedFlag = memberOf(PLANTED);
 
 const text = (p: Placed, key: string) => (typeof p.params[key] === "string" ? p.params[key] as string : "");
 const shopIndex = (p: Placed) => (typeof p.params[GAME.shopItemIndex] === "number"

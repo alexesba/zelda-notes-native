@@ -1,5 +1,5 @@
-import { Box, ButtonPrompt, Canvas, createCanvas, Image, MapSide, mount, type CanvasHandle, type UiElement }
-  from "longshot/ui";
+import { t } from "longshot/i18n";
+import { Box, ButtonPrompt, Canvas, createCanvas, Image, mount, type CanvasHandle, type UiElement } from "longshot/ui";
 import { cached } from "./cached.ts";
 import { describe, type Line } from "./describe.ts";
 import { wrap, write } from "./font.ts";
@@ -13,7 +13,7 @@ type Placed = { y: number; h: number; wordsX: number; style: TextStyle; words: s
 type PlacedWords = { x: number; y: number; words: string; style: TextStyle };
 type Prepared = { height: number; pinY: number; pics: UiElement[]; words: CanvasHandle };
 
-const PANEL_W = 540, PAD_X = 4, GAP_X = 8, ROW_GAP = 2;
+const PANEL_W = 540, PANEL_MARGIN = 40, PAD_X = 4, GAP_X = 8, ROW_GAP = 2;
 const PIC_SIZE = 32, TITLE_PIC_SIZE = 44, PROMPT_SIZE = 28, SOLD_INDENT = 28;
 const LETTER_HEIGHT_PER_PX = 0.64;
 const TEXT_STYLES: Record<"title" | "text" | "state" | "dim" | "warn", TextStyle> = {
@@ -94,24 +94,21 @@ function Panel(props: { p: Prepared | null; face: string | null }) {
   const promptAt = { position: "absolute" as const, inset: { left: 0, top: p.pinY + (PIN_LINE_H - PROMPT_SIZE) / 2 },
     size: { width: PROMPT_SIZE, height: PROMPT_SIZE } };
   return (
-    <Box>
-      <MapSide>
-        <Box style={{ size: { width: PANEL_W, height: p.height } }}>
-          <Canvas key="words" canvas={p.words} style={{ position: "absolute", inset: { left: 0, top: 0 },
-            size: { width: PANEL_W, height: p.pinY } }} />
-          {p.pics}
-          {props.face
-            ? <Image key="pinFace" src={`icons/prompt-${props.face}.png`} fit="contain" style={promptAt} />
-            : <ButtonPrompt key="pinCap" action="confirm" style={promptAt} />}
-          <Canvas key="pin" canvas={pinCanvas} style={{ position: "absolute", inset: { left: PROMPT_SIZE + GAP_X,
-            top: p.pinY }, size: { width: PIN_WORDS_W, height: PIN_LINE_H } }} />
-        </Box>
-      </MapSide>
+    <Box style={{ size: { width: PANEL_W, height: p.height } }}>
+      <Canvas key="words" canvas={p.words} style={{ position: "absolute", inset: { left: 0, top: 0 },
+        size: { width: PANEL_W, height: p.pinY } }} />
+      {p.pics}
+      {props.face
+        ? <Image key="pinFace" src={`icons/prompt-${props.face}.png`} fit="contain" style={promptAt} />
+        : <ButtonPrompt key="pinCap" action="confirm" style={promptAt} />}
+      <Canvas key="pin" canvas={pinCanvas} style={{ position: "absolute", inset: { left: PROMPT_SIZE + GAP_X,
+        top: p.pinY }, size: { width: PIN_WORDS_W, height: PIN_LINE_H } }} />
     </Box>
   );
 }
 
-const panel = mount(<Panel p={null} face={null} />, { surface: "map", map: "pause" });
+const panel = mount(<Panel p={null} face={null} />, { surface: "hud", id: "pointer-panel", title: t("hud.panel"),
+  region: "bottom-left", margin: PANEL_MARGIN, hideWithGame: false });
 
 function updatePanel() {
   panel.update(<Panel p={shownP} face={face} />);
