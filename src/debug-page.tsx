@@ -16,7 +16,8 @@ const TAB_KEY = "debug/tab", TABS = ["map", "data", "pins"] as const;
 const WIDTH = 1500, HEIGHT = 820, PAD = 16, GAP = 12, NUMBER_W = 110;
 
 const s = styles({
-  page: { flexDirection: "column", size: { width: "100%", height: "100%" }, padding: PAD, gap: GAP },
+  page: { flexDirection: "column", size: { width: "100%", height: "100%" }, padding: PAD, gap: GAP,
+    background: "$card", borderRadius: "$radius" },
   header: { flexDirection: "row", alignItems: "center", gap: GAP, flexShrink: 0 },
   tile: { flexDirection: "column", gap: 2, flexGrow: 1, flexBasis: 0, minSize: { width: 0 },
     padding: { left: 12, right: 12, top: 8, bottom: 8 }, border: 2, borderColor: "$border", borderRadius: "$radius" },
