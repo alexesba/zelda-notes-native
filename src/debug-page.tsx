@@ -15,8 +15,10 @@ const TITLE = "Zelda Notes Native", READ_EVERY_S = 0.25;
 const TAB_KEY = "debug/tab", TABS = ["map", "data", "pins"] as const;
 const PAD = 16, GAP = 12, TILES_A_ROW = 3, SCROLL_GUTTER = 28;
 const HOSTED_SHARE = { width: 0.7, height: 0.8 }, VIRTUAL_HEIGHT = 1080, VIRTUAL_WIDTH = 1920, TITLE_BAR = 54;
-const KINDS_TRACKS = ["1fr", 150, 120, 120, 120], PINS_TRACKS = ["1fr", 120, 120];
-const ICONS_TRACKS = ["2fr", "1fr", 80, 80, 100, "2fr"];
+const COUNT_W = 160, YES_NO_W = 110;
+const KINDS_TABLE = { tracks: ["1fr", COUNT_W, COUNT_W, COUNT_W, COUNT_W], centred: [1, 2, 3, 4] };
+const PINS_TABLE = { tracks: ["1fr", COUNT_W, COUNT_W], centred: [1, 2] };
+const ICONS_TABLE = { tracks: ["2fr", "1fr", YES_NO_W, YES_NO_W, YES_NO_W, "2fr"], centred: [2, 3, 4] };
 
 const s = styles({
   page: { flexDirection: "column", size: { width: "100%", height: "100%" }, padding: PAD, gap: GAP,
@@ -32,7 +34,7 @@ const s = styles({
   small: { fontSize: "$text.small" },
   bold: { fontWeight: "bold" },
   heading: { fontWeight: "bold", color: "$accent" },
-  end: { textAlign: "end" },
+  centred: { flexDirection: "row", justifyContent: "center", minSize: { width: 0 } },
   ink: { color: "$ink" },
   muted: { color: "$muted" },
   good: { color: "$good" },
@@ -58,16 +60,17 @@ function TileBox({ tile }: { tile: Tile }): UiNode {
   );
 }
 
-function TableGrid({ table, tracks, numbers }: { table: Table; tracks: readonly (number | string)[];
-  numbers: number }): UiNode {
-  const first = table.head.length - numbers;
-  const align = (i: number) => (i < first ? undefined : s.end);
+type Shape = { tracks: readonly (number | string)[]; centred: readonly number[] };
+
+function TableGrid({ table, shape }: { table: Table; shape: Shape }): UiNode {
+  const cell = (key: string, i: number, text: string, style: StyleRef) => (shape.centred.includes(i)
+    ? <Box key={key} style={s.centred}><Line style={style}>{text}</Line></Box>
+    : <Line key={key} style={style}>{text}</Line>);
   return (
     <Column gap={6}>
-      <Grid columns={tracks} gap={8}>
-        {table.head.map((h, i) => <Line key={`h${i}`} style={[s.small, s.bold, align(i)]}>{h}</Line>)}
-        {table.rows.flatMap((r, row) =>
-          r.map((c, i) => <Line key={`${row}:${i}`} style={[s.small, align(i)]}>{c}</Line>))}
+      <Grid columns={shape.tracks} gap={8}>
+        {table.head.map((h, i) => cell(`h${i}`, i, h, [s.small, s.bold]))}
+        {table.rows.flatMap((r, row) => r.map((c, i) => cell(`${row}:${i}`, i, c, s.small)))}
       </Grid>
       {table.more ? <Muted lines={moreLines(table.more)} /> : null}
     </Column>
@@ -81,7 +84,7 @@ function MapTab({ on, page, facts, refusals }: { on: MapKind; page: string; fact
     <Column gap={14}>
       <Line style={s.heading}>{facts.heading}</Line>
       {facts.refused ? <Badge tone="danger">{t("debug.map.refused")}</Badge> : null}
-      <TableGrid table={facts.kinds} tracks={KINDS_TRACKS} numbers={4} />
+      <TableGrid table={facts.kinds} shape={KINDS_TABLE} />
       <Line style={s.heading}>{t("debug.map.game")}</Line>
       {facts.game.length ? null : <Muted lines={[t("debug.map.gameNone")]} />}
       <Row gap={8} wrap>
@@ -92,7 +95,7 @@ function MapTab({ on, page, facts, refusals }: { on: MapKind; page: string; fact
       <Muted lines={refusals} />
       <Checkbox label={t("debug.map.every.l")} help={t("debug.map.every.h", { n: `${MOST_ROWS}` })} value={all}
         onChange={setAll} />
-      {all ? <TableGrid table={everyIcon(on, page)} tracks={ICONS_TRACKS} numbers={0} /> : null}
+      {all ? <TableGrid table={everyIcon(on, page)} shape={ICONS_TABLE} /> : null}
     </Column>
   );
 }
@@ -113,7 +116,7 @@ function DataTab({ lines, busy }: { lines: readonly string[]; busy: boolean }): 
 function PinsTab({ table, lines }: { table: Table; lines: readonly string[] }): UiNode {
   return (
     <Column gap={14}>
-      <TableGrid table={table} tracks={PINS_TRACKS} numbers={2} />
+      <TableGrid table={table} shape={PINS_TABLE} />
       <Muted lines={lines} />
     </Column>
   );
