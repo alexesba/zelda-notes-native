@@ -2,7 +2,7 @@ import type { MapKind } from "longshot";
 import { state } from "longshot/game";
 import { CATEGORIES, isCollectible, KINDS, onlyOtherAge, PAGES, type Collectible, type Rec } from "./data.ts";
 import { masterOn } from "./master.ts";
-import { ALL, GAME, LEFT, MINI_GAME, MINI_LEFT, MINI_PINNED, MINI_SAME, NONE } from "./option-list.ts";
+import { ALL, GAME, LEFT, MINI_GAME, MINI_LEFT, MINI_PINNED, MINI_SAME, NONE, type OptionId } from "./option-list.ts";
 import { choiceOf, isOn, modeOf } from "./options.ts";
 import { canBeDone, gameFlag, isDone, prizeDone } from "./status.ts";
 
@@ -12,7 +12,7 @@ export type Seen = { page: string; held: boolean; hiddenHearts: ReadonlySet<stri
 const bit = (on: boolean): number => (on ? 1 : 0);
 const shows = ([plain, done]: Icons) => plain === 1 || done === 1;
 
-function hiddenAsOtherAge(r: Rec): boolean {
+export function hiddenAsOtherAge(r: Rec): boolean {
   if (!isOn("this_age") || r.kind === "bean" || r.kind === "place" || !r.age)
     return false;
   return onlyOtherAge(r, state().age);
@@ -22,8 +22,12 @@ function shownByGame(place: Rec): boolean {
   return !place.flag || gameFlag(place.flag);
 }
 
+export const settingOf = (r: Rec): OptionId | undefined =>
+  (r.kind === "place" ? (r.cat ? CATEGORIES[r.cat] : undefined) : KINDS[r.kind].setting);
+
 function placeIcons(r: Rec): Icons {
-  const m = masterOn() && r.cat ? modeOf(CATEGORIES[r.cat]) : GAME;
+  const setting = settingOf(r);
+  const m = masterOn() && setting ? modeOf(setting) : GAME;
   const done = canBeDone(r) && isDone(r);
   const shown = m === ALL || (m === GAME && shownByGame(r)) || (m === LEFT && canBeDone(r) && !done);
   return [bit(shown), bit(shown && done && m !== GAME)];
@@ -42,7 +46,7 @@ function iconValues(r: Rec): Icons {
 function iconsAtAnyAge(r: Rec): Icons {
   if (r.kind === "place")
     return placeIcons(r);
-  const setting = KINDS[r.kind].setting;
+  const setting = settingOf(r);
   const m = masterOn() && setting ? modeOf(setting) : NONE;
   if (m === NONE || m === GAME)
     return [0, 0];

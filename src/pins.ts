@@ -10,6 +10,7 @@ export type Pin = { entry: string; page: string; key: string };
 const SAVE_KEY = "pins";
 const pinsChanged = signal();
 let pins: Pin[] = [];
+let dropped = 0;
 
 const pinOf = (page: string, entry: string): Pin => ({ entry, page, key: `${page}|${entry}` });
 const pinLimit = () => (isOn("pins_many") ? MAX_PINS : 1);
@@ -41,11 +42,14 @@ function load() {
   if (!hasData())
     return;
   pins = [];
+  dropped = 0;
   for (const x of savedPins())
     if (Array.isArray(x) && typeof x[0] === "string" && typeof x[1] === "string" && onPage(x[0], x[1]))
       keepOnce(pinOf(x[0], plainEntry(x[0], x[1])));
-    else
+    else {
+      dropped++;
       debug(`the pin ${x} is no longer on its page: dropped`);
+    }
   keepLatest(pinLimit());
   pinsChanged.emit();
 }
@@ -78,6 +82,10 @@ export function isPinned(entry: string, page: string): boolean {
 
 export function pinnedOn(page: string): string[] {
   return pins.filter((p) => p.page === page).map((p) => p.entry);
+}
+
+export function droppedPins(): number {
+  return dropped;
 }
 
 export function anyPins(): boolean {

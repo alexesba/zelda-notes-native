@@ -16,17 +16,23 @@ type GameFile = { path: string; zstd: boolean };
 const WORKER = "src/gamedata/build-worker.ts";
 const PIECES_WAITING = 4, FLAGS_A_STEP = 64, FLAGS_MADE = "PlayerStatus.Life";
 const STAGE_FRAMES: Record<Stage, number> = { reads: 300, build: 5, layout: 17, labels: 160, delivery: 60 };
-const SENDING_FRAMES = 57;
+const SENDING_FRAMES = 57, PERCENT = 100;
 const STAGES = Object.keys(STAGE_FRAMES) as Stage[];
 const ALL_FRAMES = STAGES.reduce((sum, s) => sum + STAGE_FRAMES[s], SENDING_FRAMES);
 const FILES: readonly GameFile[] = [{ path: GAME.mapParam, zstd: true }, { path: GAME.captures, zstd: false },
   { path: GAME.menus, zstd: false }];
 let stage: Stage = STAGES[0], stageShare = 0, sentShare = 0;
 
-export function buildProgress(): number {
+function resetProgress() {
+  stage = STAGES[0];
+  stageShare = 0;
+  sentShare = 0;
+}
+
+export function buildPercent(): number {
   const before = STAGES.slice(0, STAGES.indexOf(stage)).reduce((sum, s) => sum + STAGE_FRAMES[s], 0);
   const sending = SENDING_FRAMES * (stage === STAGES[0] ? sentShare : 1);
-  return (before + sending + STAGE_FRAMES[stage] * Math.min(1, stageShare)) / ALL_FRAMES;
+  return Math.floor((before + sending + STAGE_FRAMES[stage] * Math.min(1, stageShare)) / ALL_FRAMES * PERCENT);
 }
 
 function reached(at: Stage, share: number) {
@@ -49,6 +55,7 @@ export class GameRead {
   #complete = true;
 
   constructor() {
+    resetProgress();
     this.#worker.message.on((m) => {
       const message = m as FromBuilder;
       if ("took" in message)

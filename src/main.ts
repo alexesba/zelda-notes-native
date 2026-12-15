@@ -1,5 +1,6 @@
 import { t } from "longshot/i18n";
 import { updateCursor, stopCursor } from "./cursor.tsx";
+import { mountDebugPage } from "./debug-page.tsx";
 import { everyFrameIn, everyFrameUntilError } from "./frames.ts";
 import { info } from "./log.ts";
 import { hideMapNavi, updateMapNavi } from "./map-navi.tsx";
@@ -15,6 +16,7 @@ function readStringsWhileStarting() {
 
 readStringsWhileStarting();
 startGameData();
+mountDebugPage();
 everyFrameUntilError("the map data line", showReading, hideReading);
 everyFrameUntilError("the pins", updatePins, hidePins);
 everyFrameIn(markersGuard, updateMarkers);

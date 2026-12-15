@@ -1,12 +1,12 @@
 import { t } from "longshot/i18n";
 import { Canvas, createCanvas, mount, type Mounted } from "longshot/ui";
 import { measure, write } from "./font.ts";
-import { buildProgress } from "./gamedata/build.ts";
+import { buildPercent } from "./gamedata/build.ts";
 import { readingNow } from "./gamedata/start.ts";
 import { textOrEmpty } from "./texts.ts";
 import { HUD_CORNER_MARGIN, TINT } from "./theme.ts";
 
-const PX = 26, H = 40, PAD = 6, BASELINE = 28, PERCENT = 100;
+const PX = 26, H = 40, PAD = 6, BASELINE = 28;
 const canvas = createCanvas();
 let shown: number | null = null;
 let line: Mounted | null = null;
@@ -21,7 +21,7 @@ export function showReading() {
     hideReading();
     return;
   }
-  const now = Math.floor(buildProgress() * PERCENT);
+  const now = buildPercent();
   if (now === shown && line)
     return;
   shown = now;

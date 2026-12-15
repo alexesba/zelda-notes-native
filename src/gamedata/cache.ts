@@ -48,21 +48,33 @@ const areNameSections = (n: unknown): n is Record<string, NameSection> => isObje
 const isKey = (k: unknown): k is Key => isObject(k) && [k.reads, k.build].every(isText) &&
   isCount(k.recordParts) && isCount(k.pageParts);
 
-export function storedCopy(get: (name: string) => Value | null, reads: string): Data | null {
+export type NotStored = "none" | "game" | "mod" | "broken" | "unreadable";
+
+export function storedOrWhy(get: (name: string) => Value | null, reads: string): Data | NotStored {
   const key = get(KEY);
-  if (!isKey(key) || key.reads !== reads || key.build !== BUILD)
-    return null;
+  if (key === null)
+    return "none";
+  if (!isKey(key))
+    return "broken";
+  if (key.build !== BUILD)
+    return "mod";
+  if (key.reads !== reads)
+    return "game";
   const records = parts(get, PARTS.records, key.recordParts, isRecord);
   const pages = parts(get, PARTS.pages, key.pageParts, isPage);
   const names = get(NAMES);
-  return records && pages && areNameSections(names) ? { records, pages: Object.fromEntries(pages), names } : null;
+  return records && pages && areNameSections(names) ? { records, pages: Object.fromEntries(pages), names } : "broken";
 }
 
-export function cachedCopy(reads: string): Data | null {
-  return orIfRefused(() => storedCopy((name) => global.get(name), reads), (e) => {
+export function cachedCopy(reads: string): Data | NotStored {
+  return orIfRefused(() => storedOrWhy((name) => global.get(name), reads), (e) => {
     warn("the stored map data can't be read: read from the game again", e);
-    return null;
+    return "unreadable";
   });
+}
+
+export function forgetStored() {
+  orIfRefused(() => global.remove(KEY), (e) => warn("the stored map data can't be forgotten", e));
 }
 
 type Stored = [name: string, value: Value];

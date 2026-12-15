@@ -1,6 +1,7 @@
 import type { Subscription } from "longshot";
 import navi from "longshot/navi";
-import { after } from "longshot/time";
+import { after, now } from "longshot/time";
+import { MS_A_SECOND } from "./limits.ts";
 import { orIfRefused, warnOnce } from "./log.ts";
 import { naviKey } from "./option-list.ts";
 import { choiceOf } from "./options.ts";
@@ -14,9 +15,13 @@ const restChanged = signal();
 let lines: ReadonlySet<string> | null = null;
 let resting: Subscription | null = null;
 let previewed: Call | null = null;
+let restEnds = 0;
+let lastLine = "";
 
 export const naviResting = () => resting !== null;
 export const naviPreviewed = () => previewed;
+export const naviRestLeftMs = () => (resting ? Math.max(0, restEnds - now()) : 0);
+export const naviLastLine = () => lastLine;
 export const onNaviRest = (listener: () => void) => restChanged.on(listener);
 
 function hasLine(key: string): boolean {
@@ -27,6 +32,7 @@ function hasLine(key: string): boolean {
 function rest(row: Call | null) {
   resting?.off();
   previewed = row;
+  restEnds = now() + NAVI_REST_S * MS_A_SECOND;
   resting = after(NAVI_REST_S, () => {
     resting = null;
     previewed = null;
@@ -43,8 +49,10 @@ function sayFrom(call: Call, row: Call | null): boolean {
     warnOnce("navi", `Navi can't be asked for ${key}`, e);
     return false;
   });
-  if (said)
+  if (said) {
+    lastLine = key;
     rest(row);
+  }
   return said;
 }
 

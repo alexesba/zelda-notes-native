@@ -2807,5 +2807,155 @@
     "WeirdEgg": "Weird Egg",
     "ZoraTunic": "Zora Tunic",
     "ZorasSapphire": "Zora's Sapphire"
+  },
+  "debug": {
+    "elsewhere": "Faults, the log and the frame graph: the mod inspector (F8).",
+    "report": {
+      "l": "Write report to the log",
+      "h": "Puts what this page shows into the game's log as one block, for a bug report. No file paths.",
+      "done": "Written to the log.",
+      "title": "Zelda Notes Native: report"
+    },
+    "tabs": {
+      "map": "This map",
+      "data": "Map data",
+      "pins": "Pins"
+    },
+    "tile": {
+      "script": "Script time",
+      "data": "Map data",
+      "map": "This map",
+      "pins": "Pins",
+      "navi": "Navi",
+      "permissions": "Permissions"
+    },
+    "data": {
+      "ready": "Ready",
+      "reading": "Reading {done} %",
+      "failed": "Failed",
+      "waiting": "Not read yet",
+      "counts": "{records} records, {pages} pages",
+      "saved": "A saved copy, from an earlier start.",
+      "read": "Read from the game this start.",
+      "why": {
+        "none": "There was no saved copy yet.",
+        "game": "The game, Longshot, the language or a mod's files changed.",
+        "mod": "The mod's map builder changed.",
+        "broken": "The saved copy was not whole.",
+        "asked": "Asked for on this page.",
+        "unreadable": "Longshot refused to hand back the saved copy."
+      },
+      "partial": "The game did not give everything: used this start, not kept.",
+      "took": "Read in {s} s.",
+      "stopped": "Stopped: {error}",
+      "names": "The game's names: {read} of {all}.",
+      "namesReading": "The game's names: {read} of {all}, still reading.",
+      "unnamed": "Without a name: {ids}",
+      "again": {
+        "l": "Read the map data again",
+        "h": "Forgets the saved copy and reads the map data from the game now, as on a first start."
+      },
+      "readingNow": "Reading"
+    },
+    "map": {
+      "none": "No map is open: open the pause map, or play in an area.",
+      "name": "{name} ({page})",
+      "floor": "{name}, floor {n} from the bottom",
+      "screen": {
+        "pause": "The pause map",
+        "minimap": "The minimap"
+      },
+      "icons": "{n} icons, {refused} refusals from Longshot",
+      "refused": "Longshot refused this screen's last markers.",
+      "head": {
+        "kind": "Kind",
+        "page": "On the page",
+        "shown": "Shown",
+        "done": "Done",
+        "hidden": "Hidden"
+      },
+      "game": "The game's own icons on this page",
+      "gameNone": "The game has given no icons for this page yet.",
+      "gameIcon": "{kind}: {shown} shown, {hidden} hidden",
+      "gameKinds": {
+        "chest": "Chests",
+        "skull": "Gold Skulltulas",
+        "heart": "Pieces of Heart",
+        "boss": "Boss room",
+        "tablet": "Tablets",
+        "facility": "Places",
+        "other": "Other"
+      },
+      "totals": {
+        "on": "Counters: with totals",
+        "off": "Counters: as the game's"
+      },
+      "refusals": "Longshot's refusals",
+      "noRefusals": "Longshot has refused nothing.",
+      "every": {
+        "l": "Show every icon on this page",
+        "h": "A table of the page's icons, {n} at most, with the setting that decides each."
+      },
+      "cols": {
+        "name": "Name",
+        "kind": "Kind",
+        "floor": "Floor",
+        "done": "Done",
+        "pinned": "Pinned",
+        "setting": "Its setting"
+      },
+      "iconsOff": "The mod's icons are off",
+      "otherAge": "Only at the other age"
+    },
+    "pins": {
+      "head": {
+        "area": "Area",
+        "pins": "Pins",
+        "done": "Done"
+      },
+      "none": "No pins.",
+      "dropped": "{n} pins dropped at load: their page or spot is gone.",
+      "here": "{n} in this area"
+    },
+    "navi": {
+      "ready": "Ready",
+      "waiting": "Waiting {s} s",
+      "silent": "Nothing said yet"
+    },
+    "permissions": {
+      "held": "{held} of {all}",
+      "all": "All granted",
+      "missing": "Missing: {names}"
+    },
+    "more": "and {n} more",
+    "yes": "yes",
+    "no": "no",
+    "on": "On",
+    "off": "Off",
+    "kinds": {
+      "skull": "Gold Skulltula",
+      "heart": "Piece of Heart",
+      "chest": "Chest",
+      "grotto": "Grotto",
+      "scrub": "Deku Scrub",
+      "cow": "Cow",
+      "gossip": "Gossip Stone",
+      "bean": "Bean spot",
+      "poe": "Big Poe",
+      "song": "Song",
+      "warp": "Warp",
+      "container": "Heart Container",
+      "thought": "Thought",
+      "silver": "Silver Rupee",
+      "gift": "Gift",
+      "place": "Place"
+    },
+    "script": {
+      "measuring": "Measuring…",
+      "ms": "{ms} ms",
+      "sub": "average {average} ms, most {most} ms; {limits}",
+      "limits": "warned above {warned} ms, stopped above {stopped} ms",
+      "counted": "While this page is open, its own drawing counts in the script time."
+    }
   }
 }

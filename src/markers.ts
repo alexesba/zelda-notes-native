@@ -19,6 +19,7 @@ type UntilBeaten = { alive: MapShow; unflagged: MapShow };
 type IconKind = Extract<GameIconKind, "chest" | "skull" | "heart" | "boss" | "tablet">;
 type Pass = { seen: Seen; things: readonly Thing[]; at: number; icons: MapMarkerSpec[]; ticks: MapMarkerSpec[] };
 type Sent = { icons: string; ticks: string };
+type Drawn = { page: string; icons: readonly MapMarkerSpec[]; refused: boolean };
 
 const SCREEN_INDEX: Record<MapKind, 0 | 1> = { pause: 0, minimap: 1 };
 const ICONS_ORDER = 1, TICKS_ORDER = 2;
@@ -33,6 +34,9 @@ const layers = Object.fromEntries(SCREENS.map((on) => [on, {
   icons: layer(on, { order: ICONS_ORDER }), ticks: layer(TICK_LAYERS[on], { order: TICKS_ORDER }),
 }])) as Record<MapKind, { icons: MapLayer; ticks: MapLayer }>;
 const sent: Record<MapKind, Sent> = { pause: { icons: "[]", ticks: "[]" }, minimap: { icons: "[]", ticks: "[]" } };
+const NOTHING_DRAWN: Drawn = { page: "", icons: [], refused: false };
+const nothingDrawn = (): Record<MapKind, Drawn> => ({ pause: NOTHING_DRAWN, minimap: NOTHING_DRAWN });
+let drawn = nothingDrawn();
 const passes = new Map<MapKind, Pass>();
 const due = new Set<MapKind>();
 const overridden = new Map<string, MapShow>();
@@ -93,24 +97,29 @@ function begin(on: MapKind) {
   passes.set(on, { seen: { page, held: mapAndCompassHeld(page), hiddenHearts }, things, at: 0, icons: [], ticks: [] });
 }
 
-function setIfChanged(target: MapLayer, name: string, markers: MapMarkerSpec[], was: string): string {
+function setIfChanged(target: MapLayer, name: string, markers: MapMarkerSpec[], was: string): string | null {
   const now = JSON.stringify(markers);
   if (now === was)
     return was;
-  return orIfRefused(() => {
+  return orIfRefused<string | null>(() => {
     target.set(markers);
     return now;
   }, (e) => {
     warnOnce(`markers:${e.name}`, `the map can't take the markers of the layer ${name}: tried again later`, e);
-    return was;
+    return null;
   });
 }
 
 function send(on: MapKind, pass: Pass) {
   const was = sent[on];
-  sent[on] = { icons: setIfChanged(layers[on].icons, on, pass.icons, was.icons),
-    ticks: setIfChanged(layers[on].ticks, TICK_LAYERS[on], pass.ticks, was.ticks) };
+  const icons = setIfChanged(layers[on].icons, on, pass.icons, was.icons);
+  const ticks = setIfChanged(layers[on].ticks, TICK_LAYERS[on], pass.ticks, was.ticks);
+  sent[on] = { icons: icons ?? was.icons, ticks: ticks ?? was.ticks };
+  drawn[on] = { page: pass.seen.page, icons: pass.icons, refused: icons === null || ticks === null };
 }
+
+export const drawnOn = (on: MapKind): Drawn => drawn[on];
+export const countersTotalsShown = () => totalsSent === true;
 
 const minimapRow = (on: MapKind) => (on === "pause" ? MINI_SAME : minimapMode());
 
@@ -237,6 +246,7 @@ export const markersGuard = guard("the map's markers", clearMarkers);
 function clearMarkers() {
   passes.clear();
   due.clear();
+  drawn = nothingDrawn();
   for (const on of SCREENS) {
     layers[on].icons.clear();
     layers[on].ticks.clear();
