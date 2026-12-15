@@ -2,30 +2,34 @@ import type { MapKind } from "longshot";
 import { t } from "longshot/i18n";
 import { global } from "longshot/storage";
 import { every } from "longshot/time";
-import { Box, mount, Scroll, styles, Text, useEffect, useRef, useState, Window, type StyleRef,
+import { Box, mount, screen, Scroll, styles, Text, useEffect, useRef, useState, Window, type StyleRef,
   type UiNode } from "longshot/ui";
 import { Badge, Button, Checkbox, Column, Grid, Row, Tabs } from "longshot/ui/kit";
 import { dataLines, everyIcon, mapFacts, moreLines, MOST_ROWS, pinLines, pinsTable, refusalLines, report, saidLines,
-  screenNow, tiles, type MapFacts, type Table, type Tile, type Tone } from "./debug-facts.ts";
+  screenNow, scriptLimits, tiles, type MapFacts, type Table, type Tile, type Tone } from "./debug-facts.ts";
 import { aloneInAFrame } from "./frames.ts";
 import { busyReading, readAgain } from "./gamedata/start.ts";
 import { fitLogLine, info, orWarn } from "./log.ts";
 
 const TITLE = "Zelda Notes Native", READ_EVERY_S = 0.25;
 const TAB_KEY = "debug/tab", TABS = ["map", "data", "pins"] as const;
-const WIDTH = 1500, HEIGHT = 820, PAD = 16, GAP = 12, NUMBER_W = 110;
+const PAD = 16, GAP = 12, TILES_A_ROW = 3, SCROLL_GUTTER = 28;
+const HOSTED_SHARE = { width: 0.7, height: 0.8 }, VIRTUAL_HEIGHT = 1080, VIRTUAL_WIDTH = 1920, TITLE_BAR = 54;
+const KINDS_TRACKS = ["1fr", 150, 120, 120, 120], PINS_TRACKS = ["1fr", 120, 120];
+const ICONS_TRACKS = ["2fr", "1fr", 80, 80, 100, "2fr"];
 
 const s = styles({
   page: { flexDirection: "column", size: { width: "100%", height: "100%" }, padding: PAD, gap: GAP,
     background: "$card", borderRadius: "$radius" },
-  header: { flexDirection: "row", alignItems: "center", gap: GAP, flexShrink: 0 },
-  tile: { flexDirection: "column", gap: 2, flexGrow: 1, flexBasis: 0, minSize: { width: 0 },
-    padding: { left: 12, right: 12, top: 8, bottom: 8 }, border: 2, borderColor: "$border", borderRadius: "$radius" },
-  actions: { flexDirection: "column", gap: 4, flexShrink: 0, size: { width: 300 } },
+  header: { flexDirection: "column", gap: 8, flexShrink: 0 },
+  tile: { flexDirection: "column", gap: 2, minSize: { width: 0 },
+    padding: { left: 12, right: 12, top: 6, bottom: 6 }, border: 2, borderColor: "$border", borderRadius: "$radius" },
+  actions: { flexDirection: "row", alignItems: "center", gap: GAP },
+  report: { flexShrink: 0 },
+  notes: { flexDirection: "column", gap: 2, flexGrow: 1, flexShrink: 1, minSize: { width: 0 } },
   fill: { flexGrow: 1, flexShrink: 1, flexBasis: 0, flexDirection: "column", minSize: { width: 0, height: 0 } },
-  panel: { flexGrow: 1, size: { width: "100%" }, minSize: { height: 0 }, padding: { top: 8 } },
+  panel: { flexGrow: 1, size: { width: "100%" }, minSize: { height: 0 }, padding: { top: 8, right: SCROLL_GUTTER } },
   small: { fontSize: "$text.small" },
-  large: { fontSize: "$text.large" },
   bold: { fontWeight: "bold" },
   heading: { fontWeight: "bold", color: "$accent" },
   end: { textAlign: "end" },
@@ -48,21 +52,22 @@ function TileBox({ tile }: { tile: Tile }): UiNode {
   return (
     <Box style={s.tile}>
       <Line style={[s.small, s.muted]}>{tile.label}</Line>
-      <Line style={[s.large, s.bold, TONE[tile.tone]]}>{tile.value}</Line>
+      <Line style={[s.bold, TONE[tile.tone]]}>{tile.value}</Line>
       <Line style={[s.small, s.muted]}>{tile.sub}</Line>
     </Box>
   );
 }
 
-function TableGrid({ table, numbers }: { table: Table; numbers: number }): UiNode {
+function TableGrid({ table, tracks, numbers }: { table: Table; tracks: readonly (number | string)[];
+  numbers: number }): UiNode {
   const first = table.head.length - numbers;
-  const tracks = table.head.map((_, i) => (i < first ? "1fr" : NUMBER_W));
   const align = (i: number) => (i < first ? undefined : s.end);
   return (
     <Column gap={6}>
       <Grid columns={tracks} gap={8}>
-        {table.head.map((h, i) => <Line key={`h${i}`} style={[s.bold, align(i)]}>{h}</Line>)}
-        {table.rows.flatMap((r, row) => r.map((c, i) => <Line key={`${row}:${i}`} style={align(i)}>{c}</Line>))}
+        {table.head.map((h, i) => <Line key={`h${i}`} style={[s.small, s.bold, align(i)]}>{h}</Line>)}
+        {table.rows.flatMap((r, row) =>
+          r.map((c, i) => <Line key={`${row}:${i}`} style={[s.small, align(i)]}>{c}</Line>))}
       </Grid>
       {table.more ? <Muted lines={moreLines(table.more)} /> : null}
     </Column>
@@ -76,7 +81,7 @@ function MapTab({ on, page, facts, refusals }: { on: MapKind; page: string; fact
     <Column gap={14}>
       <Line style={s.heading}>{facts.heading}</Line>
       {facts.refused ? <Badge tone="danger">{t("debug.map.refused")}</Badge> : null}
-      <TableGrid table={facts.kinds} numbers={4} />
+      <TableGrid table={facts.kinds} tracks={KINDS_TRACKS} numbers={4} />
       <Line style={s.heading}>{t("debug.map.game")}</Line>
       {facts.game.length ? null : <Muted lines={[t("debug.map.gameNone")]} />}
       <Row gap={8} wrap>
@@ -87,7 +92,7 @@ function MapTab({ on, page, facts, refusals }: { on: MapKind; page: string; fact
       <Muted lines={refusals} />
       <Checkbox label={t("debug.map.every.l")} help={t("debug.map.every.h", { n: `${MOST_ROWS}` })} value={all}
         onChange={setAll} />
-      {all ? <TableGrid table={everyIcon(on, page)} numbers={0} /> : null}
+      {all ? <TableGrid table={everyIcon(on, page)} tracks={ICONS_TRACKS} numbers={0} /> : null}
     </Column>
   );
 }
@@ -108,7 +113,7 @@ function DataTab({ lines, busy }: { lines: readonly string[]; busy: boolean }): 
 function PinsTab({ table, lines }: { table: Table; lines: readonly string[] }): UiNode {
   return (
     <Column gap={14}>
-      <TableGrid table={table} numbers={2} />
+      <TableGrid table={table} tracks={PINS_TRACKS} numbers={2} />
       <Muted lines={lines} />
     </Column>
   );
@@ -167,13 +172,15 @@ function DebugBody(): UiNode {
   return (
     <Box style={s.page}>
       <Box style={s.header}>
-        {header.map((tile) => <TileBox key={tile.label} tile={tile} />)}
+        <Grid columns={TILES_A_ROW} gap={8}>{header.map((tile) => <TileBox key={tile.label} tile={tile} />)}</Grid>
         <Box style={s.actions}>
-          <Button label={t("debug.report.l")} help={t("debug.report.h")} onPress={writeReport}>
+          <Button label={t("debug.report.l")} help={t("debug.report.h")} onPress={writeReport} style={s.report}>
             <Line>{t("debug.report.l")}</Line>
           </Button>
-          <Line style={[s.small, s.muted]}>{reported ? t("debug.report.done") : t("debug.elsewhere")}</Line>
-          <Line style={[s.small, s.muted]}>{t("debug.script.counted")}</Line>
+          <Box style={s.notes}>
+            <Line style={[s.small, s.muted]}>{reported ? t("debug.report.done") : t("debug.elsewhere")}</Line>
+            <Line style={[s.small, s.muted]}>{t("debug.script.counted", { limits: scriptLimits() })}</Line>
+          </Box>
         </Box>
       </Box>
       <Tabs titles={TABS.map((name) => t(`debug.tabs.${name}`))} selected={tab} style={s.fill} onChange={choose}>
@@ -185,11 +192,19 @@ function DebugBody(): UiNode {
   );
 }
 
+function placeOnScreen() {
+  const now = screen();
+  const room = now ? { width: now.width / now.scale, height: now.height / now.scale }
+    : { width: VIRTUAL_WIDTH, height: VIRTUAL_HEIGHT };
+  const width = Math.round(room.width * HOSTED_SHARE.width), whole = Math.round(room.height * HOSTED_SHARE.height);
+  return { x: Math.round((room.width - width) / 2), y: Math.round((room.height - whole) / 2), width,
+    height: whole - TITLE_BAR };
+}
+
 function DebugPage(): UiNode {
   const [open, setOpen] = useState(false);
   return (
-    <Window title={TITLE} popOut width={WIDTH} height={HEIGHT} onOpen={() => setOpen(true)}
-      onClose={() => setOpen(false)}>
+    <Window title={TITLE} popOut {...placeOnScreen()} onOpen={() => setOpen(true)} onClose={() => setOpen(false)}>
       {open ? <DebugBody /> : null}
     </Window>
   );

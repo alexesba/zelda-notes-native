@@ -2865,7 +2865,7 @@
         "pause": "The pause map",
         "minimap": "The minimap"
       },
-      "icons": "{n} icons, {refused} refusals from Longshot",
+      "icons": "{n} icons, {refused} refused",
       "refused": "Longshot refused this screen's last markers.",
       "head": {
         "kind": "Kind",
@@ -2953,9 +2953,9 @@
     "script": {
       "measuring": "Measuring…",
       "ms": "{ms} ms",
-      "sub": "average {average} ms, most {most} ms; {limits}",
-      "limits": "warned above {warned} ms, stopped above {stopped} ms",
-      "counted": "While this page is open, its own drawing counts in the script time."
+      "sub": "average {average} ms, most {most} ms",
+      "limits": "Warned above {warned} ms, stopped above {stopped} ms",
+      "counted": "{limits}. While open, this page's drawing counts in the script time."
     }
   }
 }

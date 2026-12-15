@@ -16,12 +16,12 @@ let lines: ReadonlySet<string> | null = null;
 let resting: Subscription | null = null;
 let previewed: Call | null = null;
 let restEnds = 0;
-let lastLine = "";
+let lastChoice: number | null = null;
 
 export const naviResting = () => resting !== null;
 export const naviPreviewed = () => previewed;
 export const naviRestLeftMs = () => (resting ? Math.max(0, restEnds - now()) : 0);
-export const naviLastLine = () => lastLine;
+export const naviLastChoice = () => lastChoice;
 export const onNaviRest = (listener: () => void) => restChanged.on(listener);
 
 function hasLine(key: string): boolean {
@@ -42,7 +42,7 @@ function rest(row: Call | null) {
 }
 
 function sayFrom(call: Call, row: Call | null): boolean {
-  const key = naviKey(choiceOf(call));
+  const choice = choiceOf(call), key = naviKey(choice);
   if (!key || !hasLine(key))
     return false;
   const said = orIfRefused(() => navi.say(key), (e) => {
@@ -50,7 +50,7 @@ function sayFrom(call: Call, row: Call | null): boolean {
     return false;
   });
   if (said) {
-    lastLine = key;
+    lastChoice = choice;
     rest(row);
   }
   return said;

@@ -13,7 +13,7 @@ import { pageOn, shownScreen } from "./map-screens.ts";
 import { countersTotalsShown, drawnOn, markerThing } from "./markers.ts";
 import { masterOn } from "./master.ts";
 import { namesRead } from "./names.ts";
-import { naviLastLine, naviRestLeftMs } from "./navi-voice.ts";
+import { naviLastChoice, naviRestLeftMs } from "./navi-voice.ts";
 import { OPTION, type OptionId } from "./option-list.ts";
 import { choiceOf, isOn } from "./options.ts";
 import { currentPins, droppedPins, pinnedIds, pinnedOn } from "./pins.ts";
@@ -68,14 +68,15 @@ function drawnHere(on: MapKind, page: string) {
 
 const ms = (n: number) => n.toFixed(2);
 
+export const scriptLimits = () => t("debug.script.limits", { warned: `${WARNED_MS}`, stopped: `${STOPPED_MS}` });
+
 function scriptTile(): Tile {
   const label = t("debug.tile.script"), time = modTime();
-  const limits = t("debug.script.limits", { warned: `${WARNED_MS}`, stopped: `${STOPPED_MS}` });
   if (!time)
-    return { label, value: t("debug.script.measuring"), tone: "ink", sub: limits, said: null };
+    return { label, value: t("debug.script.measuring"), tone: "ink", sub: scriptLimits(), said: null };
   const tone: Tone = time.frameMs >= WARNED_MS ? "danger" : time.frameMs >= BUSY_MS ? "warn" : "good";
   return { label, value: t("debug.script.ms", { ms: ms(time.frameMs) }), tone, said: null,
-    sub: t("debug.script.sub", { average: ms(time.averageMs), most: ms(time.maxMs), limits }) };
+    sub: t("debug.script.sub", { average: ms(time.averageMs), most: ms(time.maxMs) }) };
 }
 
 function dataTile(): Tile {
@@ -105,10 +106,10 @@ function pinsTile(): Tile {
 }
 
 function naviTile(): Tile {
-  const left = naviRestLeftMs(), line = naviLastLine();
+  const left = naviRestLeftMs(), choice = naviLastChoice();
   return { label: t("debug.tile.navi"),
     value: left ? t("debug.navi.waiting", { s: seconds(left) }) : t("debug.navi.ready"), tone: left ? "warn" : "good",
-    sub: line || t("debug.navi.silent"), said: null };
+    sub: choice === null ? t("debug.navi.silent") : t(`page.choices.navi.${choice}`), said: null };
 }
 
 function permissionsTile(): Tile {
