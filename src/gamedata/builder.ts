@@ -320,6 +320,8 @@ function chestsMaybeOpened(made: readonly Made[], pages: ReadonlyMap<string, Ent
     || (m.row.kind === "heart" && chestHearts.get(m.rec.placement))));
 }
 
+const pause = (ask: Ask) => answer(ask, { pause: true }, "go");
+
 async function laidOut(maker: PageMaker, keys: readonly string[], ask: Ask, progress: Progress) {
   for (const [i, key] of keys.entries()) {
     for (const holder of maker.begin(key)) {
@@ -328,7 +330,7 @@ async function laidOut(maker: PageMaker, keys: readonly string[], ask: Ask, prog
     }
     progress("layout", (i + 1) / keys.length);
     if ((i + 1) % PAGES_A_TURN === 0)
-      await answer(ask, { pause: true }, "go");
+      await pause(ask);
   }
 }
 
@@ -397,8 +399,10 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
   const reads = inputs.placements, pages = mapParamPages(inputs.file(GAME.mapParam, fileFloat));
   if (!pages.size)
     throw new Error("the game's MapParam can't be read: no map data");
+  await pause(ask);
   const made = ROWS.map((row, i) => new Made(row, i));
   const surveys = new Map([...pages].map(([key, page]) => [key, survey(page)] as const));
+  await pause(ask);
   const captures = listOf(inputs.file(GAME.captures), CAPTURES), menus = listOf(inputs.file(GAME.menus), MENUS);
   const scaleOf = pageScales(new Scales(captures, menus, RULES), pages, surveys);
   const keys = [...scaleOf.keys()], resolver = new Resolver(reads, pages);
@@ -406,6 +410,7 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
   for (const m of made)
     if (!resolver.resolve(m))
       lost.push(m.id);
+  await pause(ask);
   if (lost.length)
     warn(`the game's map data lacks what ${lost.length} records name, left out: ${lost.join(", ")}`);
   const kept = made.filter((m) => !lost.includes(m.id)), index = indexOf(kept);
