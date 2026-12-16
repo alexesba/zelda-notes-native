@@ -1,4 +1,4 @@
-import type { Subscription } from "longshot";
+import { has, type Subscription } from "longshot";
 import navi from "longshot/navi";
 import { after, now } from "longshot/time";
 import { MS_A_SECOND } from "./limits.ts";
@@ -25,7 +25,7 @@ export const naviLastChoice = () => lastChoice;
 export const onNaviRest = (listener: () => void) => restChanged.on(listener);
 
 function hasLine(key: string): boolean {
-  lines ??= new Set(navi.lines());
+  lines ??= new Set(has("navi.lines") ? navi.lines() : []);
   return lines.has(key);
 }
 
@@ -43,7 +43,7 @@ function rest(row: Call | null) {
 
 function sayFrom(call: Call, row: Call | null): boolean {
   const choice = choiceOf(call), key = naviKey(choice);
-  if (!key || !hasLine(key))
+  if (!key || !has("navi.say") || !hasLine(key))
     return false;
   const said = orIfRefused(() => navi.say(key), (e) => {
     warnOnce("navi", `Navi can't be asked for ${key}`, e);

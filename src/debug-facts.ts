@@ -1,4 +1,4 @@
-import type { GameIconKind, MapKind } from "longshot";
+import { has, type GameIconKind, type MapKind } from "longshot";
 import { t } from "longshot/i18n";
 import { gameIcons, screen } from "longshot/map";
 import permissions from "longshot/permissions";
@@ -123,7 +123,8 @@ function permissionsTile(): Tile {
 }
 
 export function tiles(): Tile[] {
-  return [scriptTile(), dataTile(), mapTile(), pinsTile(), naviTile(), permissionsTile()];
+  return [...(has("stats.modTime") ? [scriptTile()] : []), dataTile(), mapTile(), pinsTile(), naviTile(),
+    permissionsTile()];
 }
 
 const kindName = (kind: string) => t(`debug.kinds.${kind}`);

@@ -1,4 +1,4 @@
-import type { GameMode } from "longshot";
+import { has, type GameMode } from "longshot";
 import { flags, state } from "longshot/game";
 import { record, type Prize, type Rec } from "./data.ts";
 import { orIfRefused, warnOnce } from "./log.ts";
@@ -7,7 +7,7 @@ const DONE_BY_PRIZES = new Set(["place", "gift", "grotto"]);
 const unreadable = new Set<string>();
 const placementsDone = new Map<string, boolean>();
 const resettingPlacements = new Set<string>();
-let readTogether = true;
+let readTogether = has("game.flags.placements");
 
 export function inPlay(mode: GameMode): boolean {
   return mode === "play" || mode === "paused";
