@@ -1,7 +1,7 @@
 import { Icon, Image, styles, type StyleRef, type UiElement } from "longshot/ui";
 import { isKind, KINDS, LOOKS } from "./data.ts";
 
-export type Picture = { pic?: string; icon?: "heart"; img?: string };
+export type Picture = { pic?: string; icon?: "heart"; img?: string; map?: string };
 
 const HEART_TINT = "#ff6060";
 const GAME_PICTURE_FILL = 0.85;
@@ -13,11 +13,12 @@ export function ownKindPicture(kind: string): Picture | null {
   if (!isKind(kind))
     return null;
   const pic = KINDS[kind].pic, icon = LOOKS.kinds[kind]?.icon;
-  return pic ? { pic } : icon && "file" in icon ? { img: icon.file } : null;
+  return pic ? { pic } : !icon ? null : "file" in icon ? { img: icon.file } : { map: icon.game };
 }
 
 export function pictureOf(p: Picture, style: StyleRef): UiElement | null {
   return p.pic ? <Icon item={p.pic} style={style} />
+    : p.map ? <Icon mapIcon={p.map} style={style} />
     : p.img ? <Image src={p.img} fit="contain" style={[style, ownScale[p.img]]} />
     : p.icon ? <Icon name={p.icon} style={style} tint={HEART_TINT} /> : null;
 }

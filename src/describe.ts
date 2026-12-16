@@ -1,5 +1,5 @@
 import { areaLine } from "./areas.ts";
-import { entryRecord, hasDone, isCollectible, parsePlaceEntry, record, type PlaceEntry, type Rec,
+import { entryRecord, hasDone, isCollectible, parsePlaceEntry, PLACE_ICONS, record, type PlaceEntry, type Rec,
   type Version } from "./data.ts";
 import { isOn } from "./options.ts";
 import { ownKindPicture, type Picture } from "./pictures.tsx";
@@ -12,11 +12,7 @@ export type Line = Picture & { text: string; state?: boolean; dim?: boolean; war
 const RECOVERY_HEARTS = new Set(["Obj_Heart", "Shop_Heart_Bundle"]);
 const OCARINA = "Item_Ocarina_Time";
 const drawn = (name: string): Picture => ({ img: `icons/panel/${name}.png` });
-const KIND_PICTURES: Record<string, Picture> = { heart: drawn("heart-piece"), container: drawn("heart-container"),
-  chest: drawn("chest"), thought: drawn("fairy-thought"), song: { pic: OCARINA } };
-const PLACE_PICTURES: Record<string, Picture> = { shop: drawn("shop"), minigame: drawn("minigame"),
-  fairy: drawn("great-fairy"), other: drawn("house") };
-const ITEM_PICTURES: Record<string, Picture> = { Obj_Heart_Piece: drawn("heart-piece"),
+const ITEM_PICTURES: Record<string, Picture> = { Obj_Heart_Piece: kindPicture("heart"),
   Obj_MagicJar_Small: drawn("magic-jar") };
 
 function line(text: string, more: Partial<Line> = {}): Line {
@@ -85,7 +81,7 @@ function noteLines(r: Rec, hint = true, holder?: Rec): Line[] {
 }
 
 function kindPicture(kind: string): Picture {
-  return ownKindPicture(kind) ?? KIND_PICTURES[kind] ?? {};
+  return ownKindPicture(kind) ?? {};
 }
 
 function itemPicture(item: string, pic?: string): Picture {
@@ -105,8 +101,8 @@ function itemLine(item: string, shown: { pic?: string } | undefined, prefix: str
 function placeLines({ type, foundFlag }: PlaceEntry, entry: string, page: string): Line[] {
   const found = foundFlag ? flagSet(foundFlag) : null;
   const status = found === null ? "" : gameText(found ? "map.found" : "map.notFound");
-  const r = entryRecord(entry);
-  const lines = [line(title(r, `map.places.${type}`) || gameText("map.place"), r?.cat ? PLACE_PICTURES[r.cat] : {})];
+  const r = entryRecord(entry), icon = PLACE_ICONS[type];
+  const lines = [line(title(r, `map.places.${type}`) || gameText("map.place"), icon ? { map: icon } : {})];
   if (r)
     lines.push(...noteLines(r), ...prizeLines(r));
   const stock = r?.shop ? shopNow(r.shop, page) : [];
@@ -193,8 +189,7 @@ function scrub(r: Rec): Line[] {
 function thing(r: Rec): Line[] {
   if (r.kind === "scrub")
     return scrub(r);
-  const lines = [line(title(r, `map.thing.${r.kind}`), r.song !== undefined ? { pic: OCARINA } : kindPicture(r.kind)),
-    ...prizeLines(r)];
+  const lines = [line(title(r, `map.thing.${r.kind}`), kindPicture(r.kind)), ...prizeLines(r)];
   lines.push(...noteLines(r, r.kind !== "gift"), ...whereLines(r));
   if (hasDone(r.kind) && r.kind !== "silver")
     lines.push(line(gameText(`map.thingState.${r.kind}.${isDone(r) ? 1 : 0}`), { state: true }));

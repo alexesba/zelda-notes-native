@@ -1,8 +1,8 @@
 import { cached } from "../cached.ts";
 import { gamePlaceEntry, type Page, pageSlots, type Rec } from "../data.ts";
-import { type HolderJob, type HolderLayout, type Icon, type Px } from "./layout.ts";
-import { actorIdOf, collectHearts, collectSigns, dungeonFloor, entries, type Entry, floorsOf, type Holder, holders,
-  idOf, instanceIdOf, isDungeon, nameOf, numberOf, spotOf, typeOf } from "./mapparam.ts";
+import { distXz, type HolderJob, type HolderLayout, type Icon, type Px } from "./layout.ts";
+import { actorIdOf, bossRoomEntrances, collectHearts, collectSigns, dungeonFloor, entries, type Entry, floorsOf,
+  type Holder, holders, idOf, instanceIdOf, isDungeon, nameOf, numberOf, spotOf, typeOf } from "./mapparam.ts";
 import { pyRound } from "./numbers.ts";
 import { areaOf, normalDungeon, type PageAreas, pageLevel } from "./page-areas.ts";
 import { type Made, placesOf, type Resolved } from "./records.ts";
@@ -34,6 +34,15 @@ const placeEntry = (f: Entry) => gamePlaceEntry(numberOf(f, ICON_TYPE), nameOf(f
 const prizeHearts = (f: Entry) => HEART_HASHES.map((k) => idOf(f[k])).filter(Boolean);
 const byRow = (a: { made: Made }, b: { made: Made }) => a.made.index - b.made.index;
 const isBossRoom = (f: Entry) => numberOf(f, ICON_TYPE) === BOSS_ROOM;
+
+function bossRoomSide(page: Entry, door: Spot): [number, number] {
+  const near = bossRoomEntrances(page).reduce<Spot | null>((a, e) => (a && distXz(a, door) <= distXz(e, door) ? a : e),
+    null);
+  if (!near)
+    return [0, 0];
+  const dx = near[0] - door[0], dz = near[2] - door[2];
+  return Math.abs(dx) >= Math.abs(dz) ? [dx < 0 ? -1 : 1, 0] : [0, dz < 0 ? -1 : 1];
+}
 
 function iconsOf(rec: Rec, at: Spot): Icon[] {
   const k = RULES.entries[rec.kind];
@@ -158,10 +167,11 @@ export class PageMaker {
     const icons: [string, ...Icon][] = [];
     const add = (m: Made, at: Spot) => icons.push(...iconsOf(m.rec, at).map((i): [string, ...Icon] => [m.id, ...i]));
     const container = this.index.containers.get(normalDungeon(key, RULES));
+    const [right, down] = RULES.containerBesideBossPx, away = RULES.bossIconAwayPx;
     for (const f of facs)
       if (container && isBossRoom(f)) {
-        const t = spotOf(f);
-        add(container, [t[0] + RULES.containerBesideBoss, t[1], t[2]]);
+        const t = spotOf(f), [sideX, sideZ] = bossRoomSide(this.pages.get(normalDungeon(key, RULES)) ?? {}, t);
+        add(container, [t[0] + (sideX * away + right) / scale, t[1], t[2] + (sideZ * away + down) / scale]);
       }
     const apart = this.#collectibles(holder, facs, scale, add);
     const here = this.landings.on(key, holder.floor);

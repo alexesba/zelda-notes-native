@@ -41,8 +41,8 @@ export type LayoutRules = {
   pausePx: number; groupPx: number; nudgePx: number; placePx: number; bossPx: number; nudgeEpsilonPx: number;
   sameSpot: number; nudges: number; rings: number; ringWays: number; largestBestSquare: number; badgePx: number[];
   badgeStepPx: number[]; squarePx: Record<string, number>; squares: Record<string, { at: string; by: number[] }>;
-  containerBesideBoss: number; areaMargin: number; areaExtra: Record<string, number[]>; offPage: number;
-  warpAnchor: string; warpAnchorNear: number; anchored: string[]; split: Record<string, string[]>;
+  bossIconAwayPx: number; containerBesideBossPx: number[]; areaMargin: number; areaExtra: Record<string, number[]>;
+  offPage: number; warpAnchor: string; warpAnchorNear: number; anchored: string[]; split: Record<string, string[]>;
   masterQuest: string; grouped: string[]; atGameSpot: string[]; placeKinds: string[]; tallied: string[];
   soldNear: number; heartPiece: string; doneSuffix: string; reward: string; unnumberedLast: number;
   prizeStock: string; entries: Record<KindName, Entries>; songTypes: number[]; tickType: number;

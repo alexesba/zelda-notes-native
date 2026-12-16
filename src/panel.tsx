@@ -56,7 +56,7 @@ function textStyleOf(l: Line, isTitle: boolean): TextStyle {
 function layout(ls: Line[]): { rows: Placed[]; height: number } {
   let y = 0;
   const rows = ls.map((l, i) => {
-    const isTitle = i === 0, hasPicture = !!(l.pic || l.img);
+    const isTitle = i === 0, hasPicture = !!(l.pic || l.img || l.map);
     const side = hasPicture ? (isTitle ? TITLE_PIC_SIZE : PIC_SIZE) : l.icon ? PIC_SIZE : 0;
     const style = textStyleOf(l, isTitle);
     const indent = l.under ? SOLD_INDENT : 0;

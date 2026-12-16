@@ -6,6 +6,7 @@ export type Holder = { at: Entry; floor: number | null };
 
 const ID_DIGITS = 16;
 const FLOORS = "Floor", FLOOR_Y = "TransY", MIN_FLOOR = "MinFloor", ROOMS = "Room", TRANS = "Trans";
+const BOSS_ROOM_ID = "BossRoomId", ENTRANCES = "Entrance";
 const NAME = "GameDataHashName", INSTANCE_ID = "InstanceID", ACTOR_HASH = "ActorHash", TYPE = "Type";
 const SIGNS = "CollectSign", HEARTS = "CollectHeart";
 const X = 0, Y = 1, Z = 2;
@@ -42,6 +43,11 @@ export const floorHeights = (page: Entry) => floorsOf(page).map((f) => numberOf(
 export const minFloor = (page: Entry) => numberOf(page, MIN_FLOOR);
 export const collectSigns = (at: Entry) => entries(at, SIGNS);
 export const collectHearts = (at: Entry) => entries(at, HEARTS);
+
+export function bossRoomEntrances(page: Entry): Spot[] {
+  const rooms = entries(page, ROOMS), room = numberOf(page, BOSS_ROOM_ID, -1);
+  return room >= 0 && room < rooms.length ? entries(rooms[room], ENTRANCES).map(spotOf) : [];
+}
 
 export function holders(page: Entry): Holder[] {
   return [{ at: page, floor: null }, ...floorsOf(page).map((at, i) => ({ at, floor: i }))];

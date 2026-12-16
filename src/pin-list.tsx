@@ -90,7 +90,7 @@ function drawWords(row: HudRow, title: string, g: Guide, warn: string): boolean 
   return true;
 }
 
-const pictureKey = (p: Picture) => p.pic ?? p.img ?? p.icon ?? "";
+const pictureKey = (p: Picture) => p.pic ?? p.map ?? p.img ?? p.icon ?? "";
 
 export function showPinList(rows: Info[], guides: Guide[], warns: string[]) {
   const same = rows.length === listed.rows.length && rows.every((i, k) => i.key === listed.rows[k].key &&

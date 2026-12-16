@@ -70,6 +70,7 @@ export const LOOKS = looks as Looks;
 const AGES = own.ages;
 export const KINDS = own.kinds as unknown as Record<KindName, Kind>;
 export const CATEGORIES = own.categories as Record<Cat, OptionId>;
+export const PLACE_ICONS: Readonly<Record<string, string>> = own.placeIcons;
 export const NEED_ITEMS = rules.items as Record<string, Need>;
 export const NEED_NUMBERS = rules.numbers as Record<string, Need>;
 export const NEED_MACROS: Record<string, string> = rules.macros;
