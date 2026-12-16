@@ -1,6 +1,6 @@
 import { ClaimError, type GameIconKind, type MapKind, type MapLayer, type MapShow } from "longshot";
 import { mapLoaded } from "longshot/game";
-import { checked, granted } from "longshot/items";
+import { checked, checksReset, granted } from "longshot/items";
 import { gameIcons, layer, override, type MapMarkerSpec } from "longshot/map";
 import { save } from "longshot/storage";
 import { cached } from "./cached.ts";
@@ -293,6 +293,10 @@ save.loaded.on(() => {
 });
 checked.on((ev) => {
   placementChecked(ev.id, ev.resets);
+  redo();
+});
+checksReset.on(() => {
+  forgetPlacements();
   redo();
 });
 granted.on(redo);
