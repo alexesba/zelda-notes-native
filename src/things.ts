@@ -1,7 +1,7 @@
 import type { GameIcon } from "longshot";
 import { cached } from "./cached.ts";
-import { drawnRecord, entryPlace, PAGES, pageSlots, parsePlaceEntry, plainEntry, record, type Page, type Rec,
-  whenData } from "./data.ts";
+import { drawnRecord, entryPlace, listFor, PAGES, pageSlots, parsePlaceEntry, plainEntry, record, type Page,
+  type Rec, whenData } from "./data.ts";
 
 export type Spot = { xz: [number, number]; floor: number | undefined };
 export type Thing = Spot & { entry: string; rec: Rec };
@@ -49,9 +49,9 @@ const near = (a: readonly number[], b: readonly number[]) =>
   Math.abs(a[0] - b[0]) < SAME_SPOT && Math.abs(a[1] - b[1]) < SAME_SPOT;
 
 function gamePlaceAt(page: string, xz: readonly number[]): string | undefined {
-  const pg = PAGES[page];
-  const found = pg && pageSlots(pg).find(([e], k) => parsePlaceEntry(e) && pg.pos?.[k] && near(pg.pos[k], xz));
-  return found ? plainEntry(page, found[0]) : undefined;
+  const pos = PAGES[page]?.pos;
+  const found = listFor(page).find((e, k) => parsePlaceEntry(e) && pos?.[k] && near(pos[k], xz));
+  return found ? plainEntry(page, found) : undefined;
 }
 
 export function gameIconEntry(g: GameIcon): string | undefined {

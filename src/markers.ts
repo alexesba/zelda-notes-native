@@ -1,4 +1,4 @@
-import { ClaimError, type GameIconKind, type MapKind, type MapLayer, type MapShow } from "longshot";
+import { ClaimError, type GameIcon, type GameIconKind, type MapKind, type MapLayer, type MapShow } from "longshot";
 import { mapLoaded } from "longshot/game";
 import { checked, checksReset, granted } from "longshot/items";
 import { gameIcons, layer, override, type MapMarkerSpec } from "longshot/map";
@@ -7,7 +7,7 @@ import { cached } from "./cached.ts";
 import { hasData, isOwnPlacement, LOOKS, PAGES, type Look, whenData } from "./data.ts";
 import { RECHECK_FRAMES, THINGS_PER_FRAME } from "./limits.ts";
 import { debug, guard, orIfRefused, warnOnce } from "./log.ts";
-import { isUp, onPageChange, onUpChange, pageOn, perScreen, SCREENS } from "./map-screens.ts";
+import { isOpen, isUp, onPageChange, onUpChange, pageOn, perScreen, SCREENS } from "./map-screens.ts";
 import { masterOn, onMaster } from "./master.ts";
 import { ALL, GAME, LEFT, MINI_GAME, MINI_LEFT, MINI_SAME, NONE } from "./option-list.ts";
 import { isOn, modeOf, onOpt } from "./options.ts";
@@ -18,9 +18,11 @@ import { gameIconEntry, onFloor, thingsOn, type Thing } from "./things.ts";
 
 type UntilBeaten = { alive: MapShow; unflagged: MapShow };
 type IconKind = Extract<GameIconKind, "chest" | "skull" | "heart" | "boss" | "tablet">;
-type Pass = { seen: Seen; things: readonly Thing[]; at: number; icons: MapMarkerSpec[]; ticks: MapMarkerSpec[] };
+type Pass = { seen: Seen; things: readonly Thing[]; at: number; icons: MapMarkerSpec[]; ticks: MapMarkerSpec[];
+  entries: Set<string> };
 type Sent = { icons: string; ticks: string };
 type Drawn = { page: string; icons: readonly MapMarkerSpec[]; refused: boolean };
+type Marked = { page: string; entries: ReadonlySet<string> };
 type Rule = { on: MapKind | null; key: string; show: MapShow };
 
 const SCREEN_INDEX: Record<MapKind, 0 | 1> = { pause: 0, minimap: 1 };
@@ -39,6 +41,9 @@ const sent: Record<MapKind, Sent> = { pause: { icons: "[]", ticks: "[]" }, minim
 const NOTHING_DRAWN: Drawn = { page: "", icons: [], refused: false };
 const nothingDrawn = (): Record<MapKind, Drawn> => ({ pause: NOTHING_DRAWN, minimap: NOTHING_DRAWN });
 let drawn = nothingDrawn();
+const nothingMarked = () => perScreen((): Marked => ({ page: "", entries: NO_ENTRIES }));
+let modShown = nothingMarked(), gameShown = nothingMarked();
+const answering = perScreen(() => false);
 const passes = new Map<MapKind, Pass>();
 const due = new Set<MapKind>();
 const overridden = new Map<string, Rule>();
@@ -73,31 +78,42 @@ function markerAt(t: Thing, n: number, page: string, on: MapKind, look: Look): M
     show: { pause: on === "pause", minimap: on === "minimap" } };
 }
 
+function draw(pass: Pass, t: Thing, marker: MapMarkerSpec) {
+  pass.icons.push(marker);
+  pass.entries.add(t.entry);
+}
+
 function place(on: MapKind, pass: Pass, t: Thing, n: number) {
   const page = pass.seen.page, [plain, done] = shownOn(on, t.rec, pass.seen, pinned.has(t.rec.id));
   if (t.rec.kind === "place") {
     if (done)
-      pass.icons.push(markerAt(t, n, page, on, LOOKS.placeTick));
+      draw(pass, t, markerAt(t, n, page, on, LOOKS.placeTick));
     return;
   }
   const look = LOOKS.kinds[t.rec.kind];
   if (!look || !(plain || done))
     return;
-  pass.icons.push({ ...markerAt(t, n, page, on, look), state: done ? "done" : "todo" });
+  draw(pass, t, { ...markerAt(t, n, page, on, look), state: done ? "done" : "todo" });
   if (done && look.tick)
     pass.ticks.push(markerAt(t, n, page, on, LOOKS.tick));
 }
 
-function heartsHiddenByGame(page: string): ReadonlySet<string> {
-  return new Set(gameIcons(page).flatMap((g) => (g.kind === "heart" && !g.shown ? gameIconEntry(g) ?? [] : [])));
-}
+const entriesOf = (icons: readonly GameIcon[], wanted: (g: GameIcon) => boolean): ReadonlySet<string> =>
+  new Set(icons.flatMap((g) => (wanted(g) ? gameIconEntry(g) ?? [] : [])));
+
+const answersFor = (on: MapKind, page: string) =>
+  isUp(on) && (on === "pause" || !isOpen("pause") || pageOn("pause") !== page);
 
 function begin(on: MapKind) {
   due.delete(on);
   const page = drawnPage(on), things = page ? thingsOn(page) : [];
   readPlacements(things.flatMap((t) => placementsOf(t.rec)));
-  const hiddenHearts = page && on === "minimap" && gameTicksShown("heart") ? heartsHiddenByGame(page) : NO_ENTRIES;
-  passes.set(on, { seen: { page, hiddenHearts }, things, at: 0, icons: [], ticks: [] });
+  const answers = answersFor(on, page), hearts = on === "minimap" && gameTicksShown("heart");
+  const icons = page && (answers || hearts) ? gameIcons(page) : [];
+  if (answers)
+    gameShown[on] = { page, entries: entriesOf(icons, (g) => g.shown) };
+  const hiddenHearts = hearts ? entriesOf(icons, (g) => g.kind === "heart" && !g.shown) : NO_ENTRIES;
+  passes.set(on, { seen: { page, hiddenHearts }, things, at: 0, icons: [], ticks: [], entries: new Set() });
 }
 
 function setIfChanged(target: MapLayer, name: string, markers: MapMarkerSpec[], was: string): string | null {
@@ -119,9 +135,13 @@ function send(on: MapKind, pass: Pass) {
   const ticks = setIfChanged(layers[on].ticks, TICK_LAYERS[on], pass.ticks, was.ticks);
   sent[on] = { icons: icons ?? was.icons, ticks: ticks ?? was.ticks };
   drawn[on] = { page: pass.seen.page, icons: pass.icons, refused: icons === null || ticks === null };
+  if (icons !== null)
+    modShown[on] = { page: pass.seen.page, entries: pass.entries };
 }
 
 export const drawnOn = (on: MapKind): Drawn => drawn[on];
+export const iconDrawn = (on: MapKind, page: string, entry: string) =>
+  [modShown[on], gameShown[on]].some((s) => s.page === page && s.entries.has(entry));
 export const countersTotalsShown = () => totalsSent === true;
 
 const minimapRow = (on: MapKind) => (on === "pause" ? MINI_SAME : minimapMode());
@@ -227,9 +247,19 @@ function step(on: MapKind, pass: Pass, most: number) {
     place(on, pass, pass.things[pass.at], pass.at);
 }
 
+function followAnswering() {
+  for (const on of SCREENS) {
+    const now = answersFor(on, drawnPage(on));
+    if (now && !answering[on])
+      screenChanged([on]);
+    answering[on] = now;
+  }
+}
+
 export function updateMarkers() {
   if (!hasData())
     return;
+  followAnswering();
   if (++sinceCheck >= RECHECK_FRAMES) {
     sinceCheck = 0;
     markDue(SCREENS.filter(isUp));
@@ -259,6 +289,8 @@ function clearMarkers() {
   passes.clear();
   due.clear();
   drawn = nothingDrawn();
+  modShown = nothingMarked();
+  gameShown = nothingMarked();
   for (const on of SCREENS) {
     layers[on].icons.clear();
     layers[on].ticks.clear();
