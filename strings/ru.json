@@ -6,10 +6,10 @@
   "Show / hide the pin list": "Показать / скрыть список меток",
   "Shows or hides your pin list while you play.": "Показывает или скрывает список меток во время игры.",
   "hud": {
-    "panel": "Zelda Notes Native: панель",
-    "pins": "Zelda Notes Native: метки",
-    "notice": "Zelda Notes Native: уведомление",
-    "reading": "Zelda Notes Native: данные карты"
+    "panel": "Панель сведений на карте в паузе",
+    "pins": "Список меток во время игры",
+    "notice": "Уведомления о метках и значках",
+    "reading": "Чтение данных карты вашей игры"
   },
   "icons": {
     "on": {

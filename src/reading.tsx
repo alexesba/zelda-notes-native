@@ -1,8 +1,8 @@
-import { t } from "longshot/i18n";
 import { Canvas, createCanvas, mount, type Mounted } from "longshot/ui";
 import { measure, write } from "./font.ts";
 import { buildPercent } from "./gamedata/build.ts";
 import { readingNow } from "./gamedata/start.ts";
+import { HUD_ROOTS } from "./hud-roots.ts";
 import { textOrEmpty } from "./texts.ts";
 import { HUD_CORNER_MARGIN, TINT } from "./theme.ts";
 
@@ -31,7 +31,7 @@ export function showReading() {
   if (line)
     line.update(drawn);
   else
-    line = mount(drawn, { surface: "hud", id: "reading", title: t("hud.reading"), region: "bottom-left",
-      margin: HUD_CORNER_MARGIN, hideWithGame: false });
+    line = mount(drawn, { surface: "hud", id: HUD_ROOTS.reading, region: "bottom-left", margin: HUD_CORNER_MARGIN,
+      hideWithGame: false });
   canvas.redraw((d) => write(d, text, PAD, BASELINE, PX, TINT.title));
 }

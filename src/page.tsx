@@ -1,7 +1,8 @@
-import { lang, t } from "longshot/i18n";
+import { t } from "longshot/i18n";
 import { Box, mount, styles, useSyncExternalStore, type Mounted, type UiNode } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { aloneInAFrame } from "./frames.ts";
+import { menuLanguage, onMenuLanguage } from "./language.ts";
 import { masterOn, onMaster } from "./master.ts";
 import { isNaviCall, NAVI_REST_S, naviPreview, naviPreviewed, naviResting, onNaviRest } from "./navi-voice.ts";
 import { HIDE_DONE, PRESETS, SECTIONS, THIS_AGE, type ChoiceOption, type Option,
@@ -97,30 +98,26 @@ function OptionsPage({ sections, language }: { optionsVersion: number; sections:
   );
 }
 
-let optionsVersion = 0, sectionsBuilt = 0, language = lang();
+let optionsVersion = 0, sectionsBuilt = 0;
 let page: Mounted | null = null;
-const pageNow = () => <OptionsPage optionsVersion={optionsVersion} sections={sectionsBuilt} language={language} />;
+const pageNow = () => <OptionsPage optionsVersion={optionsVersion} sections={sectionsBuilt}
+  language={menuLanguage()} />;
 const showPage = () => page?.update(pageNow());
 const redraw = () => {
   optionsVersion++;
   showPage();
 };
-aloneInAFrame(() => {
-  page = mount(pageNow(), { surface: "settings" });
-});
-for (let i = 0; i < SECTIONS.length; i += SECTIONS_A_FRAME)
+
+export function mountSettingsPage() {
   aloneInAFrame(() => {
-    sectionsBuilt += SECTIONS_A_FRAME;
-    showPage();
+    page = mount(pageNow(), { surface: "settings" });
   });
-
-export function followPageLanguage() {
-  const now = lang();
-  if (now === language)
-    return;
-  language = now;
-  showPage();
+  for (let i = 0; i < SECTIONS.length; i += SECTIONS_A_FRAME)
+    aloneInAFrame(() => {
+      sectionsBuilt += SECTIONS_A_FRAME;
+      showPage();
+    });
+  onOpt(null, redraw);
+  onMaster(redraw);
+  onMenuLanguage(showPage);
 }
-
-onOpt(null, redraw);
-onMaster(redraw);

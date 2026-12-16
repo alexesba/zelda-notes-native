@@ -1,6 +1,6 @@
-import { t } from "longshot/i18n";
 import { Box, Canvas, mount, styles, type Draw, type Mounted } from "longshot/ui";
 import { measure, write } from "./font.ts";
+import { HUD_ROOTS } from "./hud-roots.ts";
 import { pictureOf, type Picture } from "./pictures.tsx";
 import { TINT } from "./theme.ts";
 
@@ -61,6 +61,6 @@ export function notice(call: string, line: string, picture: Picture = {}, more: 
             MORE_PX, MORE_TINT));
         }} />
       {pic ? <Box style={{ position: "absolute", inset: { left: rowX, top: picTop } }}>{pic}</Box> : null}
-    </Box>, { surface: "hud", id: "notice", title: t("hud.notice"), region: "top", margin: TOP_MARGIN,
+    </Box>, { surface: "hud", id: HUD_ROOTS.notice, region: "top", margin: TOP_MARGIN,
       for: NOTICE_S + MORE_S * more.length, hideWithGame: true });
 }

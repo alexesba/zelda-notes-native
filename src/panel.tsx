@@ -1,8 +1,8 @@
-import { t } from "longshot/i18n";
 import { Box, ButtonPrompt, Canvas, createCanvas, Image, mount, type CanvasHandle, type UiElement } from "longshot/ui";
 import { cached } from "./cached.ts";
 import { describe, type Line } from "./describe.ts";
 import { wrap, write } from "./font.ts";
+import { HUD_ROOTS } from "./hud-roots.ts";
 import { onOpt } from "./options.ts";
 import { pictureOf } from "./pictures.tsx";
 import { gameText, textsVersion } from "./texts.ts";
@@ -107,8 +107,8 @@ function Panel(props: { p: Prepared | null; face: string | null }) {
   );
 }
 
-const panel = mount(<Panel p={null} face={null} />, { surface: "hud", id: "pointer-panel", title: t("hud.panel"),
-  region: "bottom-left", margin: HUD_CORNER_MARGIN, hideWithGame: false });
+const panel = mount(<Panel p={null} face={null} />, { surface: "hud", id: HUD_ROOTS.panel, region: "bottom-left",
+  margin: HUD_CORNER_MARGIN, hideWithGame: false });
 
 function updatePanel() {
   panel.update(<Panel p={shownP} face={face} />);

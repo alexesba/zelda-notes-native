@@ -1,7 +1,7 @@
-import { t } from "longshot/i18n";
 import { Box, Canvas, createCanvas, mount, styles, type CanvasHandle } from "longshot/ui";
 import { ARROW_SHEET } from "./data.ts";
 import { fit, measure, write } from "./font.ts";
+import { HUD_ROOTS } from "./hud-roots.ts";
 import { MAX_PINS, PIN_WORDS_PER_FRAME } from "./limits.ts";
 import { pictureOf, type Picture } from "./pictures.tsx";
 import { HERE_CELL, NO_ARROW, type Guide, type Info } from "./pin-guide.ts";
@@ -47,8 +47,8 @@ function PinList(props: { rows: Info[]; warned: boolean[]; hidden: boolean }) {
   );
 }
 
-const hud = mount(<PinList rows={[]} warned={[]} hidden />, { surface: "hud", id: "pin-list",
-  title: t("hud.pins"), region: "bottom-left", margin: HUD_CORNER_MARGIN, hideWithGame: true });
+const hud = mount(<PinList rows={[]} warned={[]} hidden />, { surface: "hud", id: HUD_ROOTS.pins,
+  region: "bottom-left", margin: HUD_CORNER_MARGIN, hideWithGame: true });
 
 function drawArrow(row: HudRow, cell: number) {
   if (row.cell === cell)
