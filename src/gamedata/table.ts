@@ -49,7 +49,7 @@ export type LayoutRules = {
 };
 type GameNames = {
   mapParam: string; dictionary: string; captures: string; menus: string; pouch: string; npc: string;
-  nameSuffix: string; ageSuffixes: string[]; ownNames: string[]; rupee: string; drop: string; checkActor: string;
+  nameSuffix: string; rupee: string; drop: string; checkActor: string;
   substitute: string; roomIndex: string; shopItemIndex: string; stockItems: string[]; itemFlag: string; ware: string;
 };
 type Areas = { regions: Record<string, number>; bosses: Record<string, string>; compass: string[];

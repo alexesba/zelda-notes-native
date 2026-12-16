@@ -42,7 +42,7 @@ export type Rec = {
   scrubs?: { rec: string; pages?: string[] }[];
   song?: number;
   usable?: string;
-  who?: 1;
+  who?: string;
   age?: number;
   members?: string[];
   w?: number[];
@@ -57,11 +57,10 @@ export type Page = { list: string[]; floors: string[][]; pos?: number[][]; colle
   boss?: string; badges?: [heart: string, slot: number, inRow: number][]; compass?: string;
   dungeonMap?: string };
 export type Need = { name?: string; key?: string; in?: string[]; any?: Need[]; sum?: string[]; gte?: number };
-export type NameSection = { file: string; labels: Record<string, string> };
 export type PlaceEntry = { type: string; foundFlag: string };
 type PageSlot = [entry: string, floor: number | null, j: number];
 
-export type Data = { records: Rec[]; pages: Record<string, Page>; names: Record<string, NameSection> };
+export type Data = { records: Rec[]; pages: Record<string, Page> };
 
 export const NOTE_KEYS = new Set<string>(own.noteKeys);
 export const ARROW_SHEET = arrow;
@@ -76,7 +75,6 @@ export const NEED_NUMBERS = rules.numbers as Record<string, Need>;
 export const NEED_MACROS: Record<string, string> = rules.macros;
 export let RECORDS: readonly Rec[] = [];
 export let PAGES: Readonly<Record<string, Page>> = {};
-export let NAME_SECTIONS: Readonly<Record<string, NameSection>> = {};
 
 const DONE_ICON_SUFFIX = own.layout.doneSuffix;
 const dataThere = signal();
@@ -88,7 +86,6 @@ const plainEntries = new Map<string, Map<string, string>>();
 export function useData(data: Data) {
   RECORDS = data.records;
   PAGES = data.pages;
-  NAME_SECTIONS = data.names;
   byId = new Map();
   placeByFoundFlag = new Map();
   for (const r of RECORDS) {

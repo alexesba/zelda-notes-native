@@ -139,7 +139,7 @@ export class GameRead {
       if ("done" in message) {
         await sending;
         reached("delivery", 1);
-        return { data: { records, pages: Object.fromEntries(pages), names: message.done },
+        return { data: { records, pages: Object.fromEntries(pages) },
           complete: this.#complete && message.complete };
       }
       if ("askFlags" in message)

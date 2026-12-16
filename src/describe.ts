@@ -1,12 +1,13 @@
 import { areaLine } from "./areas.ts";
 import { entryRecord, hasDone, isCollectible, parsePlaceEntry, PLACE_ICONS, record, type PlaceEntry, type Rec,
   type Version } from "./data.ts";
+import { GAME } from "./gamedata/table.ts";
 import { gameName } from "./names.ts";
 import { isOn } from "./options.ts";
 import { ownKindPicture, type Picture } from "./pictures.tsx";
 import { blocked, type Block } from "./rules.ts";
 import { counted, flagSet, gameFlag, isDone, prizeDone, ruleValue } from "./status.ts";
-import { gameText, needsLine, note, textOrEmpty } from "./texts.ts";
+import { needsLine, note, textOrEmpty } from "./texts.ts";
 
 export type Line = Picture & { text: string; state?: boolean; dim?: boolean; warn?: boolean; under?: boolean };
 
@@ -25,7 +26,7 @@ const underSeller = (ls: Line[]) => ls.map((l) => ({ ...l, under: true }));
 const mark = (done: boolean | null) => (done === null ? "" : done ? "✓ " : "• ");
 
 function doneLine(done: number, all: number): Line {
-  return line(done === all ? gameText("map.allDone") : textOrEmpty("map.doneOf", { done: `${done}`, all: `${all}` }),
+  return line(done === all ? textOrEmpty("map.allDone") : textOrEmpty("map.doneOf", { done: `${done}`, all: `${all}` }),
     { state: true });
 }
 
@@ -50,14 +51,14 @@ function shopNow(versions: Version[], page: string): Version["items"] | null {
 }
 
 function title(r: Rec | undefined, fallback: string): string {
-  return (r && (note(r.id, "n") || (r.who ? gameText(`map.who.${r.id}`) : "") ||
-    (r.prizes?.[0]?.note ? note(r.prizes[0].note, "n") : ""))) || gameText(fallback);
+  return (r && (note(r.id, "n") || (r.who && gameName(r.who)) ||
+    (r.prizes?.[0]?.note ? note(r.prizes[0].note, "n") : ""))) || textOrEmpty(fallback);
 }
 
 const shownHint = (id: string, field = "h") => (isOn("hints") ? note(id, field) : "");
 const stillNeeds = (needs: string) => textOrEmpty("map.stillNeeds", { item: needs });
-const nightOnly = () => gameText("map.nightOnly");
-const onlyAge = (age: number) => gameText(`map.only.${age}`);
+const nightOnly = () => textOrEmpty("map.nightOnly");
+const onlyAge = (age: number) => textOrEmpty(`map.only.${age}`);
 
 export function blockLine(b: Block): string {
   return [b.age && onlyAge(b.age), b.night && nightOnly(), b.needs && stillNeeds(b.needs)].filter(Boolean)
@@ -77,7 +78,7 @@ function noteLines(r: Rec, hint = true, holder?: Rec): Line[] {
   if (block?.night)
     out.push(line(nightOnly(), { warn: true }));
   if (r.age && r.age !== holder?.age)
-    out.push(block?.age ? line(onlyAge(r.age), { warn: true }) : line(gameText(`map.age.${r.age}`), { dim: true }));
+    out.push(block?.age ? line(onlyAge(r.age), { warn: true }) : line(textOrEmpty(`map.age.${r.age}`), { dim: true }));
   return out;
 }
 
@@ -90,22 +91,19 @@ function itemPicture(item: string, pic?: string): Picture {
     : item === "Epona" ? { pic: OCARINA } : {});
 }
 
-const stockName = (item: string) => gameName(`map.stock.${item}`) ?? "";
-
-function itemName(item: string, sold = false): string {
-  const own = () => gameText(`map.items.${item}`);
-  return (sold ? stockName(item) || own() : own() || stockName(item)) || item;
+function itemName(item: string): string {
+  return gameName(item) || textOrEmpty(`map.items.${item}`) || textOrEmpty("map.unknown");
 }
 
-function itemLine(item: string, shown: { pic?: string } | undefined, prefix: string, sold = false): Line {
-  return line(`${prefix}${itemName(item, sold)}`, itemPicture(item, shown?.pic));
+function itemLine(item: string, shown: { pic?: string } | undefined, prefix: string): Line {
+  return line(`${prefix}${itemName(item)}`, itemPicture(item, shown?.pic));
 }
 
 function placeLines({ type, foundFlag }: PlaceEntry, entry: string, page: string): Line[] {
   const found = foundFlag ? flagSet(foundFlag) : null;
-  const status = found === null ? "" : gameText(found ? "map.found" : "map.notFound");
+  const status = found === null ? "" : textOrEmpty(found ? "map.found" : "map.notFound");
   const r = entryRecord(entry), icon = PLACE_ICONS[type];
-  const lines = [line(title(r, `map.places.${type}`) || gameText("map.place"), icon ? { map: icon } : {})];
+  const lines = [line(title(r, `map.places.${type}`) || textOrEmpty("map.place"), icon ? { map: icon } : {})];
   if (r)
     lines.push(...noteLines(r), ...prizeLines(r));
   const stock = r?.shop ? shopNow(r.shop, page) : [];
@@ -114,10 +112,10 @@ function placeLines({ type, foundFlag }: PlaceEntry, entry: string, page: string
     const p = prize(name);
     return p ? mark(prizeDone(p) ?? false) : "";
   };
-  const soldOut = (sold?: boolean) => (sold ? ` — ${gameText("map.soldOut")}` : "");
+  const soldOut = (sold?: boolean) => (sold ? ` — ${textOrEmpty("map.soldOut")}` : "");
   return [...lines,
-    ...(stock === null ? [line(gameText("map.shopClosed"))] : underSeller(stock.map((it) =>
-      line(`${stockMark(it.name)}${stockName(it.name) || it.item}${soldOut(it.sold)}`,
+    ...(stock === null ? [line(textOrEmpty("map.shopClosed"))] : underSeller(stock.map((it) =>
+      line(`${stockMark(it.name)}${itemName(it.item)}${soldOut(it.sold)}`,
         itemPicture(it.name, it.pic))))),
     ...(r ? progressLines(r) : []),
     ...(status ? [line(status, { state: true })] : [])];
@@ -139,10 +137,10 @@ function prizeLines(r: Rec): Line[] {
       out.push(line(`${m}${note(p.note, "n")}`, p.pic ? { pic: p.pic } : {}), ...prizeNotes(p.note));
     } else {
       const or = p.or && (p.or.all ? p.or.flags.every(gameFlag) : p.or.flags.some(gameFlag)) ? p.or : null;
-      out.push(itemLine(or ? or.item : p.item ?? "", or ?? p, p.mask ? `${m}${gameText(`map.masks.${p.mask}`)}: ` : m,
-        r.kind === "scrub"));
+      const prefix = p.mask ? `${m}${textOrEmpty(`map.masks.${p.mask}`)}: ` : m;
+      out.push(itemLine(or ? or.item : p.item ?? "", or ?? p, prefix));
       if (p.fewest)
-        out.push(line(gameText("map.orFewest"), { dim: true }));
+        out.push(line(textOrEmpty("map.orFewest"), { dim: true }));
     }
   }
   return out;
@@ -163,15 +161,15 @@ const GROTTO_CONTENT_PICTURES: Record<string, Picture> = {
 };
 
 function grotto(g: Rec, page: string): Line[] {
-  const lines = [line(gameText(g.grave ? "map.grave" : "map.grotto"), kindPicture("grotto")), ...prizeLines(g)];
+  const lines = [line(textOrEmpty(g.grave ? "map.grave" : "map.grotto"), kindPicture("grotto")), ...prizeLines(g)];
   for (const s of g.scrubs ?? []) {
     const x = !s.pages || s.pages.includes(page) ? record(s.rec) : undefined;
     if (x)
       lines.push(line(title(x, "map.thing.scrub"), kindPicture("scrub")), ...underSeller(prizeLines(x)));
   }
   for (const [kind, n] of Object.entries(g.counts ?? {})) {
-    const rupee = kind.startsWith("Obj_Rupee_");
-    const name = gameText(rupee ? `map.items.${kind}` : `map.kinds.${kind}`);
+    const rupee = kind.startsWith(GAME.rupee);
+    const name = rupee ? itemName(kind) : textOrEmpty(`map.kinds.${kind}`);
     lines.push(line(`${name}${n > 1 ? ` ×${n}` : ""}`,
       rupee ? { pic: kind } : GROTTO_CONTENT_PICTURES[kind] ?? kindPicture(kind)));
     const hint = shownHint(g.id, `in.${kind}.h`);
@@ -179,12 +177,12 @@ function grotto(g: Rec, page: string): Line[] {
       lines.push(line(hint));
   }
   if (lines.length === 1)
-    lines.push(line(gameText("map.nothingInside")));
+    lines.push(line(textOrEmpty("map.nothingInside")));
   return [...lines, ...progressLines(g)];
 }
 
 function scrub(r: Rec): Line[] {
-  const talked = r.talk ? [line(gameText(gameFlag(r.talk) ? "map.found" : "map.notFound"), { state: true })] : [];
+  const talked = r.talk ? [line(textOrEmpty(gameFlag(r.talk) ? "map.found" : "map.notFound"), { state: true })] : [];
   return [line(title(r, "map.thing.scrub"), kindPicture("scrub")), ...noteLines(r, false), ...whereLines(r),
     ...underSeller(prizeLines(r)), ...progressLines(r), ...talked];
 }
@@ -195,30 +193,30 @@ function thing(r: Rec): Line[] {
   const lines = [line(title(r, `map.thing.${r.kind}`), kindPicture(r.kind)), ...prizeLines(r)];
   lines.push(...noteLines(r, r.kind !== "gift"), ...whereLines(r));
   if (hasDone(r.kind) && r.kind !== "silver")
-    lines.push(line(gameText(`map.thingState.${r.kind}.${isDone(r) ? 1 : 0}`), { state: true }));
+    lines.push(line(textOrEmpty(`map.thingState.${r.kind}.${isDone(r) ? 1 : 0}`), { state: true }));
   else if (r.usable)
-    lines.push(line(gameText(`map.thingState.${r.kind}.${gameFlag(r.usable) ? 1 : 0}`), { state: true }));
+    lines.push(line(textOrEmpty(`map.thingState.${r.kind}.${gameFlag(r.usable) ? 1 : 0}`), { state: true }));
   else if (r.placement)
-    lines.push(line(gameText(isDone(r) ? "map.found" : "map.notCollected"), { state: true }));
+    lines.push(line(textOrEmpty(isDone(r) ? "map.found" : "map.notCollected"), { state: true }));
   return lines;
 }
 
 function dropLines(r: Rec, prefix: string): Line[] {
   const instead = r.instead ? [line(textOrEmpty("map.instead", { has: itemName(r.instead.has),
     item: itemName(r.instead.item) }), { dim: true })] : [];
-  return [r.drop ? itemLine(r.drop, r, prefix) : r.fewest ? line(`${prefix}${gameText("map.chestFewest")}`)
-    : line(textOrEmpty("map.contains", { item: gameText("map.unknown") })), ...instead];
+  return [r.drop ? itemLine(r.drop, r, prefix) : r.fewest ? line(`${prefix}${textOrEmpty("map.chestFewest")}`)
+    : line(textOrEmpty("map.contains", { item: textOrEmpty("map.unknown") })), ...instead];
 }
 
 function chest(r: Rec): Line[] {
   return [line(title(r, "map.chest"), kindPicture("chest")), ...dropLines(r, ""),
     ...noteLines(r),
     ...whereLines(r),
-    line(gameText(isDone(r) ? "map.opened" : "map.closed"), { state: true })];
+    line(textOrEmpty(isDone(r) ? "map.opened" : "map.closed"), { state: true })];
 }
 
 function whereLines(r: Rec): Line[] {
-  return r.where ? [line(gameText(`map.where.${r.where}`))] : [];
+  return r.where ? [line(textOrEmpty(`map.where.${r.where}`))] : [];
 }
 
 function areaLines(page: string, kind: string): Line[] {
@@ -232,7 +230,7 @@ function kindKey(kind: string): string {
 
 function group(g: Rec, page: string): Line[] {
   const members = (g.members ?? []).map((m) => record(m)).filter((m): m is Rec => !!m);
-  const lines = [line(`${gameText(kindKey(g.kind))} ×${members.length}`, kindPicture(g.kind))];
+  const lines = [line(`${textOrEmpty(kindKey(g.kind))} ×${members.length}`, kindPicture(g.kind))];
   if (!hasDone(g.kind) && !isCollectible(g.kind)) {
     const sold = new Set<string>();
     for (const m of members)
@@ -268,7 +266,7 @@ export function describe(entry: string, page: string): Line[] {
     return group(r, page);
   if (isCollectible(r.kind))
     return [line(title(r, kindKey(r.kind)), kindPicture(r.kind)), ...noteLines(r),
-      line(gameText(isDone(r) ? "map.found" : "map.notCollected"), { state: true }), ...areaLines(page, r.kind)];
+      line(textOrEmpty(isDone(r) ? "map.found" : "map.notCollected"), { state: true }), ...areaLines(page, r.kind)];
   if (r.kind === "grotto")
     return grotto(r, page);
   if (r.kind === "chest")

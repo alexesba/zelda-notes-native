@@ -1,9 +1,9 @@
 import { cached } from "../cached.ts";
-import type { NameSection, Page, Prize, Version } from "../data.ts";
+import type { Page, Prize, Version } from "../data.ts";
 import { debug, warn, whenRefused } from "../log.ts";
 import { fromBase64 } from "./base64.ts";
 import { Byml } from "./byml.ts";
-import { Labels, noProbes, picturesOf, probe, type Probes } from "./labels.ts";
+import { Labels, picturesOf, probe } from "./labels.ts";
 import { groupKey, layOut } from "./layout.ts";
 import { actorIdOf, collectHearts, entries, type Entry, floorHeights, holders, instanceIdOf, isDungeon, listOf,
   mapParamPages, minFloor, survey } from "./mapparam.ts";
@@ -19,8 +19,7 @@ import { entryRef, ranked, sortedIds } from "./references.ts";
 import { CAPTURES, MENUS, Scales } from "./scales.ts";
 import { AREAS, GAME, ROWS, RULES, type RowPrize, type Spot } from "./table.ts";
 
-type Named = { pictures: Map<string, string | undefined>; names: Map<string, string | undefined>;
-  persons: Map<string, string | undefined> };
+type Named = { pictures: Map<string, string | undefined>; names: Map<string, string | undefined> };
 type Answers = { flags: boolean[]; go: true };
 type Ask = (question: FromBuilder) => Promise<ToBuilder>;
 type Progress = (stage: Stage, share: number) => void;
@@ -140,7 +139,8 @@ function indexOf(made: readonly Made[]): Index {
   return index;
 }
 
-function itemsOf(m: Made, reads: Placements, bottled: ReadonlyMap<Made, Stock[]>, items: Set<string>) {
+function itemsOf(m: Made, reads: Placements, bottled: ReadonlyMap<Made, Stock[]>, items: Set<string>,
+  wares: Set<string>) {
   const add = (item: string | undefined) => {
     if (item)
       items.add(item);
@@ -151,7 +151,10 @@ function itemsOf(m: Made, reads: Placements, bottled: ReadonlyMap<Made, Stock[]>
   stockOf(m.places[0]?.placed, m.row).forEach(addStock);
   bottled.get(m)?.forEach(addStock);
   for (const v of m.row.shop ?? [])
-    [...(v.stock ?? []), ...waresOf(v, reads).map((w) => w.item)].forEach(add);
+    [...(v.stock ?? []), ...waresOf(v, reads).map((w) => w.item)].forEach((ware) => {
+      add(ware);
+      wares.add(ware);
+    });
   Object.keys(m.row.inside ?? {}).filter((k) => k.startsWith(GAME.rupee)).forEach(add);
 }
 
@@ -240,49 +243,10 @@ class Finisher {
     if (m.row.bottle)
       rec.bottle = { flags: m.row.bottle.flags,
         prizes: (this.bottled.get(m) ?? []).map((s) => picked({ ...s, ...this.pic(s.item) }, ["item", "pic"])) };
-    if (kind === "gift" && this.found.persons.get(m.places[0]?.placed.actor ?? ""))
-      rec.who = 1;
+    const giver = m.places[0]?.placed.actor;
+    if (kind === "gift" && giver)
+      rec.who = giver;
   }
-}
-
-function namedItems(made: readonly Made[]): Set<string> {
-  const named = new Set<string>();
-  for (const { rec: r } of made) {
-    for (const i of [r.drop, r.instead?.has, r.instead?.item])
-      if (i)
-        named.add(i);
-    for (const p of r.prizes ?? []) {
-      if (p.item && !GAME.ownNames.includes(p.item))
-        named.add(p.item);
-      if (p.or)
-        named.add(p.or.item);
-    }
-    Object.keys(r.counts ?? {}).filter((k) => k.startsWith(GAME.rupee)).forEach((k) => named.add(k));
-  }
-  return named;
-}
-
-function nameSections(made: readonly Made[], named: ReadonlySet<string>, found: Named): Record<string, NameSection> {
-  const stock = new Set<string>(), who: Record<string, string> = {};
-  const label = (n: string) => `${n}${GAME.nameSuffix}`;
-  for (const m of made) {
-    (m.rec.shop ?? []).flatMap((v) => v.items).filter((it) => found.names.get(it.item) !== undefined)
-      .forEach((it) => stock.add(it.name));
-    const person = m.rec.who ? found.persons.get(m.places[0]?.placed.actor ?? "") : undefined;
-    if (person)
-      who[m.id] = label(person);
-  }
-  const sorted = [...named].sort(), missing = sorted.filter((it) => found.names.get(it) === undefined);
-  if (missing.length)
-    warn(`no name in the game's messages for ${missing.join(", ")}`);
-  return {
-    "map.stock": { file: GAME.pouch, labels: Object.fromEntries([...stock].sort().map((n) => [n, label(n)])) },
-    "map.items": { file: GAME.pouch, labels: Object.fromEntries(sorted.flatMap((it) => {
-      const n = found.names.get(it);
-      return n === undefined ? [] : [[it, label(n)]];
-    })) },
-    "map.who": { file: GAME.npc, labels: who },
-  };
 }
 
 function heldFlags(key: string, page: Entry): Pick<Page, "compass" | "dungeonMap"> {
@@ -364,18 +328,18 @@ async function readPlacements(inputs: BuildInputs, progress: Progress) {
   });
 }
 
-async function named(items: ReadonlySet<string>, people: readonly string[], progress: Progress, labels: Labels):
+async function named(items: ReadonlySet<string>, wares: ReadonlySet<string>, progress: Progress, labels: Labels):
   Promise<Named> {
-  const probes: Probes = noProbes(), pictures = new Map<string, string | undefined>();
-  const all = 2 * items.size + new Set(people).size, report = reporter("labels", progress);
+  const names = new Map<string, string | undefined>(), pictures = new Map<string, string | undefined>();
+  const all = items.size + wares.size, report = reporter("labels", progress);
   let done = 0;
   const settled = () => report(all ? ++done / all : 1);
-  await Promise.all([probe(labels, items, people, probes, settled), picturesOf(labels, items, pictures, settled)]);
-  return { pictures, names: probes.names, persons: probes.persons };
+  await Promise.all([probe(labels, wares, names, settled), picturesOf(labels, items, pictures, settled)]);
+  return { pictures, names };
 }
 
 export async function delivered({ data, complete }: Built, ask: Ask, progress: Progress): Promise<FromBuilder> {
-  const { records, pages, names } = data, keys = Object.keys(pages);
+  const { records, pages } = data, keys = Object.keys(pages);
   const parts = Math.ceil(records.length / RECORDS_A_MESSAGE) + Math.ceil(keys.length / PAGES_A_MESSAGE);
   let part = 0;
   const deliver = (message: FromBuilder) => {
@@ -389,7 +353,7 @@ export async function delivered({ data, complete }: Built, ask: Ask, progress: P
     await deliver({ pages: sent.map((key) => [key, pages[key]]) });
     sent.forEach((key) => delete pages[key]);
   }
-  return { done: names, complete };
+  return { done: true, complete };
 }
 
 export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): Promise<Built> {
@@ -414,14 +378,13 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
   if (lost.length)
     warn(`the game's map data lacks what ${lost.length} records name, left out: ${lost.join(", ")}`);
   const kept = made.filter((m) => !lost.includes(m.id)), index = indexOf(kept);
-  const bottled = new Map<Made, Stock[]>(), items = new Set<string>();
+  const bottled = new Map<Made, Stock[]>(), items = new Set<string>(), wares = new Set<string>();
   for (const m of kept) {
     const [other] = placesOf([m.row.bottle?.ref], reads);
     if (other)
       bottled.set(m, stockOf(other.placed, {}));
   }
-  kept.forEach((m) => itemsOf(m, reads, bottled, items));
-  const givers = kept.flatMap((m) => (m.row.kind === "gift" && m.places[0] ? [m.places[0].placed.actor] : []));
+  kept.forEach((m) => itemsOf(m, reads, bottled, items, wares));
   const maybeOpened = chestsMaybeOpened(kept, pages, keys);
   const held = keys.flatMap((key) => Object.values(heldFlags(key, pages.get(key) ?? {})));
   const hasFlag = await reachedFlags(ask, [...new Set([...held,
@@ -443,14 +406,10 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
     details(key, builtPages[key], pages.get(key) ?? {}, hasFlag);
   }
   const labels = new Labels((what) => inputs.refused(what));
-  const found = await named(items, givers, progress, labels);
+  const found = await named(items, wares, progress, labels);
   const finisher = new Finisher(found, reads, index, maker, bottled);
   kept.forEach((m) => finisher.finish(m));
-  const shownNames = namedItems(kept);
-  await probe(labels, [...shownNames].filter((it) => !found.names.has(it)), [], { names: found.names,
-    persons: new Map() }, () => {});
-  const names = nameSections(kept, shownNames, found);
   debug(`the game's map data read: ${kept.length} records, ${keys.length} pages`);
-  return { data: { records: kept.map((m) => m.rec), pages: builtPages, names },
+  return { data: { records: kept.map((m) => m.rec), pages: builtPages },
     complete: inputs.complete };
 }

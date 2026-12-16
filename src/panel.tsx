@@ -5,7 +5,7 @@ import { wrap, write } from "./font.ts";
 import { HUD_ROOTS } from "./hud-roots.ts";
 import { onOpt } from "./options.ts";
 import { pictureOf } from "./pictures.tsx";
-import { gameText, textsVersion } from "./texts.ts";
+import { textOrEmpty, textsVersion } from "./texts.ts";
 import { HUD_CORNER_MARGIN, TINT } from "./theme.ts";
 
 type TextStyle = { px: number; lineHeight: number; tint: `#${string}`; bold?: boolean };
@@ -43,7 +43,7 @@ function wrapped(words: string, style: TextStyle, width: number): string[] {
 }
 
 function drawPin(pinned: boolean) {
-  const style = TEXT_STYLES.dim, words = wrapped(gameText(pinned ? "map.unpin" : "map.pin"), style, PIN_WORDS_W);
+  const style = TEXT_STYLES.dim, words = wrapped(textOrEmpty(pinned ? "map.unpin" : "map.pin"), style, PIN_WORDS_W);
   const y = (PIN_LINE_H - style.lineHeight) / 2 + centredBaseline(style);
   pinCanvas.redraw((d) => write(d, words[0] ?? "", PAD_X, y, style.px, style.tint));
 }

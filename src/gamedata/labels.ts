@@ -5,10 +5,8 @@ import { GAME } from "./table.ts";
 type Item = Awaited<ReturnType<typeof read.item>>;
 type Queue = { most: number; running: number; waiting: (() => void)[] };
 type Refused = (what: string) => (e: unknown) => void;
-export type Probes = { names: Map<string, string | undefined>; persons: Map<string, string | undefined> };
 
 const TEXTS_AT_ONCE = 4, ITEMS_AT_ONCE = 4;
-const ADULT = /adult/gi, CHILD = /child/gi;
 
 async function inTurn<T>(queue: Queue, run: () => Promise<T>): Promise<T> {
   if (queue.running >= queue.most)
@@ -71,24 +69,6 @@ export class Labels {
     const own = await this.#item(item);
     return own ? [...(own.alias === null ? [] : [own.alias]), ...own.bundle] : [];
   }
-
-  async #person(base: string): Promise<string | undefined> {
-    for (const age of GAME.ageSuffixes)
-      if (await this.hasLabel(GAME.npc, `${base}${age}${GAME.nameSuffix}`))
-        return `${base}${age}`;
-    return undefined;
-  }
-
-  async personOf(actor: string): Promise<string | undefined> {
-    for (const v of [actor, actor.replace(ADULT, "child"), actor.replace(CHILD, "adult")]) {
-      const parts = v.split("_");
-      while (parts.length && !(await this.#person(parts.join("_"))))
-        parts.pop();
-      if (parts.length > 1)
-        return this.#person(parts.join("_"));
-    }
-    return undefined;
-  }
 }
 
 export async function picturesOf(labels: Labels, items: Iterable<string>, into: Map<string, string | undefined>,
@@ -99,21 +79,16 @@ export async function picturesOf(labels: Labels, items: Iterable<string>, into: 
   }));
 }
 
-export const noProbes = (): Probes => ({ names: new Map(), persons: new Map() });
-
 async function nameOf(labels: Labels, item: string): Promise<string | undefined> {
   if (await labels.firstNamed([item]))
     return item;
   return labels.firstNamed(await labels.packNames(item));
 }
 
-export async function probe(labels: Labels, items: Iterable<string>, people: Iterable<string>, into: Probes,
+export async function probe(labels: Labels, items: Iterable<string>, into: Map<string, string | undefined>,
   settled: () => void) {
-  await Promise.all([...[...items].map(async (item) => {
-    into.names.set(item, await nameOf(labels, item));
+  await Promise.all([...items].map(async (item) => {
+    into.set(item, await nameOf(labels, item));
     settled();
-  }), ...[...new Set(people)].map(async (actor) => {
-    into.persons.set(actor, await labels.personOf(actor));
-    settled();
-  })]);
+  }));
 }
