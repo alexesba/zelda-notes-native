@@ -93,9 +93,13 @@ function itemPicture(item: string, pic?: string): Picture {
     : item === "Epona" ? { pic: OCARINA } : {});
 }
 
+function itemName(item: string, sold = false): string {
+  const own = gameText(`map.items.${item}`), stock = gameText(`map.stock.${item}`);
+  return (sold ? stock || own : own || stock) || item;
+}
+
 function itemLine(item: string, shown: { pic?: string } | undefined, prefix: string, sold = false): Line {
-  return line(`${prefix}${(sold && gameText(`map.stock.${item}`)) || gameText(`map.items.${item}`) || item}`,
-    itemPicture(item, shown?.pic));
+  return line(`${prefix}${itemName(item, sold)}`, itemPicture(item, shown?.pic));
 }
 
 function placeLines({ type, foundFlag }: PlaceEntry, entry: string, page: string): Line[] {
@@ -202,9 +206,8 @@ function thing(r: Rec): Line[] {
 }
 
 function dropLines(r: Rec, prefix: string): Line[] {
-  const name = (item: string) => gameText(`map.items.${item}`) || gameText(`map.stock.${item}`) || item;
-  const instead = r.instead
-    ? [line(textOrEmpty("map.instead", { has: name(r.instead.has), item: name(r.instead.item) }), { dim: true })] : [];
+  const instead = r.instead ? [line(textOrEmpty("map.instead", { has: itemName(r.instead.has),
+    item: itemName(r.instead.item) }), { dim: true })] : [];
   return [r.drop ? itemLine(r.drop, r, prefix) : r.fewest ? line(`${prefix}${gameText("map.chestFewest")}`)
     : line(textOrEmpty("map.contains", { item: gameText("map.unknown") })), ...instead];
 }

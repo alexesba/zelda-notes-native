@@ -1,9 +1,9 @@
 import type { Frame, MapKind } from "longshot";
-import { Box, Canvas, createCanvas, MapAnchor, mount, type Mounted } from "longshot/ui";
+import { Box, Canvas, createCanvas, MapAnchor, mount } from "longshot/ui";
 import { NAVI } from "./data.ts";
 import { drawNavi, GLOW_SWELL, NAVI_AT, NAVI_BOB_PX, type NaviLook, stepDue } from "./glow.ts";
 import { MAX_PINS } from "./limits.ts";
-import { isUp, pageOn, SCREENS } from "./map-screens.ts";
+import { isUp, pageOn, perScreen, SCREENS } from "./map-screens.ts";
 import { masterOn } from "./master.ts";
 import { MARKS_MAP, MARKS_MINI } from "./option-list.ts";
 import { pinMarksOn } from "./options.ts";
@@ -21,9 +21,8 @@ function sideOf(look: NaviLook): number {
   return 2 * Math.ceil(Math.max(l.tint.side * grown / 2, body));
 }
 
-const SIDES: Record<MapKind, number> = { pause: sideOf(LOOK.pause), minimap: sideOf(LOOK.minimap) };
-const canvases = Object.fromEntries(SCREENS.map((kind) => [kind,
-  Array.from({ length: MAX_PINS }, () => createCanvas())])) as Record<MapKind, ReturnType<typeof createCanvas>[]>;
+const SIDES = perScreen((kind) => sideOf(LOOK[kind]));
+const canvases = perScreen(() => Array.from({ length: MAX_PINS }, () => createCanvas()));
 
 function NaviPins(props: { kind: MapKind; shown: Shown }) {
   const side = SIDES[props.kind];
@@ -39,8 +38,7 @@ function NaviPins(props: { kind: MapKind; shown: Shown }) {
 }
 
 const nothing: Shown = { page: "", spots: [] };
-const roots = Object.fromEntries(SCREENS.map((kind) => [kind,
-  mount(<NaviPins kind={kind} shown={nothing} />, { surface: "map", map: kind })])) as Record<MapKind, Mounted>;
+const roots = perScreen((kind) => mount(<NaviPins kind={kind} shown={nothing} />, { surface: "map", map: kind }));
 const drawnKeys: Record<MapKind, string> = { pause: "", minimap: "" };
 const drawnAt: Record<MapKind, number> = { pause: -1, minimap: -1 };
 let clock = 0;

@@ -1,4 +1,10 @@
 {
+  "Zelda Notes Native icons on the map": "Значки Zelda Notes Native на карте",
+  "Turns the mod's icons on the map on or off. Off: the game's own map. Pick which icons on the mod's own page.": "Включает и выключает значки мода на карте. Выкл.: собственная карта игры. Какие значки показывать, выбирается на странице мода.",
+  "Switch the icons on / off": "Включить / выключить значки",
+  "Turns the mod's map icons on or off.": "Включает и выключает значки мода на карте.",
+  "Show / hide the pin list": "Показать / скрыть список меток",
+  "Shows or hides your pin list while you play.": "Показывает или скрывает список меток во время игры.",
   "hud": {
     "panel": "Zelda Notes Native: панель",
     "pins": "Zelda Notes Native: метки",

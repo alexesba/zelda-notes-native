@@ -10,6 +10,7 @@ const names = new Map<string, string>();
 let namesLanguage = "";
 let namesChanged = 0;
 let reading = false;
+let readsStarted = 0;
 
 const gameLanguage = () => (lang().split("-")[0] === "ru" ? "ru" : "en");
 
@@ -18,16 +19,17 @@ function unread(e: unknown) {
 }
 
 async function readAll(language: string) {
+  const run = ++readsStarted, current = () => run === readsStarted;
   names.clear();
   namesChanged++;
   namesLanguage = language;
   const all = [...labels];
   reading = true;
   try {
-    for (let i = 0; i < all.length && language === namesLanguage; i += READS_AT_ONCE)
+    for (let i = 0; i < all.length && current(); i += READS_AT_ONCE)
       await Promise.all(all.slice(i, i + READS_AT_ONCE).map(([key, { file, label }]) =>
         read.text(file, label, { language }).then((v) => {
-          if (v && language === namesLanguage) {
+          if (v && current()) {
             names.set(key, v);
             namesChanged++;
           }
@@ -35,7 +37,7 @@ async function readAll(language: string) {
   } catch (e) {
     unread(e);
   } finally {
-    if (language === namesLanguage)
+    if (current())
       reading = false;
   }
 }

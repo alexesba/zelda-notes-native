@@ -110,7 +110,7 @@ function lacks(n: Node): string[] {
     }
     case "least": return [t(`rules.${n.name}`, { n: `${n.n}` })];
     case "name": {
-      const body = NEED_MACROS[n.name] ? node(NEED_MACROS[n.name]) : null;
+      const body = Object.hasOwn(NEED_MACROS, n.name) ? node(NEED_MACROS[n.name]) : null;
       return body && body.t !== "or" ? lacks(body) : [t(`rules.${n.name}`)];
     }
     default: return [];

@@ -3,10 +3,11 @@ import { mapLoaded } from "longshot/game";
 import { checked, granted } from "longshot/items";
 import { gameIcons, layer, override, type MapMarkerSpec } from "longshot/map";
 import { save } from "longshot/storage";
+import { cached } from "./cached.ts";
 import { hasData, LOOKS, PAGES, type Look, whenData } from "./data.ts";
 import { RECHECK_FRAMES, THINGS_PER_FRAME } from "./limits.ts";
 import { debug, guard, orIfRefused, warnOnce } from "./log.ts";
-import { isUp, onPageChange, onUpChange, pageOn, SCREENS, shownScreen } from "./map-screens.ts";
+import { isUp, onPageChange, onUpChange, pageOn, perScreen, SCREENS } from "./map-screens.ts";
 import { masterOn, onMaster } from "./master.ts";
 import { ALL, GAME, LEFT, MINI_GAME, MINI_LEFT, MINI_SAME, NONE } from "./option-list.ts";
 import { isOn, modeOf, onOpt } from "./options.ts";
@@ -20,6 +21,7 @@ type IconKind = Extract<GameIconKind, "chest" | "skull" | "heart" | "boss" | "ta
 type Pass = { seen: Seen; things: readonly Thing[]; at: number; icons: MapMarkerSpec[]; ticks: MapMarkerSpec[] };
 type Sent = { icons: string; ticks: string };
 type Drawn = { page: string; icons: readonly MapMarkerSpec[]; refused: boolean };
+type Rule = { on: MapKind | null; key: string; show: MapShow };
 
 const SCREEN_INDEX: Record<MapKind, 0 | 1> = { pause: 0, minimap: 1 };
 const ICONS_ORDER = 1, TICKS_ORDER = 2;
@@ -30,16 +32,16 @@ const LEFT_BOSSES: UntilBeaten = { alive: "always", unflagged: "never" };
 const NO_ENTRIES: ReadonlySet<string> = new Set();
 const MINIMAP_FIRST: readonly MapKind[] = ["minimap", "pause"];
 
-const layers = Object.fromEntries(SCREENS.map((on) => [on, {
+const layers = perScreen((on) => ({
   icons: layer(on, { order: ICONS_ORDER }), ticks: layer(TICK_LAYERS[on], { order: TICKS_ORDER }),
-}])) as Record<MapKind, { icons: MapLayer; ticks: MapLayer }>;
+}));
 const sent: Record<MapKind, Sent> = { pause: { icons: "[]", ticks: "[]" }, minimap: { icons: "[]", ticks: "[]" } };
 const NOTHING_DRAWN: Drawn = { page: "", icons: [], refused: false };
 const nothingDrawn = (): Record<MapKind, Drawn> => ({ pause: NOTHING_DRAWN, minimap: NOTHING_DRAWN });
 let drawn = nothingDrawn();
 const passes = new Map<MapKind, Pass>();
 const due = new Set<MapKind>();
-const overridden = new Map<string, MapShow>();
+const overridden = new Map<string, Rule>();
 let totalsSent: boolean | null = null;
 let overriding = true;
 let overridesDue = true;
@@ -58,7 +60,8 @@ export function markerThing(layerName: string, id: string): { page: string; thin
 function markDue(screens: readonly MapKind[]) {
   for (const on of screens)
     due.add(on);
-  overridesDue = true;
+  if (screens.length)
+    overridesDue = true;
 }
 
 const redo = () => markDue(SCREENS);
@@ -139,40 +142,47 @@ function tabletRule(on: MapKind): MapShow {
   return m === MINI_GAME ? "game" : m === MINI_SAME || m === MINI_LEFT ? ROW_SHOWS[modeOf("tablets")] : "never";
 }
 
-function bossShows(page: string, rule: UntilBeaten, out: Map<string, MapShow>) {
-  for (const g of page ? gameIcons(page) : [])
-    if (g.kind === "boss" && g.placement) {
-      const flag = PAGES[page]?.boss, show = !flag ? rule.unflagged : gameRule(flag) ? "never" : rule.alive;
-      if (show !== rule.unflagged)
-        out.set(g.placement, show);
-    }
+const bossPlacements = (page: string) =>
+  (page ? gameIcons(page).flatMap((g) => (g.kind === "boss" && g.placement ? [g.placement] : [])) : []);
+
+function bossShow(page: string, rule: UntilBeaten): MapShow {
+  const flag = PAGES[page]?.boss;
+  return !flag ? rule.unflagged : gameRule(flag) ? "never" : rule.alive;
 }
 
-function wantedShows(): Map<string, MapShow> {
-  const out = new Map<string, MapShow>();
+function wantedShows(): Map<string, Rule> {
+  const out = new Map<string, Rule>();
   if (!masterOn())
     return out;
-  const on = shownScreen(), boss = bossRule(on);
-  const rows: Record<IconKind, MapShow> = {
-    chest: gameDrawsChests() ? "game" : "never",
-    skull: gameTicksShown("skull") ? "game" : "never",
-    heart: gameTicksShown("heart") ? "game" : "never",
-    boss: typeof boss === "string" ? boss : boss.unflagged,
-    tablet: tabletRule(on),
+  const want = (on: MapKind | null, key: string, show: MapShow) => {
+    if (show !== "game")
+      out.set(`${on ?? "both"}:${key}`, { on, key, show });
   };
-  for (const kind of ICON_KINDS)
-    if (rows[kind] !== "game")
-      out.set(kind, rows[kind]);
-  if (typeof boss !== "string")
-    bossShows(pageOn(on), boss, out);
+  want(null, "chest", gameDrawsChests() ? "game" : "never");
+  want(null, "skull", gameTicksShown("skull") ? "game" : "never");
+  want(null, "heart", gameTicksShown("heart") ? "game" : "never");
+  const bosses = new Map<string, string[]>();
+  for (const on of SCREENS) {
+    const boss = bossRule(on), page = drawnPage(on);
+    want(on, "tablet", tabletRule(on));
+    if (typeof boss === "string") {
+      want(on, "boss", boss);
+      continue;
+    }
+    want(on, "boss", boss.unflagged);
+    const show = bossShow(page, boss);
+    if (show !== boss.unflagged)
+      for (const placement of cached(bosses, page, bossPlacements))
+        want(on, placement, show);
+  }
   return out;
 }
 
 const isIconKind = (key: string): key is IconKind => (ICON_KINDS as readonly string[]).includes(key);
 
-function overrideAs(key: string, show: MapShow): boolean {
+function overrideAs({ on, key }: Rule, show: MapShow): boolean {
   return orIfRefused(() => {
-    override(isIconKind(key) ? key : { placement: key }, { show });
+    override(isIconKind(key) ? key : { placement: key }, on ? { show, screen: on } : { show });
     return true;
   }, (e) => {
     if (e instanceof ClaimError)
@@ -187,12 +197,12 @@ function syncOverrides() {
   if (!overriding)
     return;
   const wanted = wantedShows();
-  for (const [key, show] of wanted)
-    if (overridden.get(key) !== show && overrideAs(key, show))
-      overridden.set(key, show);
-  for (const key of [...overridden.keys()])
-    if (!wanted.has(key) && overrideAs(key, "game"))
-      overridden.delete(key);
+  for (const [id, rule] of wanted)
+    if (overridden.get(id)?.show !== rule.show && overrideAs(rule, rule.show))
+      overridden.set(id, rule);
+  for (const [id, rule] of [...overridden])
+    if (!wanted.has(id) && overrideAs(rule, "game"))
+      overridden.delete(id);
   const totals = masterOn() && isOn("totals");
   if (totals !== totalsSent && overriding && overrideCounters(totals))
     totalsSent = totals;
@@ -251,8 +261,8 @@ function clearMarkers() {
     layers[on].icons.clear();
     layers[on].ticks.clear();
   }
-  for (const key of overridden.keys())
-    overrideAs(key, "game");
+  for (const rule of overridden.values())
+    overrideAs(rule, "game");
   overridden.clear();
   if (totalsSent)
     overrideCounters(false);

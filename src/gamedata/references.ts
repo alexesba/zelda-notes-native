@@ -3,7 +3,7 @@ const PLACEMENT = new RegExp(`^@(${NAME}):(${NAME})(?::([1-9][0-9]*))?$`);
 const ENTRY = new RegExp(`^@MapParam/(${NAME})/(${NAME}):([1-9][0-9]*)$`);
 
 export type PlacementRef = { map: string; actor: string; rank: number | null };
-export type EntryRef = { page: string; list: string; rank: number };
+type EntryRef = { page: string; list: string; rank: number };
 
 export function placementRef(text: string): PlacementRef | null {
   const found = PLACEMENT.exec(text);

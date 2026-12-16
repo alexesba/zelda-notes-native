@@ -1,3 +1,4 @@
+import { cached } from "../cached.ts";
 import { distXz } from "./layout.ts";
 import type { Entry } from "./mapparam.ts";
 import type { LayoutRules, Spot } from "./table.ts";
@@ -27,8 +28,7 @@ export class PageAreas {
     readonly rules: LayoutRules) {}
 
   area(page: string): Area {
-    let a = this.#areas.get(page);
-    if (!a) {
+    return cached(this.#areas, page, (): Area => {
       const xz = this.surveys.get(page);
       if (!xz)
         throw new Error(`no MapParam page ${page} to bound`);
@@ -40,10 +40,8 @@ export class PageAreas {
         z1 = Math.max(z1, xz[i + 1]);
       }
       const extra = this.rules.areaExtra[areaOf(page)] ?? NO_EXTRA, margin = this.rules.areaMargin;
-      a = [x0 - margin - extra[0], x1 + margin + extra[1], z0 - margin - extra[2], z1 + margin + extra[3]];
-      this.#areas.set(page, a);
-    }
-    return a;
+      return [x0 - margin - extra[0], x1 + margin + extra[1], z0 - margin - extra[2], z1 + margin + extra[3]];
+    });
   }
 
   outside(page: string, t: Spot): number {

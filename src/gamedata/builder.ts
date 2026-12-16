@@ -364,14 +364,14 @@ async function readPlacements(inputs: BuildInputs, progress: Progress) {
   });
 }
 
-async function named(items: ReadonlySet<string>, people: readonly string[], progress: Progress):
-  Promise<{ found: Named; labels: Labels }> {
-  const labels = new Labels(), probes: Probes = noProbes(), pictures = new Map<string, string | undefined>();
+async function named(items: ReadonlySet<string>, people: readonly string[], progress: Progress, labels: Labels):
+  Promise<Named> {
+  const probes: Probes = noProbes(), pictures = new Map<string, string | undefined>();
   const all = 2 * items.size + new Set(people).size, report = reporter("labels", progress);
   let done = 0;
   const settled = () => report(all ? ++done / all : 1);
   await Promise.all([probe(labels, items, people, probes, settled), picturesOf(labels, items, pictures, settled)]);
-  return { found: { pictures, names: probes.names, persons: probes.persons }, labels };
+  return { pictures, names: probes.names, persons: probes.persons };
 }
 
 export async function delivered({ data, complete }: Built, ask: Ask, progress: Progress): Promise<FromBuilder> {
@@ -442,7 +442,8 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
     builtPages[key] = maker.page(key);
     details(key, builtPages[key], pages.get(key) ?? {}, hasFlag);
   }
-  const { found, labels } = await named(items, givers, progress);
+  const labels = new Labels((what) => inputs.refused(what));
+  const found = await named(items, givers, progress, labels);
   const finisher = new Finisher(found, reads, index, maker, bottled);
   kept.forEach((m) => finisher.finish(m));
   const shownNames = namedItems(kept);
@@ -451,5 +452,5 @@ export async function built(inputs: BuildInputs, ask: Ask, progress: Progress): 
   const names = nameSections(kept, shownNames, found);
   debug(`the game's map data read: ${kept.length} records, ${keys.length} pages`);
   return { data: { records: kept.map((m) => m.rec), pages: builtPages, names },
-    complete: inputs.complete && !labels.refused };
+    complete: inputs.complete };
 }

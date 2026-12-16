@@ -19,6 +19,7 @@ import { choiceOf, isOn } from "./options.ts";
 import { currentPins, droppedPins, pinnedIds, pinnedOn } from "./pins.ts";
 import { hiddenAsOtherAge, settingOf } from "./shown.ts";
 import { isDone } from "./status.ts";
+import { regionName } from "./texts.ts";
 import { thingsOn } from "./things.ts";
 
 export type Tone = "good" | "warn" | "danger" | "ink";
@@ -27,8 +28,8 @@ export type Table = { head: string[]; rows: string[][]; more: number };
 export type MapFacts = { heading: string; refused: boolean; kinds: Table; game: string[]; counters: string };
 
 export const MOST_ROWS = 64;
-const MOD_PERMISSIONS = ["content.read", "state.read", "input.read", "items.read", "map.draw", "navi", "ui.hud",
-  "ui.settings", "storage", "gfx.world", "romfs.read"];
+const MOD_PERMISSIONS = ["content.read", "state.read", "items.read", "map.draw", "navi", "ui.hud", "ui.settings",
+  "storage", "gfx.world", "romfs.read"];
 const MOST_UNNAMED = 16, MOST_REPORT_LINES = 40;
 const BUSY_MS = 1, WARNED_MS = 2, STOPPED_MS = 50;
 const GAME_ICON_KINDS: readonly GameIconKind[] = ["chest", "skull", "heart", "boss", "tablet", "facility", "other"];
@@ -41,8 +42,8 @@ const capped = (head: string[], rows: string[][], total = rows.length): Table =>
 export const moreLines = (n: number) => (n > 0 ? [t("debug.more", { n: `${n}` })] : []);
 
 function areaName(page: string): string {
-  const rg = PAGES[page]?.rg;
-  return rg === undefined ? page : t("debug.map.name", { name: t(`map.regions.${rg}`), page });
+  const name = regionName(page);
+  return name ? t("debug.map.name", { name, page }) : page;
 }
 
 const floorNumber = (page: string, floor: number) => `${floor - (PAGES[page]?.low ?? 0) + 1}`;

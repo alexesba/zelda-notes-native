@@ -1,17 +1,14 @@
 import { read } from "longshot/content";
 import { cached } from "../cached.ts";
-import { warnOnce, whenRefused } from "../log.ts";
 import { GAME } from "./table.ts";
 
 type Item = Awaited<ReturnType<typeof read.item>>;
 type Queue = { most: number; running: number; waiting: (() => void)[] };
+type Refused = (what: string) => (e: unknown) => void;
 export type Probes = { names: Map<string, string | undefined>; persons: Map<string, string | undefined> };
 
 const TEXTS_AT_ONCE = 4, ITEMS_AT_ONCE = 4;
 const ADULT = /adult/gi, CHILD = /child/gi;
-const ACTOR_FILE = /^\??Work\/Actor\/(\w+)\.engine__actor__ActorParam\.gyml$/;
-
-const actorOf = (reference: string) => ACTOR_FILE.exec(reference)?.[1] ?? reference;
 
 async function inTurn<T>(queue: Queue, run: () => Promise<T>): Promise<T> {
   if (queue.running >= queue.most)
@@ -30,29 +27,25 @@ export class Labels {
   readonly #labels = new Map<string, Promise<boolean>>();
   readonly #texts: Queue = { most: TEXTS_AT_ONCE, running: 0, waiting: [] };
   readonly #itemReads: Queue = { most: ITEMS_AT_ONCE, running: 0, waiting: [] };
-  #refused = false;
 
-  get refused(): boolean {
-    return this.#refused;
-  }
+  constructor(readonly refused: Refused) {}
 
-  #refusedOnce<T>(what: string, otherwise: T) {
-    return whenRefused((e) => {
-      this.#refused = true;
-      warnOnce(what, `${what} can't be read`, e);
+  #or<T>(what: string, otherwise: T): (e: unknown) => T {
+    const report = this.refused(what);
+    return (e) => {
+      report(e);
       return otherwise;
-    });
+    };
   }
 
   #item(actor: string): Promise<Item> {
     return cached(this.#items, actor, () => inTurn(this.#itemReads, () => read.item(actor))
-      .then((it) => it && { ...it, bundle: it.bundle.map(actorOf) })
-      .catch(this.#refusedOnce(`the item ${actor}`, null)));
+      .catch(this.#or(`the item ${actor}`, null)));
   }
 
   hasLabel(file: string, label: string): Promise<boolean> {
     return cached(this.#labels, `${file}|${label}`, () => inTurn(this.#texts, () => read.text(file, label))
-      .then((v) => v !== null, this.#refusedOnce(`the game's text ${label}`, false)));
+      .then((v) => v !== null, this.#or(`the game's text ${label}`, false)));
   }
 
   async picture(item: string): Promise<string | undefined> {

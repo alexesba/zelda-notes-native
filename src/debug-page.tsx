@@ -2,19 +2,22 @@ import type { MapKind } from "longshot";
 import { t } from "longshot/i18n";
 import { global } from "longshot/storage";
 import { every } from "longshot/time";
-import { Box, mount, screen, Scroll, styles, Text, useEffect, useRef, useState, Window, type StyleRef,
+import { Box, mount, Scroll, styles, Text, useEffect, useMemo, useRef, useState, Window, type StyleRef,
   type UiNode } from "longshot/ui";
 import { Badge, Button, Checkbox, Column, Grid, Row, Tabs } from "longshot/ui/kit";
 import { dataLines, everyIcon, mapFacts, moreLines, MOST_ROWS, pinLines, pinsTable, refusalLines, report, saidLines,
   screenNow, scriptLimits, tiles, type MapFacts, type Table, type Tile, type Tone } from "./debug-facts.ts";
 import { aloneInAFrame } from "./frames.ts";
 import { busyReading, readAgain } from "./gamedata/start.ts";
+import { fitScreen, hudSize } from "./hud.ts";
 import { fitLogLine, info, orWarn } from "./log.ts";
+import { drawnOn } from "./markers.ts";
+import { textsVersion } from "./texts.ts";
 
 const TITLE = "Zelda Notes Native", READ_EVERY_S = 0.25;
 const TAB_KEY = "debug/tab", TABS = ["map", "data", "pins"] as const;
 const PAD = 16, GAP = 12, TILES_A_ROW = 3, SCROLL_GUTTER = 28;
-const HOSTED_SHARE = { width: 0.7, height: 0.8 }, VIRTUAL_HEIGHT = 1080, VIRTUAL_WIDTH = 1920, TITLE_BAR = 54;
+const HOSTED_SHARE = { width: 0.7, height: 0.8 }, TITLE_BAR = 54;
 const COUNT_W = 160, YES_NO_W = 110;
 const KINDS_TABLE = { tracks: ["1fr", COUNT_W, COUNT_W, COUNT_W, COUNT_W], centred: [1, 2, 3, 4] };
 const PINS_TABLE = { tracks: ["1fr", COUNT_W, COUNT_W], centred: [1, 2] };
@@ -80,6 +83,7 @@ function TableGrid({ table, shape }: { table: Table; shape: Shape }): UiNode {
 function MapTab({ on, page, facts, refusals }: { on: MapKind; page: string; facts: MapFacts;
   refusals: readonly string[] }): UiNode {
   const [all, setAll] = useState(false);
+  const icons = useMemo(() => (all ? everyIcon(on, page) : null), [all, on, page, drawnOn(on).icons, textsVersion()]);
   return (
     <Column gap={14}>
       <Line style={s.heading}>{facts.heading}</Line>
@@ -95,7 +99,7 @@ function MapTab({ on, page, facts, refusals }: { on: MapKind; page: string; fact
       <Muted lines={refusals} />
       <Checkbox label={t("debug.map.every.l")} help={t("debug.map.every.h", { n: `${MOST_ROWS}` })} value={all}
         onChange={setAll} />
-      {all ? <TableGrid table={everyIcon(on, page)} shape={ICONS_TABLE} /> : null}
+      {icons ? <TableGrid table={icons} shape={ICONS_TABLE} /> : null}
     </Column>
   );
 }
@@ -196,11 +200,10 @@ function DebugBody(): UiNode {
 }
 
 function placeOnScreen() {
-  const now = screen();
-  const room = now ? { width: now.width / now.scale, height: now.height / now.scale }
-    : { width: VIRTUAL_WIDTH, height: VIRTUAL_HEIGHT };
-  const width = Math.round(room.width * HOSTED_SHARE.width), whole = Math.round(room.height * HOSTED_SHARE.height);
-  return { x: Math.round((room.width - width) / 2), y: Math.round((room.height - whole) / 2), width,
+  fitScreen();
+  const { width: roomWidth, height: roomHeight } = hudSize;
+  const width = Math.round(roomWidth * HOSTED_SHARE.width), whole = Math.round(roomHeight * HOSTED_SHARE.height);
+  return { x: Math.round((roomWidth - width) / 2), y: Math.round((roomHeight - whole) / 2), width,
     height: whole - TITLE_BAR };
 }
 

@@ -62,7 +62,7 @@ export function choiceOf(id: ChoiceId): number {
 }
 
 export function modeOf(id: OptionId): number {
-  const v = id === "hide_done" ? hideDone() : values[id];
+  const v = valueOf(id);
   return typeof v === "boolean" ? (v ? ALL : NONE) : v;
 }
 

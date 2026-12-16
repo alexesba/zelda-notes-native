@@ -132,10 +132,9 @@ export class PageMaker {
     readonly opened: (m: Made) => boolean) {}
 
   #note<K, V>(map: Map<K, V[]>, key: K, value: V) {
-    const list = map.get(key) ?? [];
+    const list = cached(map, key, (): V[] => []);
     if (!list.includes(value))
       list.push(value);
-    map.set(key, list);
   }
 
   begin(key: string): Holder[] {
@@ -165,8 +164,7 @@ export class PageMaker {
         add(container, [t[0] + RULES.containerBesideBoss, t[1], t[2]]);
       }
     const apart = this.#collectibles(holder, facs, scale, add);
-    const here = !floored && holder.floor === null ? this.landings.on(key, null)
-      : this.landings.on(key, holder.floor);
+    const here = this.landings.on(key, holder.floor);
     const grottos = !floored && holder.floor === null ? here.grottos : [];
     for (const g of grottos)
       if (!placesOf(g.made.row.inside?.stage ?? [], this.reads).some((r) => r.map === g.map))

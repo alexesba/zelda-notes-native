@@ -8,7 +8,7 @@ import { hudSize } from "./hud.ts";
 import type { Picture } from "./pictures.tsx";
 import { pageOn } from "./map-screens.ts";
 import { onPins, type Pin } from "./pins.ts";
-import { textOrEmpty } from "./texts.ts";
+import { regionName, textOrEmpty } from "./texts.ts";
 
 type Position = { x: number; y: number; z: number };
 export type Guide = { arrow: number; words: string; showsArea: boolean; distance: number; floorDelta: number };
@@ -52,11 +52,10 @@ export function infoOf(p: Pin): Info {
     const first = describe(p.entry, p.page)[0];
     const rec = entryRecord(p.entry);
     const xz = entryPlace(p.page, p.entry);
-    const rg = PAGES[p.page]?.rg;
     return { key: p.key, page: p.page, title: first?.text ?? "?", pic: first?.pic, icon: first?.icon, img: first?.img,
       world: rec?.w ?? (xz ? [xz[0], NaN, xz[1]] : null), level: levelOf(p, rec), rec,
       arriveWithin: rec?.w ? ARRIVE_AT_SPOT_M : ARRIVE_AT_PLACE_M,
-      away: { ...NO_GUIDE, words: rg !== undefined ? textOrEmpty(`map.regions.${rg}`) : "", showsArea: true } };
+      away: { ...NO_GUIDE, words: regionName(p.page), showsArea: true } };
   });
 }
 

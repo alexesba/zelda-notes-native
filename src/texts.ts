@@ -1,5 +1,5 @@
 import { lang, t } from "longshot/i18n";
-import { NOTE_KEYS } from "./data.ts";
+import { NOTE_KEYS, PAGES } from "./data.ts";
 import { gameName, namesVersion } from "./names.ts";
 
 let language = lang(), namesSeen = namesVersion(), version = 0;
@@ -7,6 +7,11 @@ let language = lang(), namesSeen = namesVersion(), version = 0;
 export function textOrEmpty(key: string, vars?: Record<string, string>): string {
   const v = t(key, vars);
   return v === key ? "" : v;
+}
+
+export function regionName(page: string): string {
+  const rg = PAGES[page]?.rg;
+  return rg === undefined ? "" : textOrEmpty(`map.regions.${rg}`);
 }
 
 export function gameText(key: string): string {

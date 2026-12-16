@@ -1,4 +1,4 @@
-import { LongshotError, type GameMode } from "longshot";
+import type { GameMode } from "longshot";
 import { flags, state } from "longshot/game";
 import { record, type Prize, type Rec } from "./data.ts";
 import { orIfRefused, warnOnce } from "./log.ts";
@@ -16,16 +16,12 @@ export function inPlay(mode: GameMode): boolean {
 function readFlag<T>(read: (name: string) => T, name: string): T | null {
   if (unreadable.has(name))
     return null;
-  try {
-    return read(name);
-  } catch (e) {
-    if (!(e instanceof LongshotError))
-      throw e;
+  return orIfRefused<T | null>(() => read(name), (e) => {
     if (inPlay(state().mode))
       unreadable.add(name);
     warnOnce(`flag:${name}`, `the game's flag ${name} can't be read`, e);
     return null;
-  }
+  });
 }
 
 export function flagValue(name: string): number | null {

@@ -5,9 +5,9 @@ import { placementRef, ranked, sortedIds } from "./references.ts";
 import { GAME, RULES, type Row } from "./table.ts";
 
 export type Resolved = { map: string; placed: Placed };
-export type Wanting = { wantActor(map: string, actor: string): void; wantLinks(map: string, actor: string): void };
+type Wanting = { wantActor(map: string, actor: string): void; wantLinks(map: string, actor: string): void };
 export type Stock = { item: string; flag?: string; fewest?: 1; or?: { item: string; flags: string[]; all?: 1 } };
-export type Ware = { item: string; sold: boolean };
+type Ware = { item: string; sold: boolean };
 
 const OWN = ["members", "cat", "song", "where", "grave", "flag", "talk", "usable", "age", "needs", "night",
   "scrubs"] as const;

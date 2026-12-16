@@ -5,7 +5,7 @@ import type { Cat, KindName, Prize } from "../data.ts";
 export type Spot = number[];
 type Sold = { item: string; fewest?: 1; or?: { item: string; flags: string[]; all?: 1 } };
 export type RowPrize = Prize | { buy: string };
-export type RowVersion = { pages: string[]; when?: string; not?: boolean; exp?: boolean; keeper?: string;
+type RowVersion = { pages: string[]; when?: string; not?: boolean; exp?: boolean; keeper?: string;
   soldOut?: string[]; stock?: string[] };
 export type Row = {
   id: string;

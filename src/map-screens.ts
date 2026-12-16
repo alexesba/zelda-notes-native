@@ -5,6 +5,8 @@ import { signal } from "./signal.ts";
 type Shown = { page: string; up: boolean };
 
 export const SCREENS: readonly MapKind[] = ["pause", "minimap"];
+export const perScreen = <T>(make: (on: MapKind) => T) =>
+  Object.fromEntries(SCREENS.map((on) => [on, make(on)])) as Record<MapKind, T>;
 const shown: Record<MapKind, Shown> = { pause: { page: "", up: false }, minimap: { page: "", up: false } };
 let cameUpLast: MapKind = "minimap";
 const pageChanged = signal<MapKind>();

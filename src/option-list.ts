@@ -1,4 +1,4 @@
-import { NAVI } from "./data.ts";
+import { CATEGORIES, NAVI } from "./data.ts";
 
 export const ALL = 0, LEFT = 1, NONE = 2, GAME = 3;
 const HINTS_OFF = 0;
@@ -56,7 +56,7 @@ export const THIS_AGE = toggle("this_age", false);
 export const ALL_OPTIONS = [HIDE_DONE, THIS_AGE, ...SECTIONS.flatMap((s) => s.options)];
 export const OPTION = Object.fromEntries(ALL_OPTIONS.map((o) => [o.id, o])) as Record<OptionId, Option>;
 const ICON_OPTIONS = SECTIONS.filter((s) => !HELPER_SECTIONS.has(s.id)).flatMap((s) => s.options);
-const PLACE_KINDS: OptionId[] = ["fairies", "shops", "minigames", "others"];
+const PLACE_KINDS: readonly OptionId[] = Object.values(CATEGORIES);
 export const HIDE_DONE_ROWS = ICON_OPTIONS.flatMap((o) =>
   ("choices" in o && o.values.includes(LEFT) && !PLACE_KINDS.includes(o.id) ? [o.id] : []));
 export const STILL_TO_WHEN_HIDING: OptionId[] = ["chests", "bosses"];

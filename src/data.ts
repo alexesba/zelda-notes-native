@@ -67,7 +67,7 @@ export const NOTE_KEYS = new Set<string>(own.noteKeys);
 export const ARROW_SHEET = arrow;
 export const NAVI = navi;
 export const LOOKS = looks as Looks;
-export const AGES = own.ages;
+const AGES = own.ages;
 export const KINDS = own.kinds as unknown as Record<KindName, Kind>;
 export const CATEGORIES = own.categories as Record<Cat, OptionId>;
 export const NEED_ITEMS = rules.items as Record<string, Need>;
@@ -77,7 +77,7 @@ export let RECORDS: readonly Rec[] = [];
 export let PAGES: Readonly<Record<string, Page>> = {};
 export let NAME_SECTIONS: Readonly<Record<string, NameSection>> = {};
 
-const DONE_ICON_SUFFIX = "d";
+const DONE_ICON_SUFFIX = own.layout.doneSuffix;
 const dataThere = signal();
 let byId = new Map<string, Rec>();
 let placeByFoundFlag = new Map<string, Rec>();

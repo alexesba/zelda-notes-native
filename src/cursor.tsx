@@ -2,7 +2,7 @@ import type { MapKind, MapTarget, Subscription } from "longshot";
 import { pad } from "longshot/input";
 import { chosen, cursor, focused } from "longshot/map";
 import { every } from "longshot/time";
-import { Box, Canvas, MapAnchor, mount, type Draw } from "longshot/ui";
+import { Canvas, MapAnchor, mount, type Draw } from "longshot/ui";
 import { drawRays } from "./glow.ts";
 import { isUp, onPageChange, onUpChange, pageOn } from "./map-screens.ts";
 import { markerThing } from "./markers.ts";
@@ -40,11 +40,9 @@ function Light(props: { at: Target | null; breathedIn: boolean }) {
   if (!at)
     return null;
   return (
-    <Box>
-      <MapAnchor at={{ page: at.page, xz: at.spot.xz }} {...onFloor(at.spot.floor)}>
-        <Canvas style={props.breathedIn ? RAYS_BREATHED_IN : RAYS_RESTING} onDraw={drawLight} />
-      </MapAnchor>
-    </Box>
+    <MapAnchor at={{ page: at.page, xz: at.spot.xz }} {...onFloor(at.spot.floor)}>
+      <Canvas style={props.breathedIn ? RAYS_BREATHED_IN : RAYS_RESTING} onDraw={drawLight} />
+    </MapAnchor>
   );
 }
 
@@ -83,7 +81,7 @@ export function updateCursor() {
   }
   if (!on || !isUp("pause"))
     return;
-  setPromptFace(pad.state().device === "keyboard" ? "mouse" : null);
+  setPromptFace(pad.device() === "keyboard" ? "mouse" : null);
   followTexts();
   const page = pageOn("pause"), entry = hovered?.entry ?? pinnedOn(page).at(-1) ?? null;
   showPanel(entry, page, entry !== null && isPinned(entry, page));

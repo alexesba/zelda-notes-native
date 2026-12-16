@@ -1,5 +1,5 @@
 import { lang, t } from "longshot/i18n";
-import { Box, mount, styles, Text, useSyncExternalStore, type Mounted } from "longshot/ui";
+import { Box, mount, styles, useSyncExternalStore, type Mounted, type UiNode } from "longshot/ui";
 import { Checkbox, Choice, Column, Field, Section } from "longshot/ui/kit";
 import { aloneInAFrame } from "./frames.ts";
 import { masterOn, onMaster } from "./master.ts";
@@ -10,14 +10,9 @@ import { applyPreset, choiceOf, isOn, onOpt, presetNow, sectionOn, setOpts } fro
 
 const SECTIONS_A_FRAME = 2;
 const SWEEP_TALL_PX = 2000, SWEEP_OPACITY = 0.3;
-const naviRow = styles({
-  field: { padding: { left: 0 }, alignItems: "stretch", overflow: "clip" },
-  inside: { flexGrow: 1, flexDirection: "row", alignItems: "center", gap: "$space.4", padding: { left: "$space.3" } },
-  label: { flexShrink: 1, flexGrow: 1, minSize: { width: 0 }, color: "$ink" },
-  control: { flexDirection: "column", flexShrink: 0, size: { width: "55%" }, minSize: { width: 280 },
-    margin: { left: "auto" } },
-  sweep: { position: "absolute", inset: { left: 0, right: 0, top: 0, bottom: 0 }, flexDirection: "row",
-    alignItems: "center", justifyContent: "end" },
+const restSweep = styles({
+  sweep: { size: { width: "100%", height: "100%" }, flexDirection: "row", alignItems: "center",
+    justifyContent: "end" },
   growing: { flexDirection: "row", flexShrink: 0, size: { width: "200%", height: SWEEP_TALL_PX },
     enter: { scale: 0, duration: NAVI_REST_S, easing: "linear" } },
   before: { flexGrow: 1 },
@@ -47,32 +42,23 @@ function choiceControl(o: ChoiceOption, value: number, label: string, disabled: 
     options={options} onChange={pick} onReset={() => setOpts({ [o.id]: o.def })} />;
 }
 
-function ChoiceRow({ o, value, off }: RowProps<ChoiceOption, number>) {
+function ChoiceRow({ o, value, off, behind }: RowProps<ChoiceOption, number> & { behind?: UiNode }) {
   const label = t(`page.opt.${o.id}.l`);
-  return <Field label={label}>{choiceControl(o, value, label, off)}</Field>;
+  return <Field label={label} behind={behind}>{choiceControl(o, value, label, off)}</Field>;
 }
 
-function NaviChoiceRow({ o, value, off }: RowProps<ChoiceOption, number>) {
+function NaviChoiceRow(props: RowProps<ChoiceOption, number>) {
   const waiting = useSyncExternalStore(onNaviRest, naviResting);
-  const filling = useSyncExternalStore(onNaviRest, naviPreviewed) === o.id;
-  const label = t(`page.opt.${o.id}.l`);
-  return (
-    <Field style={naviRow.field}>
-      {filling ? <NaviRestSweep /> : null}
-      <Box style={naviRow.inside}>
-        <Text style={naviRow.label} maxLines={1}>{label}</Text>
-        <Box style={naviRow.control}>{choiceControl(o, value, label, off || waiting)}</Box>
-      </Box>
-    </Field>
-  );
+  const filling = useSyncExternalStore(onNaviRest, naviPreviewed) === props.o.id;
+  return <ChoiceRow {...props} off={props.off || waiting} behind={filling ? <NaviRestSweep /> : null} />;
 }
 
 function NaviRestSweep() {
   return (
-    <Box style={naviRow.sweep}>
-      <Box style={naviRow.growing}>
-        <Box style={naviRow.before} />
-        <Box style={naviRow.swept} />
+    <Box style={restSweep.sweep}>
+      <Box style={restSweep.growing}>
+        <Box style={restSweep.before} />
+        <Box style={restSweep.swept} />
       </Box>
     </Box>
   );
