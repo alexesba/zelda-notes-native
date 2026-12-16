@@ -94,8 +94,8 @@ function itemPicture(item: string, pic?: string): Picture {
 }
 
 function itemName(item: string, sold = false): string {
-  const own = gameText(`map.items.${item}`), stock = gameText(`map.stock.${item}`);
-  return (sold ? stock || own : own || stock) || item;
+  const own = () => gameText(`map.items.${item}`), stock = () => gameText(`map.stock.${item}`);
+  return (sold ? stock() || own() : own() || stock()) || item;
 }
 
 function itemLine(item: string, shown: { pic?: string } | undefined, prefix: string, sold = false): Line {
