@@ -80,6 +80,7 @@ const DONE_ICON_SUFFIX = own.layout.doneSuffix;
 const dataThere = signal();
 let byId = new Map<string, Rec>();
 let placeByFoundFlag = new Map<string, Rec>();
+let ownPlacements = new Set<string>();
 const lists = new Map<string, string[]>();
 const plainEntries = new Map<string, Map<string, string>>();
 
@@ -88,10 +89,13 @@ export function useData(data: Data) {
   PAGES = data.pages;
   byId = new Map();
   placeByFoundFlag = new Map();
+  ownPlacements = new Set();
   for (const r of RECORDS) {
     byId.set(r.id, r);
     if (r.kind === "place" && r.flag)
       placeByFoundFlag.set(r.flag, r);
+    if (r.placement)
+      ownPlacements.add(r.placement);
   }
   lists.clear();
   plainEntries.clear();
@@ -105,6 +109,8 @@ export function whenData(listener: () => void) {
   if (hasData())
     listener();
 }
+
+export const isOwnPlacement = (id: string) => ownPlacements.has(id);
 
 export function record(id: string): Rec | undefined {
   return byId.get(id) ?? (id.endsWith(DONE_ICON_SUFFIX) ? byId.get(id.slice(0, -DONE_ICON_SUFFIX.length)) : undefined);

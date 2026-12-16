@@ -4,7 +4,7 @@ import { checked, checksReset, granted } from "longshot/items";
 import { gameIcons, layer, override, type MapMarkerSpec } from "longshot/map";
 import { save } from "longshot/storage";
 import { cached } from "./cached.ts";
-import { hasData, LOOKS, PAGES, type Look, whenData } from "./data.ts";
+import { hasData, isOwnPlacement, LOOKS, PAGES, type Look, whenData } from "./data.ts";
 import { RECHECK_FRAMES, THINGS_PER_FRAME } from "./limits.ts";
 import { debug, guard, orIfRefused, warnOnce } from "./log.ts";
 import { isUp, onPageChange, onUpChange, pageOn, perScreen, SCREENS } from "./map-screens.ts";
@@ -294,6 +294,8 @@ save.loaded.on(() => {
   redo();
 });
 checked.on((ev) => {
+  if (!isOwnPlacement(ev.id))
+    return;
   placementChecked(ev.id, ev.resets);
   redo();
 });
