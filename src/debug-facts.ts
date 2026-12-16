@@ -19,8 +19,8 @@ import { choiceOf, isOn } from "./options.ts";
 import { currentPins, droppedPins, pinnedIds, pinnedOn } from "./pins.ts";
 import { hiddenAsOtherAge, settingOf } from "./shown.ts";
 import { isDone } from "./status.ts";
-import { regionName } from "./texts.ts";
-import { thingsOn } from "./things.ts";
+import { regionName, textsVersion } from "./texts.ts";
+import { thingsOn, type Thing } from "./things.ts";
 
 export type Tone = "good" | "warn" | "danger" | "ink";
 export type Tile = { label: string; value: string; tone: Tone; sub: string; said: string | null };
@@ -178,10 +178,23 @@ function decidedBy(r: Rec, on: MapKind): string {
   return [...own, ...(on === "minimap" ? [settingText("minimap")] : [])].join("; ");
 }
 
+type Named = { thing: Thing; name: string };
+const named = new WeakMap<readonly Thing[], { texts: number; rows: readonly Named[] }>();
+
+function namedRows(page: string, things: readonly Thing[]): readonly Named[] {
+  const texts = textsVersion(), kept = named.get(things);
+  if (kept?.texts === texts)
+    return kept.rows;
+  const rows = things.slice(0, MOST_ROWS)
+    .map((thing) => ({ thing, name: describe(thing.entry, page)[0]?.text || thing.entry }));
+  named.set(things, { texts, rows });
+  return rows;
+}
+
 export function everyIcon(on: MapKind, page: string): Table {
   const pinned = pinnedIds(), things = thingsOn(page);
-  const rows = things.slice(0, MOST_ROWS).map((thing) => [describe(thing.entry, page)[0]?.text || thing.entry,
-    kindName(thing.rec.kind), thing.floor === undefined ? "" : floorNumber(page, thing.floor),
+  const rows = namedRows(page, things).map(({ thing, name }) => [name, kindName(thing.rec.kind),
+    thing.floor === undefined ? "" : floorNumber(page, thing.floor),
     yesNo(isDone(thing.rec)), yesNo(pinned.has(thing.rec.id)), decidedBy(thing.rec, on)]);
   return capped(["name", "kind", "floor", "done", "pinned", "setting"].map((h) => t(`debug.map.cols.${h}`)), rows,
     things.length);

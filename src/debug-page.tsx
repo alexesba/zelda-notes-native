@@ -1,8 +1,7 @@
-import type { MapKind } from "longshot";
 import { t } from "longshot/i18n";
 import { global } from "longshot/storage";
 import { every } from "longshot/time";
-import { Box, mount, Scroll, styles, Text, useEffect, useMemo, useRef, useState, Window, type StyleRef,
+import { Box, mount, Scroll, share, styles, Text, useEffect, useRef, useState, Window, type StyleRef,
   type UiNode } from "longshot/ui";
 import { Badge, Button, Checkbox, Column, Grid, Row, Tabs } from "longshot/ui/kit";
 import { dataLines, everyIcon, mapFacts, moreLines, MOST_ROWS, pinLines, pinsTable, refusalLines, report, saidLines,
@@ -11,8 +10,6 @@ import { aloneInAFrame } from "./frames.ts";
 import { busyReading, readAgain } from "./gamedata/start.ts";
 import { fitScreen, hudSize } from "./hud.ts";
 import { fitLogLine, info, orWarn } from "./log.ts";
-import { drawnOn } from "./markers.ts";
-import { textsVersion } from "./texts.ts";
 
 const TITLE = "Zelda Notes Native", READ_EVERY_S = 0.25;
 const TAB_KEY = "debug/tab", TABS = ["map", "data", "pins"] as const;
@@ -45,6 +42,10 @@ const s = styles({
   danger: { color: "$danger" },
 });
 const TONE: Record<Tone, StyleRef> = { ink: s.ink, good: s.good, warn: s.warn, danger: s.danger };
+
+type MapRead = { facts: MapFacts; refusals: readonly string[]; icons: Table | null };
+type TabRead = { tab: "map"; map: MapRead } | { tab: "none"; lines: readonly string[] }
+  | { tab: "data"; lines: readonly string[]; busy: boolean } | { tab: "pins"; table: Table; lines: readonly string[] };
 
 function Line({ style, children }: { style?: StyleRef; children: string }): UiNode {
   return <Text maxLines={1} style={style}>{children}</Text>;
@@ -80,10 +81,8 @@ function TableGrid({ table, shape }: { table: Table; shape: Shape }): UiNode {
   );
 }
 
-function MapTab({ on, page, facts, refusals }: { on: MapKind; page: string; facts: MapFacts;
-  refusals: readonly string[] }): UiNode {
-  const [all, setAll] = useState(false);
-  const icons = useMemo(() => (all ? everyIcon(on, page) : null), [all, on, page, drawnOn(on).icons, textsVersion()]);
+function MapTab({ facts, refusals, icons, all, onAll }: MapRead & { all: boolean;
+  onAll: (on: boolean) => void }): UiNode {
   return (
     <Column gap={14}>
       <Line style={s.heading}>{facts.heading}</Line>
@@ -98,7 +97,7 @@ function MapTab({ on, page, facts, refusals }: { on: MapKind; page: string; fact
       <Line style={s.heading}>{t("debug.map.refusals")}</Line>
       <Muted lines={refusals} />
       <Checkbox label={t("debug.map.every.l")} help={t("debug.map.every.h", { n: `${MOST_ROWS}` })} value={all}
-        onChange={setAll} />
+        onChange={onAll} />
       {icons ? <TableGrid table={icons} shape={ICONS_TABLE} /> : null}
     </Column>
   );
@@ -126,15 +125,24 @@ function PinsTab({ table, lines }: { table: Table; lines: readonly string[] }): 
   );
 }
 
-function tabContent(tab: number): UiNode {
+function readTab(tab: number, all: boolean): TabRead {
   if (TABS[tab] === "data")
-    return <DataTab lines={dataLines()} busy={busyReading()} />;
+    return { tab: "data", lines: dataLines(), busy: busyReading() };
   if (TABS[tab] === "pins")
-    return <PinsTab table={pinsTable()} lines={pinLines()} />;
+    return { tab: "pins", table: pinsTable(), lines: pinLines() };
   const now = screenNow();
-  return now
-    ? <MapTab on={now.on} page={now.page} facts={mapFacts(now.on, now.page)} refusals={refusalLines(MOST_ROWS)} />
-    : <Muted lines={[t("debug.map.none")]} />;
+  return now ? { tab: "map", map: { facts: mapFacts(now.on, now.page), refusals: refusalLines(MOST_ROWS),
+    icons: all ? everyIcon(now.on, now.page) : null } } : { tab: "none", lines: [t("debug.map.none")] };
+}
+
+function panelOf(read: TabRead, all: boolean, onAll: (on: boolean) => void): UiNode {
+  if (read.tab === "data")
+    return <DataTab lines={read.lines} busy={read.busy} />;
+  if (read.tab === "pins")
+    return <PinsTab table={read.table} lines={read.lines} />;
+  if (read.tab === "none")
+    return <Muted lines={read.lines} />;
+  return <MapTab {...read.map} all={all} onAll={onAll} />;
 }
 
 function savedTab(): number {
@@ -148,6 +156,12 @@ function useRereadEvery(seconds: number) {
     const sub = every(seconds, () => setTick((n) => n + 1));
     return () => sub.off();
   }, []);
+}
+
+function useShared<T>(now: T): T {
+  const kept = useRef(now);
+  kept.current = share(kept.current, now);
+  return kept.current;
 }
 
 function useSaidOnChange(lines: readonly string[]) {
@@ -164,8 +178,11 @@ function useSaidOnChange(lines: readonly string[]) {
 function DebugBody(): UiNode {
   useRereadEvery(READ_EVERY_S);
   const [tab, setTab] = useState(savedTab);
+  const [all, setAll] = useState(false);
   const [reported, setReported] = useState(false);
-  const header = tiles();
+  const header = useShared(tiles());
+  const reads = useRef<(TabRead | undefined)[]>([]);
+  reads.current[tab] = share(reads.current[tab], readTab(tab, all));
   useSaidOnChange(saidLines(header));
   const choose = (i: number) => {
     setTab(i);
@@ -191,9 +208,10 @@ function DebugBody(): UiNode {
         </Box>
       </Box>
       <Tabs titles={TABS.map((name) => t(`debug.tabs.${name}`))} selected={tab} style={s.fill} onChange={choose}>
-        {TABS.map((name, i) => (
-          <Scroll key={name} style={s.panel}>{i === tab ? tabContent(i) : null}</Scroll>
-        ))}
+        {TABS.map((name, i) => {
+          const read = reads.current[i];
+          return <Scroll key={name} style={s.panel}>{read ? panelOf(read, all, setAll) : null}</Scroll>;
+        })}
       </Tabs>
     </Box>
   );
