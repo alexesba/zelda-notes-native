@@ -1,13 +1,14 @@
 import type { MapKind } from "longshot";
 import { state } from "longshot/game";
-import { CATEGORIES, isCollectible, KINDS, onlyOtherAge, PAGES, type Collectible, type Rec } from "./data.ts";
+import { CATEGORIES, isCollectible, KINDS, onlyOtherAge, PAGES, record, type Collectible, type Rec } from "./data.ts";
 import { masterOn } from "./master.ts";
-import { ALL, GAME, LEFT, MINI_GAME, MINI_LEFT, MINI_PINNED, MINI_SAME, NONE, type OptionId } from "./option-list.ts";
+import { ALL, GAME, LEFT, MINI_GAME, MINI_LEFT, MINI_OFF, MINI_PINNED, MINI_SAME, NONE,
+  type OptionId } from "./option-list.ts";
 import { choiceOf, isOn, modeOf } from "./options.ts";
-import { canBeDone, gameFlag, isDone, prizeDone } from "./status.ts";
+import { canBeDone, gameFlag, isDone, prizeDone, readPlacements } from "./status.ts";
 
 type Icons = [plain: number, done: number];
-export type Seen = { page: string; held: boolean; hiddenHearts: ReadonlySet<string> };
+export type Seen = { page: string; hiddenHearts: ReadonlySet<string> };
 
 const bit = (on: boolean): number => (on ? 1 : 0);
 const shows = ([plain, done]: Icons) => plain === 1 || done === 1;
@@ -87,32 +88,37 @@ function gameChests(): boolean {
   return !masterOn() || choiceOf("chests") === GAME;
 }
 
-function gameChestIcons(rec: Rec, held: boolean): Icons {
-  if (!held)
-    return [0, 0];
-  return isDone(rec) ? [0, 1] : [1, 0];
-}
-
 const badgeOn = (page: string, id: string) => !!PAGES[page]?.badges?.some(([heart]) => heart === id);
 
-export function mapAndCompassHeld(page: string): boolean {
+function mapAndCompassHeld(page: string): boolean {
   const pg = PAGES[page];
   return !!pg?.compass && !!pg.dungeonMap && gameFlag(pg.compass) && gameFlag(pg.dungeonMap);
 }
 
-export function gameDrawsChests(): boolean {
-  const m = minimapMode();
-  return gameChests() && (m === MINI_SAME || m === MINI_GAME);
+export function chestsOfGame(on: MapKind): boolean {
+  if (!gameChests())
+    return on === "minimap" && minimapMode() === MINI_GAME;
+  return on === "pause" || minimapMode() !== MINI_OFF;
 }
 
-function chestShown(on: MapKind, r: Rec, seen: Seen, pinned: boolean): Icons {
-  if (gameDrawsChests())
+export function chestsHiddenOn(on: MapKind, page: string, pinned: ReadonlySet<string>): string[] {
+  const m = minimapMode();
+  if (on === "pause" || !gameChests() || (m !== MINI_LEFT && m !== MINI_PINNED))
+    return [];
+  const chests = (PAGES[page]?.chests ?? []).flatMap(([id]) => {
+    const r = record(id);
+    return r?.placement ? [{ r, placement: r.placement }] : [];
+  });
+  readPlacements(chests.map((c) => c.placement));
+  return chests.filter(({ r }) => !shows(onMinimap(r, isDone(r) ? [0, 1] : [1, 0], pinned.has(r.id))))
+    .map((c) => c.placement);
+}
+
+function chestShown(on: MapKind, r: Rec, pinned: boolean): Icons {
+  if (chestsOfGame(on))
     return [0, 0];
-  const asGame = (): Icons => (r.tb ? gameChestIcons(r, seen.held) : [0, 0]);
-  const map = gameChests() ? asGame() : iconValues(r);
-  if (on === "pause")
-    return map;
-  return minimapMode() === MINI_GAME ? asGame() : onMinimap(r, map, pinned);
+  const map = iconValues(r);
+  return on === "pause" ? map : onMinimap(r, map, pinned);
 }
 
 function collectibleShown(on: MapKind, r: Rec & { kind: Collectible }, seen: Seen, pinned: boolean): Icons {
@@ -127,7 +133,7 @@ function collectibleShown(on: MapKind, r: Rec & { kind: Collectible }, seen: See
 
 export function shownOn(on: MapKind, r: Rec, seen: Seen, pinned: boolean): Icons {
   if (r.kind === "chest")
-    return chestShown(on, r, seen, pinned);
+    return chestShown(on, r, pinned);
   if (isCollectible(r.kind))
     return collectibleShown(on, r as Rec & { kind: Collectible }, seen, pinned);
   const map = iconValues(r);
@@ -145,6 +151,6 @@ export function onMap(rec: Rec | undefined, page: string): boolean {
   if (badgeOn(page, rec.id) && isDone(rec))
     return true;
   if (rec.kind === "chest" && rec.tb && gameChests())
-    return shows(gameChestIcons(rec, mapAndCompassHeld(page)));
+    return mapAndCompassHeld(page);
   return shows(iconsAtAnyAge(rec));
 }

@@ -12,7 +12,7 @@ import { masterOn, onMaster } from "./master.ts";
 import { ALL, GAME, LEFT, MINI_GAME, MINI_LEFT, MINI_SAME, NONE } from "./option-list.ts";
 import { isOn, modeOf, onOpt } from "./options.ts";
 import { onPins, pinnedIds } from "./pins.ts";
-import { gameDrawsChests, gameTicksShown, mapAndCompassHeld, minimapMode, type Seen, shownOn } from "./shown.ts";
+import { chestsHiddenOn, chestsOfGame, gameTicksShown, minimapMode, type Seen, shownOn } from "./shown.ts";
 import { forgetPlacements, gameRule, placementChecked, placementsOf, readPlacements } from "./status.ts";
 import { gameIconEntry, onFloor, thingsOn, type Thing } from "./things.ts";
 
@@ -97,7 +97,7 @@ function begin(on: MapKind) {
   const page = drawnPage(on), things = page ? thingsOn(page) : [];
   readPlacements(things.flatMap((t) => placementsOf(t.rec)));
   const hiddenHearts = page && on === "minimap" && gameTicksShown("heart") ? heartsHiddenByGame(page) : NO_ENTRIES;
-  passes.set(on, { seen: { page, held: mapAndCompassHeld(page), hiddenHearts }, things, at: 0, icons: [], ticks: [] });
+  passes.set(on, { seen: { page, hiddenHearts }, things, at: 0, icons: [], ticks: [] });
 }
 
 function setIfChanged(target: MapLayer, name: string, markers: MapMarkerSpec[], was: string): string | null {
@@ -158,12 +158,14 @@ function wantedShows(): Map<string, Rule> {
     if (show !== "game")
       out.set(`${on ?? "both"}:${key}`, { on, key, show });
   };
-  want(null, "chest", gameDrawsChests() ? "game" : "never");
   want(null, "skull", gameTicksShown("skull") ? "game" : "never");
   want(null, "heart", gameTicksShown("heart") ? "game" : "never");
   const bosses = new Map<string, string[]>();
   for (const on of SCREENS) {
     const boss = bossRule(on), page = drawnPage(on);
+    want(on, "chest", chestsOfGame(on) ? "game" : "never");
+    for (const placement of chestsHiddenOn(on, page, pinned))
+      want(on, placement, "never");
     want(on, "tablet", tabletRule(on));
     if (typeof boss === "string") {
       want(on, "boss", boss);
