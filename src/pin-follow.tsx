@@ -1,7 +1,8 @@
 import type { Frame, GameState } from "longshot";
-import { state as gameState } from "longshot/game";
+import { mapLoaded, state as gameState } from "longshot/game";
 import { action } from "longshot/input";
 import { state as playerState } from "longshot/player";
+import { save } from "longshot/storage";
 import { mount, styles, World, type Mounted } from "longshot/ui";
 import { areaLine } from "./areas.ts";
 import { cached } from "./cached.ts";
@@ -41,6 +42,7 @@ const markerStyles = styles({ mark: { size: { width: MARKER_SIZE, height: MARKER
 const progress = new WeakMap<Pin, PinState>();
 const markers = new Map<string, Mounted>();
 let listWanted = true;
+let loadedSaveMapAhead = false;
 let textsIn = textsVersion();
 let toSay: { why: NoticeReason; i: Info } | null = null;
 
@@ -184,7 +186,8 @@ export function updatePins({ frame: n }: Frame) {
     forgetTexts();
   }
   const st = gameState();
-  const play = st.mode === "play" && !gamePaused(), inMap = inPlay(st.mode);
+  const inMap = inPlay(st.mode) && !loadedSaveMapAhead;
+  const play = inMap && st.mode === "play" && !gamePaused();
   const me = play ? playerState()?.position : undefined;
   if (play)
     fitScreen();
@@ -217,7 +220,7 @@ export function updatePins({ frame: n }: Frame) {
     }
   if (!play || !isOn("pins_hud") || !listWanted || !rows.length)
     return hidePinList();
-  if (!busy)
+  if (!busy && !toSay)
     showPinList(rows, guides, warns);
 }
 
@@ -230,6 +233,12 @@ export function hidePins() {
 }
 
 onOpt(null, forgetOnMap);
+save.loaded.on(() => {
+  loadedSaveMapAhead = true;
+});
+mapLoaded.on(() => {
+  loadedSaveMapAhead = false;
+});
 onMaster(forgetOnMap);
 action("pins_key").pressed.on(() => {
   listWanted = !listWanted;
