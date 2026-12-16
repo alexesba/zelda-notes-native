@@ -1,6 +1,7 @@
 import { areaLine } from "./areas.ts";
 import { entryRecord, hasDone, isCollectible, parsePlaceEntry, PLACE_ICONS, record, type PlaceEntry, type Rec,
   type Version } from "./data.ts";
+import { gameName } from "./names.ts";
 import { isOn } from "./options.ts";
 import { ownKindPicture, type Picture } from "./pictures.tsx";
 import { blocked, type Block } from "./rules.ts";
@@ -89,9 +90,11 @@ function itemPicture(item: string, pic?: string): Picture {
     : item === "Epona" ? { pic: OCARINA } : {});
 }
 
+const stockName = (item: string) => gameName(`map.stock.${item}`) ?? "";
+
 function itemName(item: string, sold = false): string {
-  const own = () => gameText(`map.items.${item}`), stock = () => gameText(`map.stock.${item}`);
-  return (sold ? stock() || own() : own() || stock()) || item;
+  const own = () => gameText(`map.items.${item}`);
+  return (sold ? stockName(item) || own() : own() || stockName(item)) || item;
 }
 
 function itemLine(item: string, shown: { pic?: string } | undefined, prefix: string, sold = false): Line {
@@ -114,7 +117,7 @@ function placeLines({ type, foundFlag }: PlaceEntry, entry: string, page: string
   const soldOut = (sold?: boolean) => (sold ? ` — ${gameText("map.soldOut")}` : "");
   return [...lines,
     ...(stock === null ? [line(gameText("map.shopClosed"))] : underSeller(stock.map((it) =>
-      line(`${stockMark(it.name)}${gameText(`map.stock.${it.name}`) || it.item}${soldOut(it.sold)}`,
+      line(`${stockMark(it.name)}${stockName(it.name) || it.item}${soldOut(it.sold)}`,
         itemPicture(it.name, it.pic))))),
     ...(r ? progressLines(r) : []),
     ...(status ? [line(status, { state: true })] : [])];
