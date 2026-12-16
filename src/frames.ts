@@ -1,5 +1,5 @@
 import type { Frame } from "longshot";
-import { frame } from "longshot/game";
+import { update } from "longshot/game";
 import { guard, type Guard } from "./log.ts";
 
 type OnFrame = (f: Frame) => void;
@@ -19,7 +19,7 @@ export function aloneInAFrame(work: () => void) {
   oneAFrame.push(work);
 }
 
-frame.on((f) => {
+update.on((f) => {
   try {
     if (!startingFrame)
       oneAFrame.shift()?.();

@@ -5,6 +5,7 @@ import { aloneInAFrame } from "../frames.ts";
 import { debug, warn } from "../log.ts";
 import { GameRead } from "./build.ts";
 import { cachedCopy, forgetStored, type NotStored, store } from "./cache.ts";
+import { turnAlone } from "./steps.ts";
 
 type DataSource =
   | { from: "saved" }
@@ -22,6 +23,7 @@ type GameState = Extract<DataSource, { from: "game" }>["state"];
 
 async function readGame(reads: string, finished: (state: GameState) => void) {
   const { data, complete } = await new GameRead().read();
+  await turnAlone();
   useData(data);
   finished(complete ? "whole" : "partial");
   if (complete) {
