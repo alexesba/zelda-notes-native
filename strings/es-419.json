@@ -2840,7 +2840,7 @@
       "reading": "Leyendo {done} %",
       "failed": "Error",
       "waiting": "Aún no leídos",
-      "counts": "{records} entradas, {pages} páginas",
+      "counts": "entradas: {records}, páginas: {pages}",
       "saved": "Una copia guardada, de un inicio anterior.",
       "read": "Leídos del juego en este inicio.",
       "why": {
@@ -2871,7 +2871,7 @@
         "pause": "El mapa en pausa",
         "minimap": "El minimapa"
       },
-      "icons": "{n} iconos, {refused} rechazados",
+      "icons": "iconos: {n}, rechazados: {refused}",
       "refused": "Longshot rechazó los últimos marcadores de esta pantalla.",
       "head": {
         "kind": "Tipo",
@@ -2882,7 +2882,7 @@
       },
       "game": "Los iconos propios del juego en esta página",
       "gameNone": "El juego aún no ha dado iconos para esta página.",
-      "gameIcon": "{kind}: {shown} visibles, {hidden} ocultos",
+      "gameIcon": "{kind}: visibles {shown}, ocultos {hidden}",
       "gameKinds": {
         "chest": "Cofres",
         "skull": "Skulltulas doradas",
@@ -2920,7 +2920,7 @@
         "done": "Hechas"
       },
       "none": "No hay marcas.",
-      "dropped": "{n} marcas quitadas al cargar: su página o su lugar ya no existe.",
+      "dropped": "Marcas quitadas al cargar: {n}; su página o su lugar ya no existe.",
       "here": "{n} en esta zona"
     },
     "navi": {
