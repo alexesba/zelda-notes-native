@@ -47,6 +47,8 @@ export type Rec = {
   members?: string[];
   w?: number[];
   lv?: string;
+  /** World position of this record on each map that draws it. */
+  spots?: Record<string, number[]>;
   night?: 1;
   needs?: string;
   tb?: 1;
