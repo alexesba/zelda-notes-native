@@ -35,8 +35,7 @@ export type Row = {
   needs?: string;
   night?: 1;
   scrubs?: { rec: string; pages?: string[] }[];
-  /** Same record drawn again, at a hand spot on another map. */
-  marks?: { map: string; at: number[] }[];
+  marks?: { map: string }[];
 };
 type Entries = { type?: number; done?: number; tick?: 1 };
 export type LayoutRules = {
