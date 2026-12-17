@@ -101,12 +101,12 @@ export class Landings {
     this.#marks(m);
   }
 
-  /** A hand spot of the same record on a map its own placements do not reach, such as a chest seen from two scenes. */
   #marks(m: Made) {
     for (const mark of m.row.marks ?? []) {
-      if (!this.areas.pages.has(mark.map) || this.#of(mark.map, null).chests.some((l) => l.made === m))
+      const r = m.places.find((p) => p.map === mark.map);
+      if (!r || !this.areas.pages.has(mark.map) || this.#of(mark.map, null).chests.some((l) => l.made === m))
         continue;
-      this.#of(mark.map, null).chests.push({ made: m, at: mark.at, map: mark.map });
+      this.#of(mark.map, null).chests.push(landing(m, r, r.placed.at));
     }
   }
 
