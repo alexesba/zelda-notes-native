@@ -1,5 +1,5 @@
 import { read } from "longshot/content";
-import { lang } from "longshot/i18n";
+import { lang, langs } from "longshot/i18n";
 import { RECORDS, whenData, type Prize, type Rec } from "./data.ts";
 import { GAME } from "./gamedata/table.ts";
 import { warnOnce, whenRefused } from "./log.ts";
@@ -13,7 +13,12 @@ let namesChanged = 0;
 let reading = false;
 let readsStarted = 0;
 
-const gameLanguage = () => (lang().split("-")[0] === "ru" ? "ru" : "en");
+const ownLanguages = langs();
+
+function gameLanguage() {
+  const now = lang();
+  return [now, now.split("-")[0]].find((code) => ownLanguages.includes(code)) ?? "en";
+}
 
 const itemName: Reader = async (actor, language) => (await read.item(actor, { language }))?.name ?? null;
 
