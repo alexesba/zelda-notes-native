@@ -1,6 +1,6 @@
 {
   "Zelda Notes Native icons on the map": "Iconos de Zelda Notes Native en el mapa",
-  "Turns the mod's icons on the map on or off. Off: the game's own map. Pick which icons on the mod's own page.": "Activa o desactiva los iconos del mod en el mapa. No: el mapa propio del juego. Elige qué iconos en la página del mod.",
+  "Turns the mod's icons on the map on or off. Off: the game's own map. Pick which icons on the mod's own page.": "Activa o desactiva los iconos del mod en el mapa. No: el mapa propio del juego. Elige qué iconos mostrar en la página del mod.",
   "Switch the icons on / off": "Activar / desactivar los iconos",
   "Turns the mod's map icons on or off.": "Activa o desactiva los iconos del mod en el mapa.",
   "Show / hide the pin list": "Mostrar / ocultar la lista de marcas",
@@ -177,7 +177,7 @@
       "22": "Rancho Lon Lon",
       "23": "Bosque Perdido",
       "24": "Mercado",
-      "25": "Santuario del bosque",
+      "25": "Prado sagrado del bosque",
       "27": "Templo de las Sombras",
       "28": "Templo del Espíritu",
       "29": "Templo del Agua",
@@ -2270,11 +2270,11 @@
     },
     "S12": {
       "n": "Minueto del bosque",
-      "h": "Sheik te enseña esta canción de teletransporte en el Santuario del bosque."
+      "h": "Sheik te enseña esta canción de teletransporte en el Prado sagrado del bosque."
     },
     "S13": {
       "n": "Canción de Saria",
-      "h": "Saria te enseña esta canción en el Santuario del bosque."
+      "h": "Saria te enseña esta canción en el Prado sagrado del bosque."
     },
     "K6": {
       "n": "Contenedor de corazón - Bongo Bongo",
@@ -2943,13 +2943,13 @@
       "heart": "Pieza de corazón",
       "chest": "Cofre",
       "grotto": "Gruta",
-      "scrub": "Matorral deku",
+      "scrub": "Matorral mercader",
       "cow": "Vaca",
       "gossip": "Piedra chismosa",
-      "bean": "Suelo de habichuela",
+      "bean": "Suelo blando",
       "poe": "Gran Poe",
       "song": "Canción",
-      "warp": "Teletransporte",
+      "warp": "Plataforma de teletransporte",
       "container": "Contenedor de corazón",
       "thought": "Pensamiento de hada",
       "silver": "Rupia plateada",
