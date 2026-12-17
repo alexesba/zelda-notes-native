@@ -41,6 +41,8 @@ const ageless = (level: string) => levelKey(level).replace(/_(child|adult)$/, ""
 
 function levelOf(p: Pin, rec: Rec | undefined): string {
   const pageLevel = PAGES[p.page]?.lv;
+  if (rec?.spots?.[p.page])
+    return pageLevel ?? p.page;
   const sameLevelAsPage = !!pageLevel && ageless(pageLevel) === ageless(rec?.lv ?? "");
   return rec?.lv && !sameLevelAsPage ? rec.lv : pageLevel ?? rec?.lv ?? p.page;
 }
@@ -52,9 +54,11 @@ export function infoOf(p: Pin): Info {
     const first = describe(p.entry, p.page)[0];
     const rec = entryRecord(p.entry);
     const xz = entryPlace(p.page, p.entry);
+    const here = rec?.spots?.[p.page];
+    const world = here ?? rec?.w ?? (xz ? [xz[0], NaN, xz[1]] : null);
     return { key: p.key, page: p.page, title: first?.text ?? "?", pic: first?.pic, icon: first?.icon, img: first?.img,
-      map: first?.map, world: rec?.w ?? (xz ? [xz[0], NaN, xz[1]] : null), level: levelOf(p, rec), rec,
-      arriveWithin: rec?.w ? ARRIVE_AT_SPOT_M : ARRIVE_AT_PLACE_M,
+      map: first?.map, world, level: levelOf(p, rec), rec,
+      arriveWithin: here || rec?.w ? ARRIVE_AT_SPOT_M : ARRIVE_AT_PLACE_M,
       away: { ...NO_GUIDE, words: regionName(p.page), showsArea: true } };
   });
 }

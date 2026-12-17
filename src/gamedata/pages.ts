@@ -54,7 +54,9 @@ function iconsOf(rec: Rec, at: Spot): Icon[] {
 }
 
 function withGuide(rec: Rec, at: Spot, page: string) {
-  rec.w ??= at.map((v) => pyRound(v, SPOT_DIGITS));
+  const here = at.map((v) => pyRound(v, SPOT_DIGITS));
+  (rec.spots ??= {})[page] = here;
+  rec.w ??= here;
   rec.lv ??= pageLevel(page, RULES);
 }
 
@@ -95,6 +97,16 @@ export class Landings {
     } else {
       for (const r of m.places)
         this.#land(m, r);
+    }
+    this.#marks(m);
+  }
+
+  /** A hand spot of the same record on another map, such as a chest seen from two scenes. */
+  #marks(m: Made) {
+    for (const mark of m.row.marks ?? []) {
+      if (!this.areas.pages.has(mark.map))
+        continue;
+      this.#of(mark.map, null).chests.push({ made: m, at: mark.at, map: mark.map });
     }
   }
 
