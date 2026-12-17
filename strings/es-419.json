@@ -1,9 +1,15 @@
 {
+  "Zelda Notes Native icons on the map": "Iconos de Zelda Notes Native en el mapa",
+  "Turns the mod's icons on the map on or off. Off: the game's own map. Pick which icons on the mod's own page.": "Activa o desactiva los iconos del mod en el mapa. No: el mapa propio del juego. Elige qué iconos en la página del mod.",
+  "Switch the icons on / off": "Activar / desactivar los iconos",
+  "Turns the mod's map icons on or off.": "Activa o desactiva los iconos del mod en el mapa.",
+  "Show / hide the pin list": "Mostrar / ocultar la lista de marcas",
+  "Shows or hides your pin list while you play.": "Muestra u oculta tu lista de marcas mientras juegas.",
   "hud": {
-    "panel": "Panel de Zelda Notes Native",
-    "pins": "Marcas de Zelda Notes Native",
-    "notice": "Aviso de Zelda Notes Native",
-    "reading": "Datos del mapa de Zelda Notes Native"
+    "panel": "Panel del mapa en pausa",
+    "pins": "Lista de marcas",
+    "notice": "Avisos emergentes",
+    "reading": "Leyendo datos del mapa"
   },
   "icons": {
     "on": {
@@ -2807,5 +2813,155 @@
     "WeirdEgg": "Huevo extraño",
     "ZoraTunic": "Sayo zora",
     "ZorasSapphire": "Zafiro Zora"
+  },
+  "debug": {
+    "elsewhere": "Fallos, el registro y la gráfica de cuadros: el inspector de mods (F8).",
+    "report": {
+      "l": "Escribir un informe en el registro",
+      "h": "Pone lo que muestra esta página en el registro del juego como un solo bloque, para un reporte de errores. Sin rutas de archivos.",
+      "done": "Escrito en el registro.",
+      "title": "Zelda Notes Native: informe"
+    },
+    "tabs": {
+      "map": "Este mapa",
+      "data": "Datos del mapa",
+      "pins": "Marcas"
+    },
+    "tile": {
+      "script": "Tiempo de script",
+      "data": "Datos del mapa",
+      "map": "Este mapa",
+      "pins": "Marcas",
+      "navi": "Navi",
+      "permissions": "Permisos"
+    },
+    "data": {
+      "ready": "Listos",
+      "reading": "Leyendo {done} %",
+      "failed": "Error",
+      "waiting": "Aún no leídos",
+      "counts": "{records} entradas, {pages} páginas",
+      "saved": "Una copia guardada, de un inicio anterior.",
+      "read": "Leídos del juego en este inicio.",
+      "why": {
+        "none": "Aún no había una copia guardada.",
+        "game": "Cambió el juego, Longshot, el idioma o los archivos de un mod.",
+        "mod": "Cambió el constructor de mapas del mod.",
+        "broken": "La copia guardada no estaba completa.",
+        "asked": "Se pidió en esta página.",
+        "unreadable": "Longshot se negó a devolver la copia guardada."
+      },
+      "partial": "El juego no dio todo: se usan en este inicio, no se guardan.",
+      "took": "Leídos en {s} s.",
+      "stopped": "Detenido: {error}",
+      "names": "Los nombres del juego: {read} de {all}.",
+      "namesReading": "Los nombres del juego: {read} de {all}, aún leyendo.",
+      "unnamed": "Sin nombre: {ids}",
+      "again": {
+        "l": "Volver a leer los datos del mapa",
+        "h": "Olvida la copia guardada y lee ahora los datos del mapa del juego, como en un primer inicio."
+      },
+      "readingNow": "Leyendo"
+    },
+    "map": {
+      "none": "No hay ningún mapa abierto: abre el mapa en pausa o juega en una zona.",
+      "name": "{name} ({page})",
+      "floor": "{name}, piso {n} desde abajo",
+      "screen": {
+        "pause": "El mapa en pausa",
+        "minimap": "El minimapa"
+      },
+      "icons": "{n} iconos, {refused} rechazados",
+      "refused": "Longshot rechazó los últimos marcadores de esta pantalla.",
+      "head": {
+        "kind": "Tipo",
+        "page": "En la página",
+        "shown": "Visibles",
+        "done": "Hechos",
+        "hidden": "Ocultos"
+      },
+      "game": "Los iconos propios del juego en esta página",
+      "gameNone": "El juego aún no ha dado iconos para esta página.",
+      "gameIcon": "{kind}: {shown} visibles, {hidden} ocultos",
+      "gameKinds": {
+        "chest": "Cofres",
+        "skull": "Skulltulas doradas",
+        "heart": "Piezas de corazón",
+        "boss": "Sala del jefe",
+        "tablet": "Tablillas",
+        "facility": "Lugares",
+        "other": "Otros"
+      },
+      "totals": {
+        "on": "Contadores: con totales",
+        "off": "Contadores: como los del juego"
+      },
+      "refusals": "Rechazos de Longshot",
+      "noRefusals": "Longshot no ha rechazado nada.",
+      "every": {
+        "l": "Mostrar todos los iconos de esta página",
+        "h": "Una tabla con los iconos de la página, {n} como máximo, con el ajuste que decide cada uno."
+      },
+      "cols": {
+        "name": "Nombre",
+        "kind": "Tipo",
+        "floor": "Piso",
+        "done": "Hecho",
+        "pinned": "Marcado",
+        "setting": "Su ajuste"
+      },
+      "iconsOff": "Los iconos del mod están desactivados",
+      "otherAge": "Solo en la otra edad"
+    },
+    "pins": {
+      "head": {
+        "area": "Zona",
+        "pins": "Marcas",
+        "done": "Hechas"
+      },
+      "none": "No hay marcas.",
+      "dropped": "{n} marcas quitadas al cargar: su página o su lugar ya no existe.",
+      "here": "{n} en esta zona"
+    },
+    "navi": {
+      "ready": "Lista",
+      "waiting": "Esperando {s} s",
+      "silent": "Aún no ha dicho nada"
+    },
+    "permissions": {
+      "held": "{held} de {all}",
+      "all": "Todos concedidos",
+      "missing": "Faltan: {names}"
+    },
+    "more": "y {n} más",
+    "yes": "sí",
+    "no": "no",
+    "on": "Sí",
+    "off": "No",
+    "kinds": {
+      "skull": "Skulltula dorada",
+      "heart": "Pieza de corazón",
+      "chest": "Cofre",
+      "grotto": "Gruta",
+      "scrub": "Matorral deku",
+      "cow": "Vaca",
+      "gossip": "Piedra chismosa",
+      "bean": "Suelo de habichuela",
+      "poe": "Gran Poe",
+      "song": "Canción",
+      "warp": "Teletransporte",
+      "container": "Contenedor de corazón",
+      "thought": "Pensamiento de hada",
+      "silver": "Rupia plateada",
+      "gift": "Regalo",
+      "place": "Lugar"
+    },
+    "script": {
+      "measuring": "Midiendo…",
+      "ms": "{ms} ms",
+      "sub": "promedio {average} ms, máximo {most} ms",
+      "limits": "Aviso por encima de {warned} ms, se detiene por encima de {stopped} ms",
+      "counted": "{limits}. Mientras está abierta, el dibujo de esta página cuenta en el tiempo de script."
+    }
   }
 }
