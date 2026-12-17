@@ -1,9 +1,9 @@
 {
   "hud": {
-    "panel": "Info panel on the paused map",
-    "pins": "Pin list while you play",
-    "notice": "Notices for pins and map icons",
-    "reading": "Reading your game's map data"
+    "panel": "Paused map info panel",
+    "pins": "Pin list in play",
+    "notice": "Pop-up notices",
+    "reading": "Reading map data"
   },
   "icons": {
     "on": {
