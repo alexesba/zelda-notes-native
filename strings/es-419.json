@@ -1,0 +1,2811 @@
+{
+  "hud": {
+    "panel": "Panel de Zelda Notes Native",
+    "pins": "Marcas de Zelda Notes Native",
+    "notice": "Aviso de Zelda Notes Native",
+    "reading": "Datos del mapa de Zelda Notes Native"
+  },
+  "icons": {
+    "on": {
+      "t": "¡El mapa despierta!",
+      "l": "Los secretos de Hyrule vuelven a él"
+    },
+    "off": {
+      "t": "De vuelta al mapa de siempre",
+      "l": "Solo lo que el propio juego sabe"
+    }
+  },
+  "map": {
+    "skull": "Skulltula dorada",
+    "heart": "Pieza de corazón",
+    "chest": "Cofre",
+    "notCollected": "Aún sin recoger",
+    "closed": "Aún sin abrir",
+    "opened": "Abierto",
+    "found": "Encontrado",
+    "notFound": "Aún no encontrado",
+    "contains": "Contiene: {item}",
+    "unknown": "contenido desconocido",
+    "place": "Lugar",
+    "places": {
+      "0": "Sala del calabozo",
+      "1": "La Máscara Feliz",
+      "3": "Centro de entrenamiento gerudo",
+      "4": "Tienda bombuchu",
+      "5": "Carrera de Dampé",
+      "6": "Ranas",
+      "7": "Tiro con arco a caballo",
+      "8": "Búsqueda de cucos",
+      "9": "Carrera de caballos",
+      "11": "Fuente de la gran hada",
+      "13": "Tienda kokiri",
+      "14": "Tienda goron",
+      "15": "Tienda zora",
+      "16": "Tienda de pociones",
+      "17": "Tienda de pociones",
+      "18": "Bazar",
+      "19": "Bazar",
+      "20": "Tiro al blanco",
+      "21": "Tiro al blanco",
+      "22": "Bolos bombuchu",
+      "23": "Juego de los cofres",
+      "24": "Casa Skulltula",
+      "26": "Excursión de excavación de Dampé",
+      "27": "Juego de buceo",
+      "28": "Estanque de pesca",
+      "29": "Tienda de pociones de la abuela",
+      "30": "Coleccionista de Poes",
+      "31": "Skull Kid",
+      "32": "Hombre corredor",
+      "33": "Escenario de los deku",
+      "34": "Vendedor de habichuelas mágicas",
+      "35": "Carpintero",
+      "36": "Carpintero",
+      "37": "Carpintero",
+      "38": "Carpintero"
+    },
+    "grotto": "Gruta",
+    "nothingInside": "Dentro no queda nada que recoger",
+    "allDone": "Todo listo",
+    "doneOf": "{done} de {all} listos",
+    "areaTotal": {
+      "skull": "{area}: {found} de {total} Skulltulas doradas",
+      "heart": "{area}: {found} de {total} piezas de corazón"
+    },
+    "kinds": {
+      "cow": "Vaca",
+      "gossip": "Piedra chismosa",
+      "spirit": "Espíritu de hada",
+      "fairies": "Hadas",
+      "fountain": "Fuente de hadas",
+      "stage": "Escenario de los matorrales deku (enséñales máscaras)",
+      "bugs": "Insectos en la hierba",
+      "fish": "Peces"
+    },
+    "where": {
+      "kokiriBridge": "En el hueco junto al puente hacia la Llanura de Hyrule, al que se llega desde el Bosque Perdido (más allá del borde de este mapa)"
+    },
+    "thing": {
+      "scrub": "Matorral mercader",
+      "cow": "Vaca",
+      "gossip": "Piedra chismosa",
+      "bean": "Suelo blando para una habichuela mágica",
+      "poe": "Gran Poe",
+      "song": "Canción",
+      "warp": "Plataforma de teletransporte",
+      "container": "Contenedor de corazón",
+      "thought": "Pensamiento de hada",
+      "silver": "Rupia plateada",
+      "gift": "Regalos"
+    },
+    "thingState": {
+      "bean": {
+        "0": "Aún sin plantar",
+        "1": "Plantada"
+      },
+      "poe": {
+        "0": "Aún sin derrotar",
+        "1": "Derrotado"
+      },
+      "song": {
+        "0": "Aún sin aprender",
+        "1": "Aprendida"
+      },
+      "warp": {
+        "0": "Aún no sabes su canción",
+        "1": "Se puede usar: toca su canción"
+      },
+      "container": {
+        "0": "Aún sin tomar",
+        "1": "Tomado"
+      },
+      "thought": {
+        "0": "Aún sin leer",
+        "1": "Leído"
+      },
+      "gift": {
+        "0": "Aún no los tienes todos",
+        "1": "Todos recibidos"
+      }
+    },
+    "items": {
+      "Epona": "Epona"
+    },
+    "grave": "Tumba",
+    "masks": {
+      "skullMask": "Máscara de calavera",
+      "truthMask": "Máscara de la Verdad"
+    },
+    "shopClosed": "Aún no abre",
+    "soldOut": "agotado",
+    "needs": "Necesitas: {item}",
+    "age": {
+      "1": "Link niño",
+      "2": "Link adulto",
+      "3": "Link niño o adulto"
+    },
+    "pin": "Marcar",
+    "unpin": "Quitar marca",
+    "regions": {
+      "0": "Fondo del Pozo",
+      "1": "Cráter de la Montaña de la Muerte",
+      "2": "Sendero de la Montaña de la Muerte",
+      "3": "Coloso del Desierto",
+      "4": "Cueva de los Dodongos",
+      "5": "Templo del Fuego",
+      "6": "Templo del Bosque",
+      "7": "Castillo de Ganondorf",
+      "8": "Valle Gerudo",
+      "9": "Fortaleza Gerudo",
+      "10": "Ciudad Goron",
+      "11": "Cementerio",
+      "12": "Desierto Encantado",
+      "14": "Castillo de Hyrule",
+      "15": "Llanura de Hyrule",
+      "16": "Caverna de Hielo",
+      "17": "Entrañas de Jabu-Jabu",
+      "18": "Gran Árbol Deku",
+      "19": "Aldea Kakariko",
+      "20": "Bosque Kokiri",
+      "21": "Lago Hylia",
+      "22": "Rancho Lon Lon",
+      "23": "Bosque Perdido",
+      "24": "Mercado",
+      "25": "Santuario del bosque",
+      "27": "Templo de las Sombras",
+      "28": "Templo del Espíritu",
+      "29": "Templo del Agua",
+      "30": "Región de los Zora",
+      "31": "Fuente Zora",
+      "32": "Río Zora"
+    },
+    "metres": "{n} m",
+    "notice": {
+      "near": {
+        "t": "¡Oye! ¡Escucha!",
+        "l": "{name} está cerca"
+      },
+      "reached": {
+        "t": "¡Llegaste!",
+        "l": "{name}"
+      },
+      "done": {
+        "t": "¡Bien hecho!",
+        "l": "{name}"
+      }
+    },
+    "or": " o ",
+    "nightOnly": "Solo de noche",
+    "stillNeeds": "Aún necesitas: {item}",
+    "only": {
+      "1": "Solo Link niño",
+      "2": "Solo Link adulto"
+    },
+    "orFewest": "o lo que menos tenga Link",
+    "chestFewest": "Lo que menos tenga Link: bombas, nueces deku, magia, flechas o semillas deku",
+    "instead": "Si Link tiene {has}: {item}",
+    "reading": "Leyendo los datos del mapa de tu partida… {done}%"
+  },
+  "notes": {
+    "G1": {
+      "n": "Skulltula dorada - sala cerrada",
+      "h": "En la pared trasera izquierda de la primera sala cerrada.",
+      "r": "Llave pequeña"
+    },
+    "G2": {
+      "n": "Skulltula dorada - camino oculto",
+      "h": "Por el camino oculto de la segunda sala cerrada.",
+      "r": "Lentes de la verdad, palo deku"
+    },
+    "G3": {
+      "n": "Skulltula dorada - sala del Like Like",
+      "h": "En la pared este de la sala del Like Like.",
+      "r": "Lentes de la verdad"
+    },
+    "G7": {
+      "n": "Skulltula dorada - hoyo de insectos",
+      "h": "En el hoyo de insectos junto a la plataforma de teletransporte.",
+      "r": "Insectos en una botella, Bolero del fuego"
+    },
+    "G8": {
+      "n": "Skulltula dorada - caja de la entrada",
+      "h": "Rompe la caja del fondo en el pasillo de entrada al cráter."
+    },
+    "G9": {
+      "n": "Skulltula dorada - pared agrietada",
+      "h": "Vuela la pared agrietada del sendero entre Kakariko y la Cueva de los dodongos.",
+      "r": "Bombas"
+    },
+    "G10": {
+      "n": "Skulltula dorada - afuera de Ciudad Goron",
+      "h": "Destroza la roca del acantilado afuera de Ciudad Goron.",
+      "r": "Martillo Megatón"
+    },
+    "G11": {
+      "n": "Skulltula dorada - cima",
+      "h": "Destroza la roca junto a Biggoron, en lo alto del sendero.",
+      "r": "Martillo Megatón"
+    },
+    "G12": {
+      "n": "Skulltula dorada - hoyo de la Cueva de los dodongos",
+      "h": "En el hoyo de insectos justo afuera de la Cueva de los dodongos. Quita la roca con una flor bomba.",
+      "r": "Insectos en una botella"
+    },
+    "G13": {
+      "n": "Skulltula dorada - pared de roca",
+      "h": "En la pared de roca al norte del Templo del Espíritu. Solo de noche."
+    },
+    "G14": {
+      "n": "Skulltula dorada - viaje en la planta",
+      "h": "Sube en la flor de la habichuela mágica hasta la segunda roca. Solo de noche.",
+      "r": "Habichuela mágica"
+    },
+    "G15": {
+      "n": "Skulltula dorada - hoyo de insectos",
+      "h": "En el hoyo de insectos a la izquierda de la entrada del Templo del Espíritu.",
+      "r": "Insectos en una botella, Réquiem del espíritu"
+    },
+    "G16": {
+      "n": "Skulltula dorada - sala de bloques",
+      "h": "En la cámara lateral de la sala de bloques.",
+      "r": "Bombas"
+    },
+    "G17": {
+      "n": "Skulltula dorada - sala lateral",
+      "h": "En la sala lateral, detrás de una pared agrietada.",
+      "r": "Bombas"
+    },
+    "G18": {
+      "n": "Skulltula dorada - saliente del espantapájaros",
+      "h": "En el saliente sobre el pasillo de los dodongo bebé.",
+      "r": "Son del espantapájaros, gancho"
+    },
+    "G19": {
+      "n": "Skulltula dorada - sala del puente",
+      "h": "En la sala junto al puente colgante.",
+      "r": "Bombas"
+    },
+    "G20": {
+      "n": "Skulltula dorada - sala de la escalera",
+      "h": "En la pared de la sala de la escalera de flores bomba.",
+      "r": "Resortera de las Hadas"
+    },
+    "G26": {
+      "n": "Skulltula dorada - roca del martillo",
+      "h": "Detrás de la roca, en la segunda sala de losas voladoras.",
+      "r": "Martillo Megatón"
+    },
+    "G27": {
+      "n": "Skulltula dorada - sala de losas",
+      "h": "En la pared del fondo de la primera sala de losas voladoras.",
+      "r": "Canción del tiempo"
+    },
+    "G28": {
+      "n": "Skulltula dorada - laberinto de rocas",
+      "h": "En la esquina noreste del laberinto de rocas.",
+      "r": "Bombas"
+    },
+    "G29": {
+      "n": "Skulltula dorada - sala del cofre",
+      "h": "En la pared de la sala del cofre.",
+      "r": "Gancho"
+    },
+    "G30": {
+      "n": "Skulltula dorada - sala del espantapájaros",
+      "h": "En la pared de arriba de la sala del espantapájaros.",
+      "r": "Son del espantapájaros, gancho"
+    },
+    "G36": {
+      "n": "Skulltula dorada - pasillo torcido",
+      "h": "En la sala torcida, afuera de la sala del jefe."
+    },
+    "G37": {
+      "n": "Skulltula dorada - saliente del jardín",
+      "h": "En el saliente sobre el jardín.",
+      "r": "Gancho"
+    },
+    "G38": {
+      "n": "Skulltula dorada - sala principal",
+      "h": "Junto a la escalera norte de la sala principal.",
+      "r": "Gancho"
+    },
+    "G39": {
+      "n": "Skulltula dorada - jardín oeste",
+      "h": "En el balcón del jardín oeste.",
+      "r": "Son del espantapájaros, gancho"
+    },
+    "G40": {
+      "n": "Skulltula dorada - entrada",
+      "h": "En lo alto del árbol de enredaderas de la entrada.",
+      "r": "Gancho"
+    },
+    "G46": {
+      "n": "Skulltula dorada - portón",
+      "h": "Junto al portón en ruinas afuera del Castillo de Ganondorf.",
+      "r": "Gancho"
+    },
+    "G47": {
+      "n": "Skulltula dorada - campo de tiro a caballo",
+      "h": "Junto al blanco más lejano del campo de tiro a caballo. Solo de noche.",
+      "r": "Supergancho"
+    },
+    "G48": {
+      "n": "Skulltula dorada - puerta oeste",
+      "h": "En el hueco junto a la puerta del lado oeste de la fortaleza. Solo de noche.",
+      "r": "Pase gerudo"
+    },
+    "G49": {
+      "n": "Skulltula dorada - tienda de los carpinteros",
+      "h": "En la pared detrás de la tienda de los carpinteros. Solo de noche."
+    },
+    "G50": {
+      "n": "Skulltula dorada - arco del campamento",
+      "h": "En la columna del arco del campamento de los carpinteros. Solo de noche.",
+      "r": "Gancho"
+    },
+    "G51": {
+      "n": "Skulltula dorada - hoyo de insectos",
+      "h": "En el hoyo de insectos cerca de la guardia gerudo.",
+      "r": "Insectos en una botella"
+    },
+    "G52": {
+      "n": "Skulltula dorada - puente",
+      "h": "Debajo del puente de tablas a la entrada del valle. Solo de noche.",
+      "r": "Búmeran"
+    },
+    "G53": {
+      "n": "Skulltula dorada - adorno central",
+      "h": "En el adorno colgante del centro de la ciudad.",
+      "r": "Gancho"
+    },
+    "G54": {
+      "n": "Skulltula dorada - caja",
+      "h": "Dentro de una caja del piso de arriba, pasada la maraña de rocas.",
+      "r": "Bombas"
+    },
+    "G55": {
+      "n": "Skulltula dorada - detrás de la cabaña de Dampé",
+      "h": "En la cerca detrás de la cabaña de Dampé. Solo de noche.",
+      "r": "Búmeran"
+    },
+    "G56": {
+      "n": "Skulltula dorada - hoyo de insectos",
+      "h": "En el hoyo de insectos del cementerio, junto al árbol.",
+      "r": "Insectos en una botella"
+    },
+    "G57": {
+      "n": "Skulltula dorada - templo",
+      "h": "En la cámara de abajo del templo abandonado del desierto."
+    },
+    "G58": {
+      "n": "Skulltula dorada - árbol del patio",
+      "h": "Rueda contra el árbol del primer patio afuera del Castillo de Hyrule."
+    },
+    "G59": {
+      "n": "Skulltula dorada - gruta de la tormenta",
+      "h": "Toca la Canción de la tormenta cerca del castillo para abrir un hoyo y luego vuela la pared de adentro.",
+      "r": "Canción de la tormenta, búmeran, bombas"
+    },
+    "G60": {
+      "n": "Skulltula dorada - gruta del lago",
+      "h": "Abre con una bomba el hoyo al oeste de la entrada del Lago Hylia.",
+      "r": "Bombas, gancho"
+    },
+    "G61": {
+      "n": "Skulltula dorada - gruta del humedal",
+      "h": "Abre con una bomba el hoyo del humedal del sureste y mira adentro.",
+      "r": "Bombas"
+    },
+    "G62": {
+      "n": "Skulltula dorada - árbol solitario",
+      "h": "En el árbol solitario al oeste de la entrada del Bosque Kokiri."
+    },
+    "G63": {
+      "n": "Skulltula dorada - sala de las cuchillas",
+      "h": "En la pared a la izquierda de la puerta, en la sala de la cuchilla giratoria.",
+      "r": "Gancho"
+    },
+    "G64": {
+      "n": "Skulltula dorada - sala de la brújula",
+      "h": "En la columna de hielo de la sala de la brújula.",
+      "r": "Gancho"
+    },
+    "G65": {
+      "n": "Skulltula dorada - sala de bloques",
+      "h": "En la pared sobre la sala de bloques del oeste.",
+      "r": "Gancho"
+    },
+    "G69": {
+      "n": "Skulltula dorada - sala del mapa",
+      "h": "En las enredaderas frente al cofre del mapa."
+    },
+    "G70": {
+      "n": "Skulltula dorada - pasillo del octo",
+      "h": "En el pasillo que lleva al bigocto."
+    },
+    "G71": {
+      "n": "Skulltula dorada - sala central",
+      "h": "En la pared norte de la sala central.",
+      "r": "Búmeran"
+    },
+    "G72": {
+      "n": "Skulltula dorada - puerta del jefe",
+      "h": "En la columna afuera de la sala del jefe.",
+      "r": "Búmeran o resortera de las Hadas"
+    },
+    "G77": {
+      "n": "Skulltula dorada - rejas del sótano",
+      "h": "Detrás de las rejas a la izquierda del interruptor.",
+      "r": "Resortera de las Hadas"
+    },
+    "G78": {
+      "n": "Skulltula dorada - sala de la larva",
+      "h": "En las enredaderas de la sala lateral, junto a la sala de la larva de Gohma.",
+      "r": "Palo deku, resortera de las Hadas"
+    },
+    "G79": {
+      "n": "Skulltula dorada - enredaderas del sótano",
+      "h": "En la pared de enredaderas, después de caer por la telaraña.",
+      "r": "Resortera de las Hadas"
+    },
+    "G80": {
+      "n": "Skulltula dorada - sala de la brújula",
+      "h": "En la pared de la sala de la brújula."
+    },
+    "G85": {
+      "n": "Skulltula dorada - techo de la casa de Impa",
+      "h": "En la pared junto al techo de la casa de Impa.",
+      "r": "Gancho"
+    },
+    "G86": {
+      "n": "Skulltula dorada - obra",
+      "h": "En la pared de la obra, junto al corral de cucos. Solo de noche."
+    },
+    "G87": {
+      "n": "Skulltula dorada - puerta de la Casa Skulltula",
+      "h": "En la pared a la izquierda de la puerta de la Casa Skulltula. Solo de noche."
+    },
+    "G88": {
+      "n": "Skulltula dorada - árbol del pueblo",
+      "h": "En el árbol del centro del pueblo, cerca del hijo del capataz. Solo de noche."
+    },
+    "G89": {
+      "n": "Skulltula dorada - portón de la Montaña de la Muerte",
+      "h": "Detrás de la casa junto al portón de la Montaña de la Muerte. Solo de noche."
+    },
+    "G90": {
+      "n": "Skulltula dorada - torre de vigilancia",
+      "h": "En un costado de la torre de vigilancia. Solo de noche.",
+      "r": "Resortera de las Hadas"
+    },
+    "G91": {
+      "n": "Skulltula dorada - casa de las gemelas",
+      "h": "En la pared detrás de la casa de las gemelas. Solo de noche.",
+      "r": "Gancho"
+    },
+    "G92": {
+      "n": "Skulltula dorada - casa de los sabelotodo",
+      "h": "En el tronco detrás de la casa de los hermanos sabelotodo. Solo de noche."
+    },
+    "G93": {
+      "n": "Skulltula dorada - hoyo de la tienda",
+      "h": "En el hoyo de suelo blando detrás de la tienda kokiri. Suelta insectos para sacarla.",
+      "r": "Insectos en una botella"
+    },
+    "G94": {
+      "n": "Skulltula dorada - tanque del laboratorio",
+      "h": "Dentro de una caja en el fondo del tanque de buceo del laboratorio.",
+      "r": "Botas de hierro, sayo zora, gancho"
+    },
+    "G95": {
+      "n": "Skulltula dorada - cueva oculta",
+      "h": "En la cueva oculta, pasada la entrada que vigilan los tektites."
+    },
+    "G96": {
+      "n": "Skulltula dorada - árbol de la isla",
+      "h": "En lo alto del árbol de la isla central. Solo de noche.",
+      "r": "Supergancho"
+    },
+    "G97": {
+      "n": "Skulltula dorada - hoyo del laboratorio",
+      "h": "En el hoyo de insectos junto a la puerta del laboratorio del lago.",
+      "r": "Insectos en una botella"
+    },
+    "G98": {
+      "n": "Skulltula dorada - pared trasera del laboratorio",
+      "h": "En la pared de atrás, junto al puente del laboratorio. Solo de noche.",
+      "r": "Búmeran"
+    },
+    "G99": {
+      "n": "Skulltula dorada - árbol",
+      "h": "En el árbol detrás de la casa de Malon."
+    },
+    "G100": {
+      "n": "Skulltula dorada - torre",
+      "h": "En las enredaderas de la torre en ruinas. Solo de noche.",
+      "r": "Búmeran"
+    },
+    "G101": {
+      "n": "Skulltula dorada - ventana de la casa",
+      "h": "En la ventana del frente de la casa de Malon. Solo de noche.",
+      "r": "Resortera de las Hadas o búmeran"
+    },
+    "G102": {
+      "n": "Skulltula dorada - hoyo del claro",
+      "h": "En el hoyo de insectos del claro de los matorrales deku.",
+      "r": "Insectos en una botella"
+    },
+    "G103": {
+      "n": "Skulltula dorada - hoyo de insectos",
+      "h": "En un hoyo de suelo blando del Bosque Perdido.",
+      "r": "Insectos en una botella"
+    },
+    "G105": {
+      "n": "Skulltula dorada - almacén",
+      "h": "Rompe la caja del almacén de la Ciudadela de Hyrule."
+    },
+    "G106": {
+      "n": "Skulltula dorada - pared del laberinto",
+      "h": "En la pared sobre el laberinto de los moblin.",
+      "r": "Gancho"
+    },
+    "G107": {
+      "n": "Skulltula dorada - sala de la vasija calavera",
+      "h": "En la sala de la vasija calavera que gira.",
+      "r": "Bombas"
+    },
+    "G108": {
+      "n": "Skulltula dorada - muelle",
+      "h": "A la izquierda del espantapájaros, en el muelle.",
+      "r": "Son del espantapájaros, supergancho"
+    },
+    "G109": {
+      "n": "Skulltula dorada - sala del ventilador",
+      "h": "En la pared del pozo sin fondo de la sala del ventilador.",
+      "r": "Botas voladoras, botas de hierro, supergancho"
+    },
+    "G110": {
+      "n": "Skulltula dorada - sala de la trituradora",
+      "h": "En la esquina noreste de la sala de la trituradora de pinchos.",
+      "r": "Supergancho"
+    },
+    "G111": {
+      "n": "Skulltula dorada - sala de la guadaña",
+      "h": "En la pared del fondo de la sala de la guadaña invisible."
+    },
+    "G117": {
+      "n": "Skulltula dorada - sala de la roca rodante",
+      "h": "En el rincón noroeste de la sala de la roca rodante.",
+      "r": "Canción del tiempo"
+    },
+    "G118": {
+      "n": "Skulltula dorada - sala del diamante plateado",
+      "h": "En la sala del diamante plateado.",
+      "r": "Búmeran"
+    },
+    "G119": {
+      "n": "Skulltula dorada - base de la estatua",
+      "h": "En la base de la estatua de la sala del coloso."
+    },
+    "G120": {
+      "n": "Skulltula dorada - saliente del espantapájaros",
+      "h": "En el saliente junto al espantapájaros, en la sala del coloso.",
+      "r": "Son del espantapájaros, gancho"
+    },
+    "G121": {
+      "n": "Skulltula dorada - pasillo",
+      "h": "Sobre la puerta del pasillo.",
+      "r": "Búmeran"
+    },
+    "G127": {
+      "n": "Skulltula dorada - bajo la torre",
+      "h": "Debajo de la torre central, pasada la reja.",
+      "r": "Botas de hierro, gancho"
+    },
+    "G128": {
+      "n": "Skulltula dorada - cascada",
+      "h": "Detrás de la cascada del pasillo de la gran llave.",
+      "r": "Supergancho"
+    },
+    "G129": {
+      "n": "Skulltula dorada - pared que se vuela",
+      "h": "Detrás de una pared que se vuela con una bomba.",
+      "r": "Botas de hierro, bombas"
+    },
+    "G130": {
+      "n": "Skulltula dorada - río",
+      "h": "En un recodo bajo el agua del río de remolinos.",
+      "r": "Supergancho"
+    },
+    "G131": {
+      "n": "Skulltula dorada - techo de la torre",
+      "h": "En una esquina del techo de la torre central.",
+      "r": "Supergancho"
+    },
+    "G137": {
+      "n": "Skulltula dorada - cascada",
+      "h": "En lo alto de la cascada, a la izquierda del juego de buceo.",
+      "r": "Gancho"
+    },
+    "G138": {
+      "n": "Skulltula dorada - cueva",
+      "h": "En las enredaderas de arriba de la cueva oculta de la Skulltula. Solo de noche.",
+      "r": "Guantes de plata, lentes de la verdad"
+    },
+    "G139": {
+      "n": "Skulltula dorada - ruinas",
+      "h": "En la pared frente a la rampa de las ruinas. Solo de noche.",
+      "r": "Búmeran"
+    },
+    "G140": {
+      "n": "Skulltula dorada - árbol dorado",
+      "h": "En el árbol afuera de la fuente de la gran hada."
+    },
+    "G141": {
+      "n": "Skulltula dorada - viaje en la planta",
+      "h": "Sube en la flor de la habichuela mágica del centro del río. Solo de noche.",
+      "r": "Habichuela mágica, gancho"
+    },
+    "G142": {
+      "n": "Skulltula dorada - entrada de la Región de los zora",
+      "h": "En la pared noroeste, junto a la entrada de la Región de los zora. Solo de noche.",
+      "r": "Gancho"
+    },
+    "G143": {
+      "n": "Skulltula dorada - hoyo de insectos",
+      "h": "En el hoyo de insectos junto al vendedor de habichuelas mágicas. Nuevo en el remake.",
+      "r": "Insectos en una botella"
+    },
+    "G144": {
+      "n": "Skulltula dorada - columna",
+      "h": "Detrás de la columna de piedra al final del río. Solo de noche."
+    },
+    "H1": {
+      "n": "Pieza de corazón - acantilado",
+      "h": "Baja por la red del acantilado que queda de frente al entrar al cráter desde el sendero."
+    },
+    "H2": {
+      "n": "Pieza de corazón - volcán",
+      "h": "Planta una habichuela mágica junto a la plataforma de teletransporte siendo Link niño y, de adulto, sube en la flor hasta la pieza que está entre el humo.",
+      "r": "Habichuela mágica, Bolero del fuego"
+    },
+    "H3": {
+      "n": "Pieza de corazón - matorral mercader",
+      "h": "Cómprasela al matorral mercader del saliente de abajo, a la izquierda.",
+      "r": "100 rupias"
+    },
+    "H4": {
+      "n": "Pieza de corazón - sobre la Cueva de los dodongos",
+      "h": "En una abertura sobre la entrada de la Cueva de los dodongos. Sube en la flor de la habichuela mágica plantada justo afuera.",
+      "r": "Habichuela mágica"
+    },
+    "H5": {
+      "n": "Pieza de corazón - arco de roca",
+      "h": "En el arco de roca cerca del Templo del Espíritu. Planta una habichuela mágica siendo Link niño y sube en la flor de adulto.",
+      "r": "Habichuela mágica, Réquiem del espíritu"
+    },
+    "H6": {
+      "n": "Pieza de corazón - tiro a caballo",
+      "h": "Consigue 1000 puntos o más en el tiro con arco a caballo de las gerudo.",
+      "r": "Epona, Arco de las Hadas"
+    },
+    "H7": {
+      "n": "Pieza de corazón - tejado",
+      "h": "En un cofre del tejado más alto de la fortaleza.",
+      "r": "Supergancho, o el gancho con el Son del espantapájaros"
+    },
+    "H8": {
+      "n": "Pieza de corazón - cascada",
+      "h": "Detrás de la cascada: baja al saliente de abajo y sigue el camino hacia el norte."
+    },
+    "H9": {
+      "n": "Pieza de corazón - saliente",
+      "h": "En un saliente pequeño del acantilado del fondo, a la izquierda del puente. Planea hasta allá con un cuco.",
+      "r": "Cuco"
+    },
+    "H10": {
+      "n": "Pieza de corazón - vasija giratoria",
+      "h": "Enciende las antorchas alrededor de la vasija grande y deja caer una bomba encendida desde arriba para que se detenga en la cara correcta.",
+      "r": "Bombas o una flor bomba"
+    },
+    "H11": {
+      "n": "Pieza de corazón - carrera de Dampé",
+      "h": "Vuelve a correr contra Dampé por su tumba y termina en menos de un minuto."
+    },
+    "H12": {
+      "n": "Pieza de corazón - tumba",
+      "h": "De noche, jala la lápida más al sur de la fila de la derecha y déjate caer. El cofre está ahí mismo, sin canción ni enemigos."
+    },
+    "H13": {
+      "n": "Pieza de corazón - saliente",
+      "h": "En las ruinas altas del cementerio. Planta una habichuela mágica en ese suelo siendo Link niño y sube en la flor de adulto.",
+      "r": "Habichuela mágica"
+    },
+    "H14": {
+      "n": "Pieza de corazón - excavación de Dampé",
+      "h": "De noche, págale a Dampé para que cave en el suelo blando del cementerio hasta que saque algo duro.",
+      "r": "10 rupias por excavación"
+    },
+    "H15": {
+      "n": "Pieza de corazón - cofre oculto",
+      "h": "Un cofre bajo unas rocas grandes, cerca del arco del Valle Gerudo. Lee la nota de hada siendo Link adulto y recógela siendo Link niño.",
+      "r": "Nota de hada"
+    },
+    "H16": {
+      "n": "Pieza de corazón - matorral mercader",
+      "h": "Abre con una bomba el hoyo oculto justo afuera de la Ciudadela de Hyrule y cómprasela al matorral mercader. De adulto, él ya habrá vendido la pieza de corazón. Una nota de hada en el árbol da la contraseña, y con ella puedes comprar la pieza siendo Link niño.",
+      "r": "Bombas, 100 rupias con Link adulto, y después"
+    },
+    "H17": {
+      "n": "Pieza de corazón - Casa Skulltula",
+      "h": "El premio por llevar 50 símbolos a la familia maldita de la Casa Skulltula.",
+      "r": "50 símbolos"
+    },
+    "H18": {
+      "n": "Pieza de corazón - techo de la tienda de pociones",
+      "h": "Habla con el hombre sentado en el techo azul junto al molino. Planea con un cuco o engancha las enredaderas.",
+      "r": "Cuco o gancho"
+    },
+    "H19": {
+      "n": "Pieza de corazón - tejado",
+      "h": "En el tejado donde te deja Kaepora Gaebora después de bajarte volando desde la Montaña de la Muerte."
+    },
+    "H20": {
+      "n": "Pieza de corazón - molino",
+      "h": "En el saliente de adentro del molino, al que se llega desde la plataforma que gira.",
+      "r": "Gancho (de la carrera de Dampé)"
+    },
+    "H21": {
+      "n": "Pieza de corazón - buceo del laboratorio",
+      "h": "Bucea hasta el fondo del tanque del laboratorio y habla con el investigador.",
+      "r": "Escama de oro"
+    },
+    "H22": {
+      "n": "Pieza de corazón - tejado del laboratorio",
+      "h": "Encima de la torre del laboratorio. Sube en la flor de la habichuela mágica plantada afuera.",
+      "r": "Habichuela mágica"
+    },
+    "H23": {
+      "n": "Pieza de corazón - estanque de pesca",
+      "h": "Pesca un pez grande (de unos 55 cm o más) en el estanque y enséñaselo al dueño.",
+      "r": "20 rupias"
+    },
+    "H24": {
+      "n": "Pieza de corazón - torre",
+      "h": "Dentro de la torre del rancho: mueve las cajas y gatea por el hueco hasta una sala oculta."
+    },
+    "H25": {
+      "n": "Pieza de corazón - Skull Kid",
+      "h": "Párate en el tocón cerca de la entrada del Bosque Kokiri y tócale la Canción de Saria al Skull Kid.",
+      "r": "Ocarina de las Hadas, Canción de Saria"
+    },
+    "H26": {
+      "n": "Pieza de corazón - juego de memoria",
+      "h": "Gana tres rondas seguidas del juego de memoria de ocarina de los Skull Kids, cerca del árbol de la diana.",
+      "r": "Ocarina de las hadas"
+    },
+    "H27": {
+      "n": "Pieza de corazón - perro perdido",
+      "h": "De noche, encuentra al perro blanco Richard en la Ciudadela de Hyrule y llévalo con su dueña del callejón."
+    },
+    "H28": {
+      "n": "Pieza de corazón - bolera bombuchu",
+      "h": "Uno de los premios de la bolera bombuchu.",
+      "r": "Bombuchus, 30 rupias por partida"
+    },
+    "H29": {
+      "n": "Pieza de corazón - tienda de cofres",
+      "h": "Un premio del juego de la tienda de cofres, que abre de noche. Los lentes de la verdad lo ponen fácil.",
+      "r": "10 rupias por partida"
+    },
+    "H30": {
+      "n": "Pieza de corazón - antorchas",
+      "h": "Enciende todas las antorchas alrededor de la cascada para que aparezca un cofre.",
+      "r": "Palo deku"
+    },
+    "H31": {
+      "n": "Pieza de corazón - fondo",
+      "h": "En el fondo de la fuente, cerca de la entrada de la Caverna de hielo.",
+      "r": "Botas de hierro, sayo zora"
+    },
+    "H32": {
+      "n": "Pieza de corazón - hielo",
+      "h": "En la plataforma de hielo flotante más lejana de la fuente congelada."
+    },
+    "H33": {
+      "n": "Pieza de corazón - plataforma",
+      "h": "En una plataforma elevada a mitad del río. Planea hasta allá con el cuco del lado de la Llanura de Hyrule.",
+      "r": "Cuco"
+    },
+    "H34": {
+      "n": "Pieza de corazón - cascada",
+      "h": "En un saliente alto cerca de la cascada de lo alto del río. Sube con el cuco y planea al otro lado.",
+      "r": "Cuco"
+    },
+    "H35": {
+      "n": "Pieza de corazón - ranas (Canción de la tormenta)",
+      "h": "Tócales la Canción de la tormenta a las ranas del tronco.",
+      "r": "Canción de la tormenta"
+    },
+    "H36": {
+      "n": "Pieza de corazón - juego de ocarina de las ranas",
+      "h": "Gana el juego de ocarina de las ranas después de hacer crecer a las cinco con tus canciones.",
+      "r": "Todas las canciones que hayas aprendido"
+    },
+    "P1": {
+      "n": "Gran hada de la sabiduría",
+      "h": "Detrás de una roca grande.",
+      "x": {
+        "1": {
+          "n": "Don de la magia doble",
+          "h": "Toca el Arrullo de Zelda en la fuente de la gran hada y habla con ella."
+        }
+      }
+    },
+    "P2": {
+      "n": "Gran hada de Din",
+      "h": "Detrás de una pared que se vuela con una bomba.",
+      "x": {
+        "1": {
+          "n": "Fuego de Din",
+          "h": "Toca el Arrullo de Zelda en la fuente de la gran hada y habla con ella."
+        }
+      }
+    },
+    "P3": {
+      "n": "Gran hada de Nayru",
+      "h": "Detrás de una pared que se vuela con una bomba.",
+      "x": {
+        "1": {
+          "n": "Amor de Nayru",
+          "h": "Toca el Arrullo de Zelda en la fuente de la gran hada y habla con ella."
+        }
+      }
+    },
+    "P4": {
+      "n": "Gran hada del valor",
+      "h": "Detrás del pilar gigante, que se levanta con los guantes de oro.",
+      "x": {
+        "1": {
+          "n": "Don de la coraza doble",
+          "h": "Toca el Arrullo de Zelda en la fuente de la gran hada y habla con ella."
+        }
+      }
+    },
+    "P5": {
+      "n": "Centro de entrenamiento gerudo",
+      "h": "El centro de entrenamiento gerudo, junto a quien lo atiende."
+    },
+    "P6": {
+      "n": "Tiro con arco a caballo",
+      "h": "Dispara a los blancos desde Epona, en el campo de la Fortaleza gerudo.",
+      "x": {
+        "1": {
+          "n": "Mejora del carcaj",
+          "h": "Consigue el premio de la puntuación alta en el tiro a caballo."
+        }
+      }
+    },
+    "P7": {
+      "n": "Hombre corredor",
+      "h": "Corre contra él por la Llanura de Hyrule."
+    },
+    "P8": {
+      "n": "Tienda goron",
+      "h": "Vende bombas y sayos goron."
+    },
+    "P9": {
+      "n": "Carrera de Dampé",
+      "h": "Corre contra el fantasma de Dampé por su tumba."
+    },
+    "P10": {
+      "n": "Excursión de excavación",
+      "h": "La trepidante excursión de excavación de Dampé."
+    },
+    "P11": {
+      "n": "Gran hada del poder",
+      "h": "Por el pasadizo detrás de una pared que se vuela con una bomba.",
+      "x": {
+        "1": {
+          "n": "Medidor de magia",
+          "h": "Toca el Arrullo de Zelda en la fuente de la gran hada y habla con ella."
+        }
+      }
+    },
+    "P12": {
+      "n": "Galería de tiro de Kakariko",
+      "h": "El tiro al blanco de Kakariko, que se juega con el arco.",
+      "x": {
+        "1": {
+          "n": "Mejora del carcaj",
+          "h": "Gana el tiro al blanco de adulto."
+        }
+      }
+    },
+    "P13": {
+      "n": "Tienda de pociones de la abuela",
+      "h": "La abuela prepara pociones detrás de la tienda de pociones de Kakariko.",
+      "x": {
+        "1": {
+          "n": "Remedio raro",
+          "h": "Llévale el champiñón extraño a quien prepara las pociones antes de que se acabe el tiempo."
+        }
+      }
+    },
+    "P14": {
+      "n": "Bazar de Kakariko",
+      "h": "La tienda de la aldea Kakariko."
+    },
+    "P15": {
+      "n": "Tienda de pociones de Kakariko",
+      "h": "La tienda de pociones de Kakariko."
+    },
+    "P16": {
+      "n": "Casa Skulltula",
+      "h": "Trae símbolos aquí para romper la maldición de la familia y recibir premios.",
+      "x": {
+        "1": {
+          "n": "Broche resonante",
+          "h": "Llévale 20 símbolos a la familia."
+        },
+        "2": {
+          "n": "Bolsa gigante",
+          "h": "Llévale 30 símbolos a la familia."
+        },
+        "3": {
+          "n": "Bolsa de adulto",
+          "h": "Llévale 10 símbolos a la familia."
+        }
+      }
+    },
+    "P17": {
+      "n": "Tienda kokiri",
+      "h": "Vende escudos deku, nueces deku, palos deku y más."
+    },
+    "P18": {
+      "n": "Estanque de pesca",
+      "h": "El estanque de pesca del Lago Hylia.",
+      "x": {
+        "1": {
+          "n": "Escama de oro",
+          "h": "De adulto, pesca un pez lo bastante grande y enséñaselo al hombre del estanque."
+        }
+      }
+    },
+    "P19": {
+      "n": "Carrera de caballos",
+      "h": "Corre contra Ingo alrededor del Rancho Lon Lon."
+    },
+    "P20": {
+      "n": "Juego del supercuco",
+      "h": "Encuentra los supercucos de Talon entre los demás.",
+      "x": {
+        "1": {
+          "n": "Botella - Talon",
+          "h": "Gana por primera vez el juego del supercuco de Talon en el Rancho Lon Lon y te da una botella de leche. Los premios siguientes rellenan una botella que ya tengas."
+        }
+      }
+    },
+    "P21": {
+      "n": "Escenario del bosque",
+      "h": "El escenario de los matorrales deku, por un hoyo en el suelo.",
+      "x": {
+        "1": {
+          "n": "Mejora de nueces deku",
+          "h": "Ponte la Máscara de la verdad ante el público del escenario del bosque."
+        },
+        "2": {
+          "n": "Mejora de palos deku",
+          "h": "Ponte la Máscara de calavera ante el público del escenario del bosque."
+        }
+      }
+    },
+    "P22": {
+      "n": "Skull Kid",
+      "h": "Toca la ocarina en un tocón del Bosque Perdido."
+    },
+    "P23": {
+      "n": "Tienda de espectros",
+      "h": "El coleccionista de Poes compra poes y grandes poes en botella.",
+      "x": {
+        "1": {
+          "n": "Botella - coleccionista de Poes",
+          "h": "Una botella vacía que da el coleccionista de Poes a cambio de grandes poes."
+        }
+      }
+    },
+    "P24": {
+      "n": "La Máscara Feliz",
+      "h": "Presta máscaras para venderlas por la tienda."
+    },
+    "P25": {
+      "n": "Tienda de pociones",
+      "h": "La tienda de pociones de la ciudadela.",
+      "x": {
+        "1": {
+          "n": "Botella - ciudadela",
+          "h": "Recibes una botella vacía durante la explicación de las botellas de la ciudadela."
+        }
+      }
+    },
+    "P26": {
+      "n": "Juego de los cofres",
+      "h": "Elige los cofres correctos para ganar una pieza de corazón."
+    },
+    "P27": {
+      "n": "Tiro al blanco",
+      "h": "El tiro al blanco de la ciudadela, que se juega con la resortera.",
+      "x": {
+        "1": {
+          "n": "Mejora de la bolsa de semillas deku",
+          "h": "Gana el tiro al blanco de niño."
+        }
+      }
+    },
+    "P28": {
+      "n": "Bazar",
+      "h": "La tienda de la ciudadela."
+    },
+    "P29": {
+      "n": "Bolos bombuchu",
+      "h": "Lanza bombuchus por los blancos para ganar premios.",
+      "x": {
+        "1": {
+          "n": "Mejora del saco de bombas",
+          "h": "Gana el premio del saco de bombas en la bolera bombuchu."
+        }
+      }
+    },
+    "P30": {
+      "n": "Tienda bombuchu",
+      "h": "Vende bombuchus."
+    },
+    "P31": {
+      "n": "Tienda zora",
+      "h": "Vende peces, flechas y sayos zora."
+    },
+    "P32": {
+      "n": "Juego de buceo",
+      "h": "Bucea por las rupias que tira un zora.",
+      "x": {
+        "1": {
+          "n": "Escama de plata",
+          "h": "Gana el juego de buceo para conseguir la escama de plata."
+        }
+      }
+    },
+    "P33": {
+      "n": "Gran hada de Farore",
+      "h": "Detrás de una pared que se vuela con una bomba.",
+      "x": {
+        "1": {
+          "n": "Viento de Farore",
+          "h": "Toca el Arrullo de Zelda en la fuente de la gran hada y habla con ella."
+        }
+      }
+    },
+    "P34": {
+      "n": "Vendedor de habichuelas",
+      "h": "Vende habichuelas mágicas.",
+      "x": {
+        "1": {
+          "n": "Habichuelas mágicas",
+          "h": "Cómprale habichuelas mágicas al vendedor."
+        }
+      }
+    },
+    "P35": {
+      "n": "Rumor 65 de las piedras chismosas - ranas",
+      "h": "Tócales canciones a las ranas del tronco."
+    },
+    "C1": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C2": {
+      "n": "Cofre grande - lentes de la verdad"
+    },
+    "C3": {
+      "n": "Cofre - rupia azul"
+    },
+    "C4": {
+      "n": "Cofre - rupia azul"
+    },
+    "C5": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C6": {
+      "n": "Cofre - rupia roja"
+    },
+    "C7": {
+      "n": "Cofre - escudo deku",
+      "h": "Guarda otra cosa si ya tienes uno."
+    },
+    "C8": {
+      "n": "Cofre - rupia azul"
+    },
+    "C9": {
+      "n": "Cofre - rupia roja"
+    },
+    "C10": {
+      "n": "Cofre grande - brújula"
+    },
+    "C11": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "C12": {
+      "n": "Cofre invisible - rupia púrpura",
+      "r": "Lentes de la verdad"
+    },
+    "C18": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C19": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "C20": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "C21": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C22": {
+      "n": "Cofre grande - guantes de plata"
+    },
+    "C23": {
+      "n": "Cofre grande - escudo espejo"
+    },
+    "C24": {
+      "n": "Cofre - rupia azul"
+    },
+    "C25": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C26": {
+      "n": "Cofre - rupia roja"
+    },
+    "C27": {
+      "n": "Cofre grande - brújula"
+    },
+    "C28": {
+      "n": "Cofre - escudo deku",
+      "h": "Guarda otra cosa si ya tienes uno."
+    },
+    "C29": {
+      "n": "Cofre - escudo deku",
+      "h": "Guarda otra cosa si ya tienes uno."
+    },
+    "C30": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "C31": {
+      "n": "Cofre grande - saco de bombas"
+    },
+    "C32": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "C33": {
+      "n": "Cofre de la gran llave"
+    },
+    "C34": {
+      "n": "Cofre - rupia roja"
+    },
+    "C35": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C36": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C37": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C38": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C39": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C40": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C41": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C42": {
+      "n": "Cofre grande - brújula"
+    },
+    "C43": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C44": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C45": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C46": {
+      "n": "Cofre - rupia roja"
+    },
+    "C47": {
+      "n": "Cofre - rupia roja"
+    },
+    "C48": {
+      "n": "Cofre grande - Martillo Megatón"
+    },
+    "C62": {
+      "n": "Cofre - 10 flechas"
+    },
+    "C63": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C64": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C65": {
+      "n": "Cofre"
+    },
+    "C66": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C67": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C68": {
+      "n": "Cofre grande - Arco de las Hadas"
+    },
+    "C69": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C70": {
+      "n": "Cofre grande - brújula"
+    },
+    "C71": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C72": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C73": {
+      "n": "Cofre de la gran llave"
+    },
+    "C87": {
+      "n": "Cofre - rupia roja"
+    },
+    "C91": {
+      "n": "Cofre - flecha de hielo",
+      "h": "Dentro del centro de entrenamiento gerudo. Se muestra en la entrada porque este calabozo todavía no tiene dibujo en el mapa."
+    },
+    "C128": {
+      "n": "Cofre - rupia verde"
+    },
+    "C129": {
+      "n": "Cofre - rupia roja",
+      "h": "Hacen falta los lentes de la verdad para verlo."
+    },
+    "C130": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "C131": {
+      "n": "Cofre - rupia roja"
+    },
+    "C132": {
+      "n": "Cofre - rupia roja",
+      "h": "Hacen falta los lentes de la verdad para verlo."
+    },
+    "C133": {
+      "n": "Cofre - rupia verde"
+    },
+    "C134": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C135": {
+      "n": "Cofre - rupia roja"
+    },
+    "C136": {
+      "n": "Cofre - rupia azul"
+    },
+    "C137": {
+      "n": "Cofre - rupia azul"
+    },
+    "C138": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C139": {
+      "n": "Cofre - escudo hyliano",
+      "h": "Contiene otro premio si ya tienes el equipo."
+    },
+    "C140": {
+      "n": "Cofre - gancho",
+      "h": "Dentro de la tumba de Dampé. Se muestra en la entrada de la carrera que sí está en el mapa, porque el interior no se dibuja en el mapa del mundo."
+    },
+    "C143": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "C144": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C145": {
+      "n": "Cofre - rupia roja"
+    },
+    "C146": {
+      "n": "Cofre - rupia roja"
+    },
+    "C147": {
+      "n": "Cofre grande - brújula"
+    },
+    "C148": {
+      "n": "Cofre - rupia roja"
+    },
+    "C149": {
+      "n": "Serenata del agua",
+      "h": "Sheik te enseña esta canción de teletransporte en la Caverna de hielo, después de conseguir las botas de hierro."
+    },
+    "C150": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C156": {
+      "n": "Cofre - guantes de oro",
+      "h": "Dentro del Castillo de Ganondorf. Se muestra en la entrada porque este calabozo todavía no tiene dibujo en el mapa."
+    },
+    "C164": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C165": {
+      "n": "Cofre - rupia roja"
+    },
+    "C166": {
+      "n": "Cofre grande - brújula"
+    },
+    "C167": {
+      "n": "Cofre grande - búmeran"
+    },
+    "C172": {
+      "n": "Cofre - tres palos deku"
+    },
+    "C173": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C174": {
+      "n": "Cofre grande - resortera de las Hadas"
+    },
+    "C175": {
+      "n": "Cofre - tres nueces deku"
+    },
+    "C176": {
+      "n": "Cofre grande - brújula"
+    },
+    "C177": {
+      "n": "Cofre - tres nueces deku"
+    },
+    "C186": {
+      "n": "Cofre - rupia azul"
+    },
+    "C187": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C188": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C189": {
+      "n": "Cofre - rupia verde"
+    },
+    "C190": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C191": {
+      "n": "Cofre - rupia verde"
+    },
+    "C192": {
+      "n": "Cofre - rupia azul"
+    },
+    "C193": {
+      "n": "Cofre - rupia azul"
+    },
+    "C194": {
+      "n": "Cofre - rupia azul"
+    },
+    "C195": {
+      "n": "Cofre - espada kokiri"
+    },
+    "C196": {
+      "n": "Cofre - rupia roja"
+    },
+    "C197": {
+      "n": "Cofre - rupia roja"
+    },
+    "C198": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "C199": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C200": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "C201": {
+      "n": "Cofre - frasco mágico grande"
+    },
+    "C202": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C203": {
+      "n": "Cofre de la gran llave"
+    },
+    "C204": {
+      "n": "Cofre invisible - bulbo mercader",
+      "r": "Lentes de la verdad"
+    },
+    "C205": {
+      "n": "Cofre - rupia verde"
+    },
+    "C206": {
+      "n": "Cofre invisible - llave pequeña",
+      "r": "Lentes de la verdad"
+    },
+    "C207": {
+      "n": "Cofre - rupia roja"
+    },
+    "C208": {
+      "n": "Cofre - rupia roja"
+    },
+    "C209": {
+      "n": "Cofre invisible - rupia roja",
+      "r": "Lentes de la verdad"
+    },
+    "C210": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C211": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C212": {
+      "n": "Cofre grande - brújula"
+    },
+    "C213": {
+      "n": "Cofre grande - botas voladoras"
+    },
+    "C214": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C236": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C237": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C238": {
+      "n": "Cofre - escudo deku",
+      "h": "Guarda otra cosa si ya tienes uno."
+    },
+    "C239": {
+      "n": "Cofre grande - brújula"
+    },
+    "C240": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C241": {
+      "n": "Cofre - cinco bombuchus"
+    },
+    "C242": {
+      "n": "Cofre - cinco bombas"
+    },
+    "C243": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C244": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C245": {
+      "n": "Cofre invisible - rupia roja",
+      "r": "Lentes de la verdad"
+    },
+    "C246": {
+      "n": "Cofre invisible - rupia roja",
+      "r": "Lentes de la verdad"
+    },
+    "C247": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C248": {
+      "n": "Cofre de la gran llave"
+    },
+    "C249": {
+      "n": "Cofre - cinco bombas"
+    },
+    "C268": {
+      "n": "Cofre - rupia roja"
+    },
+    "C269": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C270": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C271": {
+      "n": "Cofre de la gran llave"
+    },
+    "C272": {
+      "n": "Cofre grande - brújula"
+    },
+    "C273": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C274": {
+      "n": "Cofre - llave pequeña"
+    },
+    "C275": {
+      "n": "Cofre grande - mapa del calabozo"
+    },
+    "C276": {
+      "n": "Cofre grande - supergancho"
+    },
+    "C283": {
+      "n": "Cofre - rupia púrpura"
+    },
+    "C284": {
+      "n": "Cofre - bulbo mercader"
+    },
+    "Q2": {
+      "in": {
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q4": {
+      "in": {
+        "cow": {
+          "h": "Toca la Canción de Epona para conseguir leche."
+        },
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q14": {
+      "in": {
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q16": {
+      "in": {
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q17": {
+      "in": {
+        "cow": {
+          "h": "Toca la Canción de Epona para conseguir leche."
+        },
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q20": {
+      "in": {
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q23": {
+      "in": {
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q24": {
+      "in": {
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q33": {
+      "in": {
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q35": {
+      "in": {
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "Q37": {
+      "in": {
+        "gossip": {
+          "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+        }
+      }
+    },
+    "R1": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R2": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R3": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R4": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R5": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "B1": {
+      "n": "Matorral mercader",
+      "h": "Vende: poción verde, frasco mágico, bulbo mercader."
+    },
+    "T1": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "V1": {
+      "n": "Plataforma de teletransporte - Bolero del fuego",
+      "h": "Toca el Bolero del fuego para teletransportarte aquí."
+    },
+    "N1": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "M1": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "S1": {
+      "n": "Bolero del fuego",
+      "h": "Sheik te enseña esta canción de teletransporte en el Cráter de la Montaña de la Muerte."
+    },
+    "B2": {
+      "n": "Matorral mercader",
+      "h": "Vende: pieza de corazón."
+    },
+    "N2": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "M2": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "U1": {
+      "x": {
+        "1": {
+          "n": "Espada de Biggoron",
+          "h": "Completa el intercambio de Biggoron para recibir la espada reparada."
+        },
+        "2": {
+          "n": "Recibo de Biggoron",
+          "h": "Llévale las gotas a Biggoron antes de que se acabe el tiempo."
+        },
+        "3": {
+          "n": "Receta",
+          "h": "Llévale la espada rota a Biggoron."
+        }
+      }
+    },
+    "T2": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "V2": {
+      "n": "Plataforma de teletransporte - Réquiem del espíritu",
+      "h": "Toca el Réquiem del espíritu para teletransportarte aquí."
+    },
+    "N3": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "M3": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "T3": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "S2": {
+      "n": "Réquiem del espíritu",
+      "h": "Sheik te enseña esta canción de teletransporte al salir del Templo del Espíritu."
+    },
+    "K1": {
+      "n": "Contenedor de corazón - Rey Dodongo",
+      "h": "Aparece después de derrotar al Rey Dodongo."
+    },
+    "N4": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "B3": {
+      "n": "Matorral mercader"
+    },
+    "K2": {
+      "n": "Contenedor de corazón - Volvagia",
+      "h": "Aparece después de derrotar a Volvagia."
+    },
+    "T4": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "K3": {
+      "n": "Contenedor de corazón - Ganon fantasma",
+      "h": "Aparece después de derrotar a Ganon fantasma."
+    },
+    "T6": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "W1": {
+      "n": "Vaca",
+      "h": "Toca la Canción de Epona para conseguir leche."
+    },
+    "U2": {
+      "x": {
+        "1": {
+          "n": "Pase gerudo",
+          "h": "Rescata a los carpinteros presos para recibir el pase gerudo."
+        }
+      }
+    },
+    "N5": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "M4": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "U3": {
+      "x": {
+        "1": {
+          "n": "Espada goron rota",
+          "h": "Cambia la sierra del furtivo con el carpintero."
+        }
+      }
+    },
+    "W2": {
+      "n": "Vaca",
+      "h": "Toca la Canción de Epona para conseguir leche."
+    },
+    "N6": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N7": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "U4": {
+      "x": {
+        "1": {
+          "n": "Daga gigante",
+          "h": "Cómprale esta espada a Medigoron."
+        }
+      }
+    },
+    "U5": {
+      "x": {
+        "1": {
+          "n": "Sayo goron",
+          "h": "Detén al goron que rueda y habla con él de los goron y del Templo del Fuego."
+        }
+      }
+    },
+    "U6": {
+      "x": {
+        "1": {
+          "n": "Mejora del saco de bombas",
+          "h": "Detén al goron que rueda en el sitio correcto con una bomba. El premio mejora tu saco de bombas."
+        }
+      }
+    },
+    "U7": {
+      "x": {
+        "1": {
+          "n": "Brazalete goron",
+          "h": "Tócale la Canción de Saria a Darunia para recibir el brazalete."
+        }
+      }
+    },
+    "V3": {
+      "n": "Plataforma de teletransporte - Nocturno de la sombra",
+      "h": "Toca el Nocturno de la sombra para teletransportarte aquí."
+    },
+    "N8": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "T8": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "M5": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "S3": {
+      "n": "Canción del Sol",
+      "h": "Entra en la tumba de la familia real y lee la inscripción para aprender esta canción. Se muestra en la entrada de la tumba porque el interior no se dibuja en el mapa del mundo."
+    },
+    "N9": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N10": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "S4": {
+      "n": "Arrullo de Zelda",
+      "h": "Impa te enseña esta canción después de conocer a la princesa Zelda."
+    },
+    "T9": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "E1": {
+      "n": "Gran poe - al oeste del rancho",
+      "h": "Por fuera de la pared oeste del Rancho Lon Lon, más o menos a la altura de la torre de agua. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "E2": {
+      "n": "Gran poe - al este del rancho",
+      "h": "Junto a un tronco volteado que brilla, en el lado este del Rancho Lon Lon. Acércate desde el sur. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "E3": {
+      "n": "Gran poe - colina al sur del Bosque Kokiri",
+      "h": "En la ladera justo al sur del camino que entra al Bosque Kokiri. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "E4": {
+      "n": "Gran poe - al sur del rancho",
+      "h": "Al sur del Rancho Lon Lon, entre la cerca del rancho y el bosque de los matorrales deku, junto a una rama fantasmal con un farol. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "E5": {
+      "n": "Gran poe - camino del rancho",
+      "h": "Más adelante en el camino del Rancho Lon Lon, cerca de la entrada, junto a la cerca del farol morado. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "T10": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "E6": {
+      "n": "Gran poe - al suroeste del rancho",
+      "h": "Donde la parte seca del suroeste de la Llanura de Hyrule se junta con el pastizal, cerca de la torre en ruinas del Rancho Lon Lon. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "E7": {
+      "n": "Gran poe - cuesta del Valle Gerudo",
+      "h": "Al este del Valle Gerudo, junto al muro bajo que brilla en la cuesta de la entrada. Hay pájaros dando vueltas cerca. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "E8": {
+      "n": "Gran poe - humedal del Lago Hylia",
+      "h": "Al este de la entrada del Lago Hylia, junto a un árbol caído cerca del humedal. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "E9": {
+      "n": "Gran poe - foso del castillo",
+      "h": "A lo largo del foso, justo a la derecha de la salida de la Ciudadela de Hyrule. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "E10": {
+      "n": "Gran poe - letrero del camino del castillo",
+      "h": "Detrás del letrero de piedra de Hyrule, justo afuera de la Ciudadela de Hyrule, en el camino al Rancho Lon Lon. Monta a Epona y salta en el sitio para que aparezca, derríbalo de un flechazo y mételo en una botella. Véndeselo al coleccionista de Poes en la Ciudadela de Hyrule.",
+      "r": "Epona, Arco de las Hadas, una botella vacía"
+    },
+    "T11": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "T12": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "T13": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "T14": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi: \"¡Me encanta hacer arreglos bonitos con rupias! Sobre todo cuando las dejo flotando en charcos o dentro de agujeros del suelo... No me importa si alguien se las lleva cuando termino. Ya me divertí con las rupias, que las disfrute otro.\""
+    },
+    "T15": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "T16": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "T17": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "U8": {
+      "x": {
+        "1": {
+          "n": "Ocarina del Tiempo",
+          "h": "Recupera la ocarina que Zelda dejó en el agua afuera de la ciudadela."
+        }
+      }
+    },
+    "S5": {
+      "n": "Canción del tiempo",
+      "h": "Recupera la Ocarina del Tiempo para aprender la canción del mensaje de Zelda."
+    },
+    "T18": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "R26": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R27": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R28": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R29": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R30": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R31": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R32": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R33": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R34": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R35": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "S6": {
+      "n": "Serenata del agua",
+      "h": "Sheik te enseña esta canción de teletransporte en la Caverna de hielo, después de conseguir las botas de hierro."
+    },
+    "B4": {
+      "n": "Matorral mercader"
+    },
+    "K4": {
+      "n": "Contenedor de corazón - Barinade",
+      "h": "Aparece después de derrotar a Barinade."
+    },
+    "K5": {
+      "n": "Contenedor de corazón - Gohma",
+      "h": "Aparece después de derrotar a Gohma."
+    },
+    "W3": {
+      "n": "Vaca",
+      "h": "Toca la Canción de Epona para conseguir leche."
+    },
+    "U9": {
+      "x": {
+        "1": {
+          "n": "Cojiro",
+          "h": "Devuélvele el cuco de bolsillo ya despierto a la señora de los cucos."
+        },
+        "2": {
+          "n": "Huevo de Bolsillo",
+          "h": "Habla con la señora de los cucos siendo adulto."
+        }
+      }
+    },
+    "S7": {
+      "n": "Canción de la tormenta",
+      "h": "De adulto, enséñale la ocarina al músico de adentro del molino."
+    },
+    "S8": {
+      "n": "Nocturno de la sombra",
+      "h": "Sheik te enseña esta canción de teletransporte después del incendio de la aldea Kakariko."
+    },
+    "U10": {
+      "x": {
+        "1": {
+          "n": "Botella - señora de los cucos",
+          "h": "Vuelve a completar el juego de atrapar cucos de la señora, después del primer premio de rupia roja, para recibir una botella vacía."
+        }
+      }
+    },
+    "W4": {
+      "n": "Vaca - casa de Link",
+      "h": "El premio de Malon por conseguir a Epona. Toca la Canción de Epona para conseguir leche."
+    },
+    "N11": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N12": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N13": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "B5": {
+      "n": "Matorral mercader",
+      "h": "Vende: mejora de palos deku."
+    },
+    "N14": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "M6": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "U11": {
+      "x": {
+        "1": {
+          "n": "Ocarina de las hadas",
+          "h": "Saria te da esta ocarina al salir del Bosque Kokiri."
+        }
+      }
+    },
+    "V4": {
+      "n": "Plataforma de teletransporte - Serenata del agua",
+      "h": "Toca la Serenata del agua para teletransportarte aquí."
+    },
+    "N15": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N16": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "M7": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "U12": {
+      "x": {
+        "1": {
+          "n": "Supergotas oculares",
+          "h": "Llévale la rana de ojos saltones al laboratorio del lago."
+        }
+      }
+    },
+    "U13": {
+      "x": {
+        "1": {
+          "n": "Flechas de Fuego",
+          "h": "Dispara al sol que sale desde la plataforma de piedra del Lago Hylia."
+        }
+      }
+    },
+    "T19": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "S9": {
+      "n": "Son del espantapájaros",
+      "h": "De niño, tócale tu propia melodía al espantapájaros del Lago Hylia y vuélvela a tocar de adulto."
+    },
+    "U14": {
+      "x": {
+        "1": {
+          "n": "Botella - carta",
+          "h": "Una botella con una carta, encontrada bajo el agua del Lago Hylia."
+        }
+      }
+    },
+    "W5": {
+      "n": "Vaca",
+      "h": "Toca la Canción de Epona para conseguir leche."
+    },
+    "W6": {
+      "n": "Vaca",
+      "h": "Toca la Canción de Epona para conseguir leche."
+    },
+    "T20": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "T21": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "S10": {
+      "n": "Canción de Epona",
+      "h": "Enséñale la ocarina a Malon en el Rancho Lon Lon para aprender su canción."
+    },
+    "M8": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "M9": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "U15": {
+      "x": {
+        "1": {
+          "n": "Champiñón extraño",
+          "h": "Enséñale a Cojiro al hombre del Bosque Perdido."
+        }
+      }
+    },
+    "U16": {
+      "x": {
+        "1": {
+          "n": "Sierra del furtivo",
+          "h": "Lleva el remedio raro de vuelta al Bosque Perdido."
+        }
+      }
+    },
+    "B7": {
+      "n": "Matorral mercader",
+      "h": "Vende: corazones, frasco mágico."
+    },
+    "B8": {
+      "n": "Matorral mercader"
+    },
+    "U17": {
+      "x": {
+        "1": {
+          "n": "Mejora de la bolsa de semillas deku",
+          "h": "Acierta tres veces seguidas en el centro de la diana del Bosque Perdido para conseguir la mejora de la bolsa de semillas."
+        }
+      }
+    },
+    "V5": {
+      "n": "Plataforma de teletransporte - Preludio de la luz",
+      "h": "Dentro del Templo del Tiempo. Toca el Preludio de la luz para teletransportarte aquí."
+    },
+    "N17": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N18": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N19": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N20": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "U18": {
+      "x": {
+        "1": {
+          "n": "Flechas de Luz",
+          "h": "Vuelve al Templo del Tiempo después de despertar a los sabios. Se muestra en la entrada; el objeto se obtiene adentro."
+        }
+      }
+    },
+    "S11": {
+      "n": "Preludio de la luz",
+      "h": "Vuelve al Templo del Tiempo y Sheik te enseña esta canción de teletransporte. Se muestra en la entrada; la lección ocurre adentro."
+    },
+    "U19": {
+      "x": {
+        "1": {
+          "n": "Espada Maestra",
+          "h": "Saca la Espada Maestra de su pedestal dentro del Templo del Tiempo. Se muestra en la entrada; el objeto se obtiene adentro."
+        }
+      }
+    },
+    "V6": {
+      "n": "Plataforma de teletransporte - Minueto del bosque",
+      "h": "Toca el Minueto del bosque para teletransportarte aquí."
+    },
+    "N21": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N22": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N23": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "S12": {
+      "n": "Minueto del bosque",
+      "h": "Sheik te enseña esta canción de teletransporte en el Santuario del bosque."
+    },
+    "S13": {
+      "n": "Canción de Saria",
+      "h": "Saria te enseña esta canción en el Santuario del bosque."
+    },
+    "K6": {
+      "n": "Contenedor de corazón - Bongo Bongo",
+      "h": "Aparece después de derrotar a Bongo Bongo."
+    },
+    "B9": {
+      "n": "Matorral mercader",
+      "h": "Vende: poción verde, frasco mágico, bulbo mercader."
+    },
+    "R56": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R57": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R58": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R59": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R60": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "T22": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "R61": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R62": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R63": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R64": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R65": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R66": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R67": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R68": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R69": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R70": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R71": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R72": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R73": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R74": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R75": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R76": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R77": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R78": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R79": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R80": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "K7": {
+      "n": "Contenedor de corazón - Birova",
+      "h": "Aparece después de derrotar a Birova."
+    },
+    "R81": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R82": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R83": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R84": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "R85": {
+      "n": "Rupia plateada",
+      "h": "Junta las cinco de esta sala para abrir el camino."
+    },
+    "T23": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "K8": {
+      "n": "Contenedor de corazón - Morpha",
+      "h": "Aparece después de derrotar a Morpha."
+    },
+    "N25": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "U20": {
+      "x": {
+        "1": {
+          "n": "Sayo zora",
+          "h": "Descongela al Rey Zora con fuego azul y habla con él."
+        },
+        "2": {
+          "n": "Rana de ojos saltones",
+          "h": "Enséñale la receta al Rey Zora ya descongelado."
+        }
+      }
+    },
+    "N26": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N27": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N28": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "N29": {
+      "n": "Piedra chismosa",
+      "h": "Toca la ocarina aquí para invocar un espíritu de hada."
+    },
+    "M10": {
+      "n": "Suelo blando para una habichuela mágica",
+      "h": "Planta una habichuela mágica aquí de niño; de adulto crece y se vuelve una plataforma a la que subirse. Suelta insectos aquí para encontrar una Skulltula dorada."
+    },
+    "T24": {
+      "n": "Pensamiento de hada",
+      "h": "Lee los pensamientos del hada en este punto con Navi."
+    },
+    "B10": {
+      "n": "Matorral mercader",
+      "h": "Vende: pieza de corazón."
+    },
+    "B12": {
+      "n": "Matorral mercader",
+      "h": "Vende: semillas deku, frasco mágico."
+    },
+    "B13": {
+      "n": "Matorral mercader",
+      "h": "Vende: nueces deku, insectos, bulbo mercader."
+    },
+    "B14": {
+      "n": "Matorral mercader",
+      "h": "Vende: bombas, bombuchus."
+    },
+    "B15": {
+      "n": "Matorral mercader",
+      "h": "Vende: mejora de nueces deku."
+    },
+    "B16": {
+      "n": "Matorral mercader",
+      "h": "Vende: flechas, frasco mágico."
+    }
+  },
+  "page": {
+    "preset": {
+      "l": "Preajuste",
+      "h": "Un conjunto de iconos ya armado. Original: el mapa del propio juego. Coleccionables: las Skulltulas y los corazones que todavía te faltan. Todo: todos los iconos. Ayuda del 100 %: solo lo que queda por hacer. Si cambias algo de abajo, pasa a ser Personalizado.",
+      "vanilla": "Original",
+      "collectibles": "Coleccionables",
+      "everything": "Todo",
+      "helper": "Ayuda del 100 %",
+      "custom": "Personalizado"
+    },
+    "section": {
+      "collectibles": "Coleccionables",
+      "treasure": "Tesoros",
+      "places": "Lugares",
+      "people": "Gente y regalos",
+      "map": "Mapa",
+      "pins": "Marcas"
+    },
+    "sectionOn": "{on} de {all} activos",
+    "choices": {
+      "read": {
+        "0": "Todos",
+        "1": "Por leer",
+        "2": "No"
+      },
+      "prizes": {
+        "0": "Todos",
+        "1": "Premios pendientes",
+        "2": "No",
+        "3": "Como el juego"
+      },
+      "collect": {
+        "0": "Todos",
+        "1": "Por recoger",
+        "2": "No",
+        "3": "Como el juego"
+      },
+      "defeat": {
+        "0": "Todos",
+        "1": "Por derrotar",
+        "2": "No",
+        "3": "Como el juego"
+      },
+      "plant": {
+        "0": "Todos",
+        "1": "Por plantar",
+        "2": "No"
+      },
+      "open": {
+        "0": "Todos",
+        "1": "Por abrir",
+        "2": "No",
+        "3": "Como el juego"
+      },
+      "clear": {
+        "0": "Todos",
+        "1": "Por completar",
+        "2": "No"
+      },
+      "learn": {
+        "0": "Todos",
+        "1": "Por aprender",
+        "2": "No"
+      },
+      "get": {
+        "0": "Todos",
+        "1": "Por conseguir",
+        "2": "No"
+      },
+      "buy": {
+        "0": "Todos",
+        "1": "Por comprar",
+        "2": "No"
+      },
+      "minimap": {
+        "0": "Igual que el mapa",
+        "1": "Por hacer",
+        "2": "Solo las marcas",
+        "3": "No",
+        "4": "Como el juego"
+      },
+      "navi": {
+        "0": "No",
+        "1": "Atención 1",
+        "2": "Atención 2",
+        "3": "Atención 3",
+        "4": "Atención 4",
+        "5": "Atención 5",
+        "6": "Aviso 1",
+        "7": "Aviso 2",
+        "8": "Alegre 1",
+        "9": "Alegre 2",
+        "10": "Entusiasmada 1",
+        "11": "Entusiasmada 2",
+        "12": "Entusiasmada 3",
+        "13": "Entusiasmada 4",
+        "14": "Sorprendida 1",
+        "15": "Sorprendida 2",
+        "16": "Sorprendida 3",
+        "17": "Sorprendida 4",
+        "18": "Impresionada 1",
+        "19": "Impresionada 2",
+        "20": "Impresionada, larga 1",
+        "21": "Impresionada, larga 2",
+        "22": "Decepcionada 1",
+        "23": "Decepcionada 2",
+        "24": "Triste 1",
+        "25": "Triste 2",
+        "26": "Enojada 1",
+        "27": "Enojada 2"
+      },
+      "tablets": {
+        "0": "Sí",
+        "2": "No",
+        "3": "Como el juego"
+      },
+      "pinhints": {
+        "0": "No",
+        "1": "Al acercarte",
+        "2": "Al llegar",
+        "3": "Ambos"
+      },
+      "marks": {
+        "0": "Ambos mapas",
+        "1": "Solo el mapa",
+        "2": "Solo el minimapa",
+        "3": "No"
+      }
+    },
+    "opt": {
+      "hide_done": {
+        "l": "Ocultar lo terminado",
+        "h": "Oculta lo que ya recogiste o hiciste; los lugares conservan su propia opción."
+      },
+      "skulls": {
+        "l": "Skulltulas doradas",
+        "h": "Como el juego: solo las señales del propio juego en las que ya recogiste. Por recoger: solo las que te faltan."
+      },
+      "hearts": {
+        "l": "Piezas de corazón",
+        "h": "Como el juego: solo las señales del propio juego en las que ya recogiste. Por recoger: solo las que te faltan."
+      },
+      "containers": {
+        "l": "Contenedores de corazón",
+        "h": "El contenedor de corazón de cada jefe. Por recoger: solo los que no has tomado."
+      },
+      "poes": {
+        "l": "Grandes poes",
+        "h": "Dónde aparecen los grandes poes de la Llanura de Hyrule. Por derrotar: solo los que no has atrapado."
+      },
+      "beans": {
+        "l": "Lugares de habichuela mágica",
+        "h": "Suelo blando para habichuelas mágicas. Por plantar: solo los sitios sin habichuela."
+      },
+      "thoughts": {
+        "l": "Pensamientos de hada",
+        "h": "Dónde Navi tiene algo que decirte. Por leer: solo los que no has leído."
+      },
+      "silvers": {
+        "l": "Rupias plateadas",
+        "h": "Las rupias plateadas de los calabozos. Por recoger: solo las que no has tomado."
+      },
+      "chests": {
+        "l": "Cofres",
+        "h": "Todos los cofres, calabozos incluidos. Como el juego: los del propio juego, que se ven con la brújula del calabozo. Por abrir: solo los que siguen cerrados."
+      },
+      "grottos": {
+        "l": "Grutas",
+        "h": "Entradas de gruta; apunta a una para ver qué hay adentro. Por completar: solo las grutas a las que todavía les queda algo."
+      },
+      "songs": {
+        "l": "Canciones",
+        "h": "Dónde Link aprende cada canción. Por aprender: solo las canciones que Link todavía no sabe."
+      },
+      "warps": {
+        "l": "Plataformas de teletransporte",
+        "h": "Adónde llevan a Link las canciones de teletransporte."
+      },
+      "fairies": {
+        "l": "Fuentes de la gran hada",
+        "h": "Las fuentes de las grandes hadas. Como el juego: solo las que ya encontraste. Premios pendientes: solo las que todavía tienen un regalo."
+      },
+      "shops": {
+        "l": "Tiendas",
+        "h": "Tiendas y otros sitios donde comprar. Como el juego: solo las que ya encontraste. Premios pendientes: solo las tiendas con algo que se compra una vez (una máscara, un sayo, las habichuelas)."
+      },
+      "minigames": {
+        "l": "Minijuegos",
+        "h": "Galerías de tiro, carreras, pesca y otros juegos. Como el juego: solo los que ya encontraste. Premios pendientes: solo los juegos con un premio que no has ganado."
+      },
+      "others": {
+        "l": "Otros lugares",
+        "h": "Otros lugares que vale la pena visitar. Como el juego: solo los que ya encontraste. Premios pendientes: solo los lugares a los que todavía les queda algo."
+      },
+      "gifts": {
+        "l": "Gente con regalos",
+        "h": "Gente que le da algo a Link; apunta a alguien para ver qué. Por conseguir: solo quien todavía tiene un regalo para ti."
+      },
+      "scrubs": {
+        "l": "Matorrales mercaderes",
+        "h": "Matorrales mercaderes; apunta a uno para ver qué vende. Por comprar: solo los que tienen algo que venderte una vez."
+      },
+      "cows": {
+        "l": "Vacas",
+        "h": "Vacas que dan leche."
+      },
+      "gossips": {
+        "l": "Piedras chismosas",
+        "h": "Piedras chismosas."
+      },
+      "hints": {
+        "l": "Pistas de Zelda Notes",
+        "h": "Una pista de cómo conseguir cada cosa, en el panel del mapa."
+      },
+      "pins_hud": {
+        "l": "Lista de marcas",
+        "h": "Tus marcas abajo a la izquierda mientras juegas, con el camino hacia ellas."
+      },
+      "pins_marker": {
+        "l": "Indicador de la marca",
+        "h": "Un indicador sobre una marca cuando estás cerca."
+      },
+      "pin_marks": {
+        "l": "Marcas en los iconos",
+        "h": "Un brillo y Navi en cada icono marcado: en el mapa en pausa, en el minimapa mientras juegas, en los dos o en ninguno."
+      },
+      "pins_auto": {
+        "l": "Quitar marcas al llegar",
+        "h": "Una marca desaparece cuando llegas o cuando consigues lo que marca."
+      },
+      "pins_many": {
+        "l": "Hasta cinco marcas",
+        "h": "No: una marca a la vez."
+      },
+      "this_age": {
+        "l": "Solo esta edad",
+        "h": "Oculta lo que solo puede conseguir la otra edad."
+      },
+      "minimap": {
+        "l": "Minimapa",
+        "h": "Qué muestra el minimapa de estos iconos: lo mismo que el mapa, solo lo que el propio juego muestra ahí, solo lo que queda por hacer, solo tus marcas, o nada."
+      },
+      "totals": {
+        "l": "Recogidos / total",
+        "h": "En el mapa del mundo y en el título de cada zona: cuántas Skulltulas doradas y piezas de corazón tienes de cuántas, como las muestra el juego al terminarlo."
+      },
+      "navi_near": {
+        "l": "Navi cerca de una marca",
+        "h": "Lo que dice Navi cuando te acercas a una marca. Cada frase se oye al elegirla."
+      },
+      "navi_arrive": {
+        "l": "Navi en una marca",
+        "h": "Lo que dice Navi cuando llegas a una marca. Cada frase se oye al elegirla."
+      },
+      "bosses": {
+        "l": "Salas del jefe",
+        "h": "La sala del jefe en el mapa de un calabozo. Como el juego: con la brújula del calabozo. Por derrotar: solo los jefes que no has vencido, con brújula o sin ella."
+      },
+      "tablets": {
+        "l": "Tablillas del Templo del Agua",
+        "h": "Los tres sitios del Templo del Agua donde el Arrullo de Zelda cambia el nivel del agua. Como el juego: con la brújula."
+      },
+      "pin_hints": {
+        "l": "Pistas en una marca",
+        "h": "Muestra la pista de Zelda Notes de una marca en su aviso: al acercarte, al llegar, o las dos veces."
+      }
+    }
+  },
+  "rules": {
+    "AdultWallet": "Bolsa de adulto",
+    "BlastOrSmash": "Bombas o el Martillo Megatón",
+    "Bombchus": "Bombuchus",
+    "Bombs": "Saco de Bombas",
+    "Boomerang": "Búmeran",
+    "Bottle": "una botella",
+    "Bow": "Arco de las Hadas",
+    "ClaimCheck": "Recibo de Biggoron",
+    "DekuTreeCleared": "el Gran Árbol Deku completado",
+    "DinsFireItem": "Fuego de Din",
+    "Explosives": "Bombas o bombuchus",
+    "FireMedallion": "Medallón del Fuego",
+    "ForestMedallion": "Medallón del Bosque",
+    "GerudoCard": "Pase gerudo",
+    "GoldenScale": "Escama de oro",
+    "GoronTunic": "Sayo goron",
+    "GoronsBracelet": "Brazalete goron",
+    "GoronsRuby": "Rubí Goron",
+    "Hammer": "Martillo Megatón",
+    "Hookshot": "Gancho",
+    "HoverBoots": "Botas voladoras",
+    "IronBoots": "Botas de hierro",
+    "KingZoraMoved": "Rey Zora se aparta (enséñale la Carta de Ruto)",
+    "KokirisEmerald": "Esmeralda Kokiri",
+    "LensItem": "Lentes de la verdad",
+    "Longshot": "Supergancho",
+    "MagicBean": "Habichuelas mágicas",
+    "MagicMeter": "magia",
+    "MasterSword": "Espada Maestra",
+    "MetZelda": "conocer a Zelda",
+    "MirrorShield": "Escudo espejo",
+    "Ocarina": "una ocarina",
+    "Projectile": "un arma a distancia",
+    "RangedGrab": "Búmeran o gancho",
+    "ShadowMedallion": "Medallón de la Sombra",
+    "SilverScale": "Escama de plata",
+    "Slingshot": "Resortera de las Hadas",
+    "Song_Bolero": "Bolero del fuego",
+    "Song_EponasSong": "Canción de Epona",
+    "Song_Requiem": "Réquiem del espíritu",
+    "Song_SariasSong": "Canción de Saria",
+    "Song_Scarecrow": "Son del espantapájaros",
+    "Song_SongOfStorms": "Canción de la tormenta",
+    "Song_SongOfTime": "Canción del tiempo",
+    "Song_SunsSong": "Canción del Sol",
+    "Song_ZeldasLullaby": "Arrullo de Zelda",
+    "SpiritMedallion": "Medallón del Espíritu",
+    "Sticks": "Palos deku",
+    "Sticks_or_Fire": "Palos deku o Fuego de Din",
+    "Strength1": "Brazalete goron",
+    "Strength2": "Guantes de plata",
+    "StunScrub": "un arma o nueces deku",
+    "TalonAwake": "Talon despierto",
+    "Tokens": "{n} símbolos",
+    "WaterMedallion": "Medallón del Agua",
+    "WaterTempleCleared": "el Templo del Agua completado",
+    "WeirdEgg": "Huevo extraño",
+    "ZoraTunic": "Sayo zora",
+    "ZorasSapphire": "Zafiro Zora"
+  }
+}
